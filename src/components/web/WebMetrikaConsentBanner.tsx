@@ -29,16 +29,18 @@ import MetrikaConsentFullText from './MetrikaConsentFullText'
 import VkConsentFullText from './VkConsentFullText'
 import './WebMetrikaConsentBanner.css'
 
-/** What the single banner asks right now. `yandex` is the original, unchanged Metrika-only banner. */
+/** What the single banner asks right now. `yandex` is the original Metrika-only banner. */
 type BannerMode = 'none' | 'yandex' | 'combined' | 'vk'
 
 const GRANT_FAIL = 'Не удалось сохранить согласие. Сервис не включён. Повторите позже.'
 const DECLINE_FAIL = 'Не удалось сохранить отказ. Повторите позже.'
 
 /**
- * Compact, non-blocking floating banner: discloses analytics services before any third-party
- * script is loaded. Yandex Metrika and VK Реклама are separate, independent choices.
- * Refusal keeps the site fully usable. Choices are revocable in Profile.
+ * Compact floating banner. No service checkboxes on the face of the banner:
+ * «Разрешить» / «Отказаться» / «Позже» for the current ask.
+ * New visitors: one click grants or declines both named services (two independent server records).
+ * Prior Yandex decision is never re-asked; VK may be offered once in the same banner.
+ * Separate per-service choice is available under «Подробнее» only.
  */
 export default function WebMetrikaConsentBanner() {
   const legal = useLegal()
@@ -51,15 +53,9 @@ export default function WebMetrikaConsentBanner() {
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  // «Позже»: hidden for this browser session only; nothing is stored as consent.
   const [later, setLater] = useState(() => isMetrikaPostponed())
   const [error, setError] = useState<string | null>(null)
-  // The first-use sheet records "Later" in sessionStorage without any event; poll while it is open.
   const [sheetTick, setSheetTick] = useState(0)
-  // Combined mode: nothing is pre-selected (consent must be an explicit choice).
-  const [pickYandex, setPickYandex] = useState(false)
-  const [pickVk, setPickVk] = useState(false)
-  // VK-only offer: shown once per browser (persisted when displayed); this page view keeps it until answered.
   const [vkOfferShown, setVkOfferShown] = useState(false)
   const [vkDismissed, setVkDismissed] = useState(false)
 
@@ -85,7 +81,6 @@ export default function WebMetrikaConsentBanner() {
       setVisible(false)
       return
     }
-    // Wait while the first-use agreement dialog is on screen; never block games after it is dismissed.
     if (legal.status === 'loading') return
     let sheetClosed = false
     try {
@@ -109,7 +104,6 @@ export default function WebMetrikaConsentBanner() {
     return () => window.clearTimeout(t)
   }, [mode, later, legal.status, legal.records?.agreement?.active, location.pathname, sheetTick])
 
-  // The VK-only offer counts as made the moment it is on screen: it is never repeated on later visits.
   useEffect(() => {
     if (mode === 'vk' && visible) {
       markVkOfferSeen()
@@ -141,7 +135,6 @@ export default function WebMetrikaConsentBanner() {
   const applyVk = useCallback(async (action: 'grant' | 'decline'): Promise<boolean> => {
     const saved = await persistVkConsentEvidence(action)
     if (!saved) return false
-    // The VK boot component starts/stops the pixel from this stored decision.
     storeVkConsent(action === 'grant' ? 'granted' : 'denied')
     setVkConsentState(action === 'grant' ? 'granted' : 'denied')
     markVkOfferSeen()
@@ -173,7 +166,6 @@ export default function WebMetrikaConsentBanner() {
     if (busy) return
     haptic('light')
     if (mode === 'vk') {
-      // Already counted as offered; no session snooze involved, Yandex is not touched.
       markVkOfferSeen()
       setVkDismissed(true)
       setVisible(false)
@@ -204,26 +196,22 @@ export default function WebMetrikaConsentBanner() {
     })()
   }, [busy])
 
-  /** Combined banner: the chosen services are allowed, the others are declined. */
-  const acceptSelected = useCallback(() => {
-    if (busy || (!pickYandex && !pickVk)) return
+  /** Combined face: one click grants both named services (two independent server records). */
+  const acceptBoth = useCallback(() => {
+    if (busy) return
     haptic('light')
     setBusy(true)
     setError(null)
     void (async () => {
-      const [yandexOk, vkOk] = await Promise.all([
-        applyYandex(pickYandex ? 'grant' : 'decline'),
-        applyVk(pickVk ? 'grant' : 'decline'),
-      ])
+      const [yandexOk, vkOk] = await Promise.all([applyYandex('grant'), applyVk('grant')])
       setBusy(false)
       if (yandexOk && vkOk) {
         setVisible(false)
         return
       }
-      const failedGrant = (!yandexOk && pickYandex) || (!vkOk && pickVk)
-      setError(failedGrant ? GRANT_FAIL : DECLINE_FAIL)
+      setError(GRANT_FAIL)
     })()
-  }, [busy, pickYandex, pickVk, applyYandex, applyVk])
+  }, [busy, applyYandex, applyVk])
 
   const declineAll = useCallback(() => {
     if (busy) return
@@ -264,9 +252,35 @@ export default function WebMetrikaConsentBanner() {
     })()
   }, [busy, applyVk])
 
+  /** Granular choice under «Подробнее» only — not on the banner face. */
+  const acceptOnlyYandex = useCallback(() => {
+    if (busy) return
+    haptic('light')
+    setBusy(true)
+    setError(null)
+    void (async () => {
+      const [yandexOk, vkOk] = await Promise.all([applyYandex('grant'), applyVk('decline')])
+      setBusy(false)
+      if (yandexOk && vkOk) setVisible(false)
+      else setError(GRANT_FAIL)
+    })()
+  }, [busy, applyYandex, applyVk])
+
+  const acceptOnlyVk = useCallback(() => {
+    if (busy) return
+    haptic('light')
+    setBusy(true)
+    setError(null)
+    void (async () => {
+      const [yandexOk, vkOk] = await Promise.all([applyYandex('decline'), applyVk('grant')])
+      setBusy(false)
+      if (yandexOk && vkOk) setVisible(false)
+      else setError(GRANT_FAIL)
+    })()
+  }, [busy, applyYandex, applyVk])
+
   if (mode === 'none' || !visible || (mode !== 'vk' && later)) return null
 
-  const isYandexOnly = mode === 'yandex'
   const ariaLabel =
     mode === 'yandex'
       ? 'Согласие на Яндекс Метрику'
@@ -279,12 +293,10 @@ export default function WebMetrikaConsentBanner() {
       : mode === 'combined'
         ? 'Мы используем Яндекс Метрику и VK Рекламу для анализа посещаемости и эффективности рекламы. Вы можете разрешить использование этих сервисов или отказаться.'
         : 'Ваш выбор по Яндекс Метрике сохранён. Для оценки эффективности рекламы мы также можем использовать VK Рекламу — она включится только с вашего согласия.'
-  const onPrimary = mode === 'yandex' ? accept : mode === 'combined' ? acceptSelected : acceptVk
+  const onPrimary = mode === 'yandex' ? accept : mode === 'combined' ? acceptBoth : acceptVk
   const onQuiet = mode === 'yandex' ? decline : mode === 'combined' ? declineAll : declineVk
-  const primaryLabel = mode === 'combined' ? 'Разрешить выбранное' : 'Разрешить'
   const primaryAria =
-    mode === 'yandex' ? 'Разрешить Метрику' : mode === 'combined' ? 'Разрешить выбранное' : 'Разрешить VK Рекламу'
-  const primaryDisabled = busy || (mode === 'combined' && !pickYandex && !pickVk)
+    mode === 'yandex' ? 'Разрешить Метрику' : mode === 'combined' ? 'Разрешить Яндекс Метрику и VK Рекламу' : 'Разрешить VK Рекламу'
 
   return (
     <div className="web-metrika-banner" role="region" aria-label={ariaLabel}>
@@ -309,6 +321,26 @@ export default function WebMetrikaConsentBanner() {
           <div id="web-metrika-banner-details" className="web-metrika-banner__details">
             {mode !== 'vk' ? <MetrikaConsentFullText hideSummary /> : null}
             {mode !== 'yandex' ? <VkConsentFullText hideSummary /> : null}
+            {mode === 'combined' ? (
+              <div className="web-metrika-banner__split" role="group" aria-label="Разрешить сервисы по отдельности">
+                <p className="web-metrika-banner__text">
+                  Можно разрешить сервисы по отдельности (основная кнопка «Разрешить» включает оба):
+                </p>
+                <div className="web-metrika-banner__split-actions">
+                  <button
+                    type="button"
+                    className="web-metrika-banner__link"
+                    disabled={busy}
+                    onClick={acceptOnlyYandex}
+                  >
+                    Только Яндекс Метрика
+                  </button>
+                  <button type="button" className="web-metrika-banner__link" disabled={busy} onClick={acceptOnlyVk}>
+                    Только VK Реклама
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <p className="web-metrika-banner__text">
               Подробности также в{' '}
               <button
@@ -325,37 +357,20 @@ export default function WebMetrikaConsentBanner() {
             </p>
           </div>
         ) : null}
-        {mode === 'combined' ? (
-          <div className="web-metrika-banner__choices" role="group" aria-label="Какие сервисы разрешить">
-            <label className="web-metrika-banner__choice">
-              <input
-                type="checkbox"
-                checked={pickYandex}
-                disabled={busy}
-                onChange={(e) => setPickYandex(e.target.checked)}
-              />
-              <span>Яндекс Метрика</span>
-            </label>
-            <label className="web-metrika-banner__choice">
-              <input type="checkbox" checked={pickVk} disabled={busy} onChange={(e) => setPickVk(e.target.checked)} />
-              <span>VK Реклама</span>
-            </label>
-          </div>
-        ) : null}
         {error ? (
           <p className="web-metrika-banner__text web-metrika-banner__error" role="alert">
             {error}
           </p>
         ) : null}
-        <div className={mode === 'combined' ? 'web-metrika-banner__actions web-metrika-banner__actions--combined' : 'web-metrika-banner__actions'}>
+        <div className="web-metrika-banner__actions">
           <button
             type="button"
             className="web-metrika-banner__btn web-metrika-banner__btn--primary"
             aria-label={primaryAria}
             onClick={onPrimary}
-            disabled={primaryDisabled}
+            disabled={busy}
           >
-            {isYandexOnly ? 'Разрешить' : primaryLabel}
+            Разрешить
           </button>
           <button
             type="button"

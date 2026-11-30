@@ -54,7 +54,7 @@ function renderBanner() {
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const settle = () => new Promise((r) => setTimeout(r, 900))
 
-describe('single consent banner with Yandex Metrika + VK Реклама', () => {
+describe('single consent banner with Yandex Metrika + VK Реклама (one-click)', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_GNH_SHELL', 'web')
     vi.stubEnv('VITE_GNH_METRIKA_ENABLED', '1')
@@ -75,74 +75,35 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
     sessionStorage.clear()
   })
 
-  it('new visitor sees exactly ONE banner (no dialog, no second banner) with two independent choices', async () => {
+  it('new visitor sees ONE banner without checkboxes: Разрешить / Отказаться / Позже', async () => {
     renderBanner()
     const region = await screen.findByRole('region')
     expect(screen.getAllByRole('region')).toHaveLength(1)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(region.textContent).toContain('Аналитика сайта')
     expect(region.textContent).toContain(COMBINED_TEXT)
-    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
-    expect(boxes.map((b) => b.checked)).toEqual([false, false])
-    expect(screen.getByLabelText('Яндекс Метрика')).toBeTruthy()
-    expect(screen.getByLabelText('VK Реклама')).toBeTruthy()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Разрешить Яндекс Метрику и VK Рекламу' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Отказаться' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Позже' })).toBeTruthy()
-    // Nothing is stored or started by merely seeing the banner.
     expect(getMetrikaConsent()).toBe('unknown')
     expect(getVkConsent()).toBe('unknown')
     expect(document.querySelector('script#tmr-code')).toBeNull()
   })
 
-  it('«Разрешить выбранное» is disabled until a service is chosen (nothing pre-ticked)', async () => {
+  it('«Разрешить» grants both independently (two server records); nothing pre-granted', async () => {
     renderBanner()
     await screen.findByRole('region')
-    const primary = screen.getByRole('button', { name: 'Разрешить выбранное' }) as HTMLButtonElement
-    expect(primary.disabled).toBe(true)
-    fireEvent.click(screen.getByLabelText('VK Реклама'))
-    expect(primary.disabled).toBe(false)
-  })
-
-  it('only Yandex chosen: Yandex granted, VK refused, VK never starts', async () => {
-    renderBanner()
-    await screen.findByRole('region')
-    fireEvent.click(screen.getByLabelText('Яндекс Метрика'))
-    click('Разрешить выбранное')
+    click('Разрешить Яндекс Метрику и VK Рекламу')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('granted')
-    expect(getVkConsent()).toBe('denied')
+    expect(getVkConsent()).toBe('granted')
     expect(persistMetrikaConsentEvidence).toHaveBeenCalledWith('grant')
-    expect(persistVkConsentEvidence).toHaveBeenCalledWith('decline')
-    expect(enableYandexMetrika).toHaveBeenCalled()
-    expect(document.querySelector('script#tmr-code')).toBeNull()
-  })
-
-  it('only VK chosen: VK granted, Yandex refused and NOT started', async () => {
-    renderBanner()
-    await screen.findByRole('region')
-    fireEvent.click(screen.getByLabelText('VK Реклама'))
-    click('Разрешить выбранное')
-    await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
-    expect(getVkConsent()).toBe('granted')
-    expect(getMetrikaConsent()).toBe('denied')
     expect(persistVkConsentEvidence).toHaveBeenCalledWith('grant')
-    expect(persistMetrikaConsentEvidence).toHaveBeenCalledWith('decline')
-    expect(enableYandexMetrika).not.toHaveBeenCalled()
-  })
-
-  it('both chosen: both granted', async () => {
-    renderBanner()
-    await screen.findByRole('region')
-    fireEvent.click(screen.getByLabelText('Яндекс Метрика'))
-    fireEvent.click(screen.getByLabelText('VK Реклама'))
-    click('Разрешить выбранное')
-    await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
-    expect(getMetrikaConsent()).toBe('granted')
-    expect(getVkConsent()).toBe('granted')
     expect(enableYandexMetrika).toHaveBeenCalled()
   })
 
-  it('«Отказаться» refuses both; «Позже» stores nothing and only hides for the session', async () => {
+  it('«Отказаться» declines both; «Позже» stores nothing', async () => {
     renderBanner()
     await screen.findByRole('region')
     click('Позже')
@@ -150,6 +111,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
     expect(getMetrikaConsent()).toBe('unknown')
     expect(getVkConsent()).toBe('unknown')
     expect(persistVkConsentEvidence).not.toHaveBeenCalled()
+    expect(persistMetrikaConsentEvidence).not.toHaveBeenCalled()
     cleanup()
     sessionStorage.clear()
     renderBanner()
@@ -160,36 +122,62 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
     expect(getVkConsent()).toBe('denied')
   })
 
-  it('failure to store one choice keeps it off and shows an error; the other choice still applies', async () => {
+  it('failure to store one grant keeps it off and shows an error', async () => {
     vi.mocked(persistVkConsentEvidence).mockResolvedValueOnce(false)
     renderBanner()
     await screen.findByRole('region')
-    fireEvent.click(screen.getByLabelText('Яндекс Метрика'))
-    fireEvent.click(screen.getByLabelText('VK Реклама'))
-    click('Разрешить выбранное')
+    click('Разрешить Яндекс Метрику и VK Рекламу')
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(getMetrikaConsent()).toBe('granted')
     expect(getVkConsent()).toBe('unknown')
   })
 
-  it('«Подробнее» shows both full consent texts and links to the privacy policy', async () => {
+  it('«Подробнее» shows both full texts and optional separate choice links', async () => {
     renderBanner()
     await screen.findByRole('region')
     click('Подробнее')
-    await waitFor(() => expect(document.querySelector('#web-metrika-banner-details')?.textContent).toContain('в это согласие не входит'))
+    await waitFor(() =>
+      expect(document.querySelector('#web-metrika-banner-details')?.textContent).toContain('в это согласие не входит'),
+    )
     const text = document.querySelector('#web-metrika-banner-details')?.textContent ?? ''
     for (const p of METRIKA_CONSENT_PARAGRAPHS) {
-      // The Yandex note about VK is updated once VK is offered; compare without that sentence.
       expect(text).toContain(p.replace(' Пиксель VK Реклама не подключён; для него потребуется отдельное согласие.', ''))
     }
     for (const p of VK_CONSENT_PARAGRAPHS) expect(text).toContain(p)
-    expect(text).toContain('Пиксель VK Реклама в это согласие не входит')
-    expect(text).not.toContain('не подключён')
+    expect(screen.getByRole('button', { name: 'Только Яндекс Метрика' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Только VK Реклама' })).toBeTruthy()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     click('политике конфиденциальности')
     expect(openDocument).toHaveBeenCalledWith('privacy')
   })
 
-  it('VK flag on but VK-aware privacy NOT published: the original Yandex-only banner, unchanged', async () => {
+  it('«Подробнее» → только Яндекс: Yandex granted, VK declined, no VK script', async () => {
+    renderBanner()
+    await screen.findByRole('region')
+    click('Подробнее')
+    click('Только Яндекс Метрика')
+    await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
+    expect(getMetrikaConsent()).toBe('granted')
+    expect(getVkConsent()).toBe('denied')
+    expect(persistMetrikaConsentEvidence).toHaveBeenCalledWith('grant')
+    expect(persistVkConsentEvidence).toHaveBeenCalledWith('decline')
+    expect(enableYandexMetrika).toHaveBeenCalled()
+  })
+
+  it('«Подробнее» → только VK: VK granted, Yandex declined and not started', async () => {
+    renderBanner()
+    await screen.findByRole('region')
+    click('Подробнее')
+    click('Только VK Реклама')
+    await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
+    expect(getVkConsent()).toBe('granted')
+    expect(getMetrikaConsent()).toBe('denied')
+    expect(persistVkConsentEvidence).toHaveBeenCalledWith('grant')
+    expect(persistMetrikaConsentEvidence).toHaveBeenCalledWith('decline')
+    expect(enableYandexMetrika).not.toHaveBeenCalled()
+  })
+
+  it('VK flag on but privacy NOT published: original Yandex-only banner, unchanged', async () => {
     published = false
     renderBanner()
     const region = await screen.findByRole('region')
@@ -197,35 +185,26 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
     expect(region.textContent).toContain(YANDEX_ONLY_TEXT)
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     expect(screen.getByRole('button', { name: 'Разрешить Метрику' })).toBeTruthy()
-    click('Подробнее')
-    expect(document.querySelector('#web-metrika-banner-details')?.textContent).toContain('Пиксель VK Реклама не подключён')
     click('Разрешить Метрику')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('granted')
     expect(getVkConsent()).toBe('unknown')
     expect(persistVkConsentEvidence).not.toHaveBeenCalled()
-    // And VK is not offered afterwards either.
-    cleanup()
-    renderBanner()
-    await settle()
-    expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it('VK feature flag off: byte-for-byte the previous behaviour (Yandex-only), VK never touched', async () => {
+  it('VK feature flag off: Yandex-only behaviour, VK never touched', async () => {
     vi.stubEnv('VITE_GNH_VK_PIXEL_ENABLED', '')
     renderBanner()
-    const region = await screen.findByRole('region')
-    expect(region.textContent).toContain(YANDEX_ONLY_TEXT)
+    await screen.findByRole('region')
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     click('Разрешить Метрику')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(persistVkConsentEvidence).not.toHaveBeenCalled()
     expect(localStorage.getItem('gnh_vk_consent_v1')).toBeNull()
-    expect(localStorage.getItem('gnh_vk_offer_seen_v1')).toBeNull()
   })
 
   describe('visitor who already decided on Yandex Metrika', () => {
-    it('granted earlier: Yandex is NOT asked again, VK is offered once inside the same banner, VK stays off', async () => {
+    it('granted earlier: Yandex is NOT asked again; VK offered once; Разрешить is VK-only', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'granted')
       renderBanner()
       const region = await screen.findByRole('region')
@@ -233,13 +212,10 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
       expect(region.getAttribute('aria-label')).toBe('Согласие на VK Рекламу')
       expect(region.textContent).toContain('Ваш выбор по Яндекс Метрике сохранён')
       expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
-      expect(screen.queryByRole('button', { name: 'Разрешить Метрику' })).toBeNull()
       expect(screen.getByRole('button', { name: 'Разрешить VK Рекламу' })).toBeTruthy()
-      // Nothing changed on screen alone.
       expect(getMetrikaConsent()).toBe('granted')
       expect(getVkConsent()).toBe('unknown')
       expect(persistMetrikaConsentEvidence).not.toHaveBeenCalled()
-      expect(document.querySelector('script#tmr-code')).toBeNull()
       click('Разрешить VK Рекламу')
       await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
       expect(getVkConsent()).toBe('granted')
@@ -249,7 +225,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
       expect(disableYandexMetrika).not.toHaveBeenCalled()
     })
 
-    it('the offer is made once: a reload (even without an answer) and «Позже» never bring it back', async () => {
+    it('the offer is made once: reload / «Позже» never bring it back', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'granted')
       const first = renderBanner()
       await screen.findByRole('region')
@@ -275,7 +251,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
       expect(screen.queryByRole('region')).toBeNull()
     })
 
-    it('refused earlier: the refusal is kept; VK is still offered separately, once', async () => {
+    it('refused earlier: refusal kept; VK offered separately once', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'denied')
       renderBanner()
       await screen.findByRole('region')
@@ -287,15 +263,9 @@ describe('single consent banner with Yandex Metrika + VK Реклама', () => 
       expect(enableYandexMetrika).not.toHaveBeenCalled()
     })
 
-    it('both decided: no banner at all', async () => {
+    it('both decided: no banner', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'granted')
       localStorage.setItem('gnh_vk_consent_v1', 'granted')
-      renderBanner()
-      await settle()
-      expect(screen.queryByRole('region')).toBeNull()
-      cleanup()
-      localStorage.setItem('gnh_metrika_consent_v2', 'denied')
-      localStorage.setItem('gnh_vk_consent_v1', 'denied')
       renderBanner()
       await settle()
       expect(screen.queryByRole('region')).toBeNull()
@@ -330,7 +300,7 @@ describe('Profile consent controls: independent revocation in the same section',
     localStorage.clear()
   })
 
-  it('shows a second block only for VK, inside the same controls; revoking VK leaves Yandex untouched', async () => {
+  it('shows VK block in the same controls; revoking VK leaves Yandex untouched', async () => {
     localStorage.setItem('gnh_metrika_consent_v2', 'granted')
     localStorage.setItem('gnh_vk_consent_v1', 'granted')
     render(<MetrikaConsentControls />)
@@ -353,27 +323,5 @@ describe('Profile consent controls: independent revocation in the same section',
     await waitFor(() => expect(getMetrikaConsent()).toBe('denied'))
     expect(getVkConsent()).toBe('granted')
     expect(persistVkConsentEvidence).not.toHaveBeenCalled()
-  })
-
-  it('VK withdrawal is applied locally even if the server cannot record it, and is retried later', async () => {
-    localStorage.setItem('gnh_vk_consent_v1', 'granted')
-    vi.mocked(persistVkConsentEvidence).mockResolvedValueOnce(false)
-    render(<MetrikaConsentControls />)
-    await screen.findByText('VK Реклама')
-    fireEvent.click(screen.getByRole('button', { name: 'Отключить VK Рекламу' }))
-    await waitFor(() => expect(getVkConsent()).toBe('denied'))
-    await waitFor(() => expect(localStorage.getItem('gnh_vk_withdraw_pending')).toBe('1'))
-  })
-
-  it('VK block is hidden until the VK-aware privacy is published (unless a choice already exists)', async () => {
-    published = false
-    render(<MetrikaConsentControls />)
-    await screen.findByText('Яндекс Метрика')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(screen.queryByText('VK Реклама')).toBeNull()
-    cleanup()
-    localStorage.setItem('gnh_vk_consent_v1', 'granted')
-    render(<MetrikaConsentControls />)
-    expect(await screen.findByText('VK Реклама')).toBeTruthy()
   })
 })

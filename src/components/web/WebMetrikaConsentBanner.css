@@ -257,58 +257,16 @@
   padding-top: 0;
 }
 
-/* Combined banner: two independent services as compact chips (nothing pre-selected). */
-.web-metrika-banner__choices {
+/* Separate per-service choice lives only under «Подробнее», as text links — not on the banner face. */
+.web-metrika-banner__split {
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.web-metrika-banner__split-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.web-metrika-banner__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0.3rem 0.8rem 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 248, 255, 0.92);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.web-metrika-banner__choice:has(input:checked) {
-  border-color: rgba(255, 232, 255, 0.6);
-  background: rgba(244, 184, 255, 0.18);
-}
-
-.web-metrika-banner__choice input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: #d889f0;
-  cursor: pointer;
-}
-
-.web-metrika-banner__choice:has(input:focus-visible) {
-  outline: 2px solid #ffd6ff;
-  outline-offset: 2px;
-}
-
-@media (max-width: 420px) {
-  .web-metrika-banner__choice {
-    font-size: 0.78rem;
-  }
-}
-
-/* Combined (two-service) variant only: the longer primary label must not be clipped on narrow phones. */
-@media (max-width: 899px) {
-  .web-metrika-banner__actions--combined .web-metrika-banner__btn--primary {
-    flex: 1 1 auto;
-  }
-  .web-metrika-banner__actions--combined .web-metrika-banner__btn--quiet {
-    flex: 0 1 auto;
-  }
+  gap: 0.75rem 1.1rem;
+  margin-top: 0.35rem;
 }

@@ -7,6 +7,7 @@ import { statementMatches } from './constants.js'
 import { LegalError } from './errors.js'
 import { sameHash } from './hash.js'
 import { readActiveDocument } from './documents.js'
+import { isLegalVersionAtLeast } from './versionCompare.js'
 import type { Queryable, TransactionRunner } from './types.js'
 
 export const METRIKA_CONSENT_DOCUMENT_ID = 'privacy'
@@ -14,7 +15,7 @@ export const METRIKA_CONSENT_CHANNEL = 'yandex_metrika'
 export const METRIKA_CONSENT_STATEMENT =
   'Разрешаю использование Яндекс Метрики на сайте GameNight Host'
 export const METRIKA_CONSENT_UI_VERSION = '2026-11-26.2'
-/** Grant is accepted only while this privacy edition is the active one. */
+/** Grant is accepted only while this (or a newer) privacy edition is the active one. */
 export const METRIKA_REQUIRED_PRIVACY_VERSION = '2026-11-26.2'
 
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,80}$/
@@ -262,7 +263,7 @@ async function recordMetrikaConsentIn(
       // Explicit re-grant after withdraw is allowed with a new requestId (this path).
     }
     // Fail closed: consent to Metrika is valid only against the privacy edition that describes it.
-    if (activePrivacy.version !== METRIKA_REQUIRED_PRIVACY_VERSION) {
+    if (!isLegalVersionAtLeast(activePrivacy.version, METRIKA_REQUIRED_PRIVACY_VERSION)) {
       throw new LegalError(
         'privacy_not_active',
         409,

@@ -31,6 +31,12 @@ export type PaymentReturnDeps = {
   sleep: (ms: number) => Promise<void>
   isActive: () => boolean
   onPhase: (phase: PaymentReturnPhase) => void
+  /**
+   * Optional analytics hook. Called at most once per stored order, only after the server confirmed the
+   * payment (YooKassa succeeded, owner/amount/plan checked) AND Premium is visible. Never called for a
+   * plain return, restore, login or a missing stored order. Errors are swallowed.
+   */
+  onPurchaseConfirmed?: () => void
   attempts?: number
   intervalMs?: number
 }
@@ -90,6 +96,11 @@ export async function runPaymentReturnFlow(deps: PaymentReturnDeps): Promise<Pay
         const visible = await premiumVisible(deps, 3)
         if (!deps.isActive()) return 'idle'
         if (!visible) return finish('error')
+        try {
+          deps.onPurchaseConfirmed?.()
+        } catch {
+          /* analytics must never affect the payment UI */
+        }
         deps.clearPending()
         return finish('success')
       }

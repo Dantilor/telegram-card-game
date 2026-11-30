@@ -24,6 +24,8 @@ import WebInstallBanner from './components/web/WebInstallBanner'
 import WebMetrikaBoot from './analytics/WebMetrikaBoot'
 import WebMetrikaConsentBanner from './components/web/WebMetrikaConsentBanner'
 import { isWebMetrikaFeatureEnabled } from './analytics/metrikaFeature'
+import VkPixelBoot from './analytics/VkPixelBoot'
+import { isVkPixelFeatureEnabled } from './analytics/vkPixelFeature'
 import './App.css'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -227,6 +229,7 @@ function App() {
         <TelegramLinkStartRedirect />
         {isWebShell() ? <WebSeoHeadSync /> : null}
         {isWebMetrikaFeatureEnabled() ? <WebMetrikaBoot /> : null}
+        {isVkPixelFeatureEnabled() ? <VkPixelBoot /> : null}
         <GameSessionLeaseHost />
         <Suspense
           fallback={
@@ -338,7 +341,7 @@ function App() {
       <LegalProvider>
         {isWebShell() ? <WebAuthGate>{routes}</WebAuthGate> : routes}
         {isWebShell() ? <WebInstallBanner /> : null}
-        {isWebMetrikaFeatureEnabled() ? <WebMetrikaConsentBanner /> : null}
+        {isWebMetrikaFeatureEnabled() || isVkPixelFeatureEnabled() ? <WebMetrikaConsentBanner /> : null}
         {isWebShell() ? <WebWelcomeSheet /> : null}
         <FirstUseSheet />
       </LegalProvider>

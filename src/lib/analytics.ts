@@ -10,6 +10,8 @@ import { isWebShell } from '../config/shell'
 import { csrfHeadersForMutation } from './csrf'
 import { isWebMetrikaFeatureEnabled } from '../analytics/metrikaFeature'
 import { mirrorTrackEventToMetrika } from '../analytics/metrikaGoals'
+import { isVkPixelFeatureEnabled } from '../analytics/vkPixelFeature'
+import { mirrorTrackEventToVk } from '../analytics/vkPixelGoals'
 import { viteApiEnv } from './vitePublicEnv'
 
 const ALLOWED_PROPS: Record<string, string[]> = {
@@ -64,6 +66,7 @@ export function trackEvent(name: string, props?: Record<string, unknown>): void 
   // Third-party analytics has separate, explicit consent and is independent of
   // the first-party Telegram /api/events consent. Neither can bypass the other.
   if (isWebMetrikaFeatureEnabled()) mirrorTrackEventToMetrika(eventName, props)
+  if (isVkPixelFeatureEnabled()) mirrorTrackEventToVk(eventName, props)
   if (!canSendAnalytics(eventName)) return
 
   let base = ''

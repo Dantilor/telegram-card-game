@@ -16,6 +16,7 @@ import {
   METRIKA_CONSENT_UI_VERSION,
   recordWebMetrikaConsent,
 } from '../legal/webMetrikaConsent.js'
+import { VK_CONSENT_STATEMENT, VK_CONSENT_UI_VERSION, recordWebVkConsent } from '../legal/webVkConsent.js'
 import { confirmationSourceForAuth } from '../legal/constants.js'
 import {
   listActiveDocuments,
@@ -103,6 +104,8 @@ const MetrikaConsentSchema = z
     statement: z.string().optional(),
   })
   .strict()
+
+const VkConsentSchema = MetrikaConsentSchema
 
 export type LegalRouterDeps = {
   query: Queryable
@@ -457,6 +460,39 @@ export function createLegalRouter(deps: LegalRouterDeps): Router {
         requestId: parsed.data.requestId,
         consentUiVersion: parsed.data.consentUiVersion ?? METRIKA_CONSENT_UI_VERSION,
         statement: parsed.data.statement ?? METRIKA_CONSENT_STATEMENT,
+      })
+      res.status(201).json({ ok: true, ...result })
+    } catch (error) {
+      sendFailure(res, error)
+    }
+  })
+
+  /**
+   * WEB-only VK pixel consent evidence (privacy + channel vk_pixel).
+   * Fail-closed for the client: the pixel script must not load until this returns 201.
+   * Independent of the Yandex Metrika channel; touches no Telegram subjects or other documents.
+   */
+  router.post('/vk-consent', async (req, res) => {
+    const subject = await subjectFromRequest(req, deps, res)
+    if (subject == null) return
+    if (subject.kind !== 'web') {
+      res.status(400).json({
+        error: 'web_only',
+        message: 'Согласие на VK Рекламу записывается только для веб-аккаунта.',
+      })
+      return
+    }
+    const parsed = VkConsentSchema.safeParse(actionBody(req.body))
+    if (!parsed.success) {
+      invalidBody(res)
+      return
+    }
+    try {
+      const result = await recordWebVkConsent(deps.withTransaction, subject.webAccountId, {
+        action: parsed.data.action,
+        requestId: parsed.data.requestId,
+        consentUiVersion: parsed.data.consentUiVersion ?? VK_CONSENT_UI_VERSION,
+        statement: parsed.data.statement ?? VK_CONSENT_STATEMENT,
       })
       res.status(201).json({ ok: true, ...result })
     } catch (error) {

@@ -103,7 +103,7 @@ export function normalizeHash(): void {
  * Call once at boot before mounting React. Returns cached InitData or null.
  */
 export function parseAndCacheFromHash(): CachedInitData | null {
-  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return null
+  if (typeof window === 'undefined') return null
   const hash = window.location.hash
   const hasTgData = hash.startsWith('#tgWebAppData=') || hash.includes('tgWebAppData=')
   if (!hasTgData) return null
@@ -184,7 +184,7 @@ export function parseAndCacheFromHash(): CachedInitData | null {
 
 /** Read initData from sessionStorage. Returns null if not cached. */
 export function getCachedInitData(): CachedInitData | null {
-  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return null
+  if (typeof window === 'undefined') return null
   try {
     const raw = sessionStorage.getItem(TG_INIT_CACHE)
     if (!raw) return null

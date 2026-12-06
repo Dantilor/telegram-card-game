@@ -1,7 +1,14 @@
 {
-    "source_commit":  "658a08610b6a2cf3de678e8ca43d6c5198a276b1",
-    "prepared_at":  "2026-11-24T00:33:01.3432439+03:00",
-    "api_url":  "https://dantilor-telegram-card-game-3706.twc1.net",
-    "note":  "devices nav hotfix: Profile /devices + home redirect fix",
-    "base":  "/"
+    "source_commit": "fdee6fd76194b28389945bf77504af3532939b1c",
+    "source_base": "658a08610b6a2cf3de678e8ca43d6c5198a276b1",
+    "prepared_at": "2026-12-07T00:02:22.164194+03:00",
+    "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
+    "note": "Cold-start HTML shell (#gnh-start) on production tip 658a086; no WEB promo/site-link. Production React build via build:miniapp:production.",
+    "base": "/",
+    "node_env": "production",
+    "build_command": "npm run build:miniapp:production",
+    "rollback_static": "0efa38ad56ce8c6164ed55931a5b30644287f18f",
+    "rollback_branch": "rollback/timeweb-static-miniapp-before-web-promo-20261127",
+    "entry_js": "index-DcoUahXZ.js",
+    "entry_css": "index-CoikI6PZ.css"
 }

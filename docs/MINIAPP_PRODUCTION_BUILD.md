@@ -54,6 +54,14 @@ Checks `GET /api/plans` and `GET /api/public-stats` without auth, payments, or D
 
 ## Rollback
 
+**Current working Timeweb static (manual rollback after failed cold-start):**
+`01d3a93c83f803148a40472ed940ca4b742a0d2e`
+(`prepare/timeweb-static-miniapp-prod-mode-20261127`, source `aae12ac`).
+
+Do **not** republish `9723085` (CSS deferred to `</body>` + early `web_app_ready`).
+
 Previous known-good static tip before the broken promo publish:
 `0efa38ad56ce8c6164ed55931a5b30644287f18f`
 (`rollback/timeweb-static-miniapp-before-web-promo-20261127`).
+
+Branch policy: see `docs/MINIAPP_BRANCHES_AND_RELEASE.md`.

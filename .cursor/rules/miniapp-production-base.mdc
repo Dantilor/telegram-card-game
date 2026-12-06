@@ -1,0 +1,32 @@
+---
+description: Правила Mini App GameNight Host — production-база, ветки, запрет деплоя без разрешения
+alwaysApply: true
+---
+
+# Telegram Mini App — production-база и процесс
+
+## Актуальная база (проверять заново перед задачей)
+
+- **Source:** `aae12ac` / ветка `stable/miniapp-source-aae12ac`
+- **Timeweb static tip:** `prepare/timeweb-static-miniapp-prod-mode-20261127` @ `01d3a93`
+- Связь: `deployment-info.json` → `source_commit`
+- **Не считать `main` production-базой Mini App** без повторной проверки
+- Одинаковый CSS hash ≠ идентичный интерфейс; сверять HTML (CSS в `<head>`), JS mount, экраны
+
+Активная локальная база разработки: `dev/miniapp-active-base`  
+Безопасный cold-start без UI-сессии: `fix/miniapp-cold-start-safe-on-aae12ac`  
+Подробности: `docs/MINIAPP_BRANCHES_AND_RELEASE.md`
+
+## Обязательно
+
+1. Перед работой определить актуальную production-базу (Timeweb tip + source_commit).
+2. Не использовать устаревшие ветки (`main` cold-start PR, сломанные `9723085` / `30d339cc`) без явной проверки.
+3. Сначала локальная сборка и визуальная проверка; эталон — скриншоты стабильной static.
+4. Сохранять точку отката (теги `backup/*`, копии WIP). Без `reset --hard` / `clean` / force push.
+5. **Не публиковать** Timeweb / WEB / API / бота / БД / iOS без явного разрешения владельца.
+6. Не мержить скомпилированную статику prepare-веток в исходники.
+7. Cold-start: CSS entry остаётся в `<head>`; не слать ранний `web_app_ready` через TelegramWebviewProxy; сохранять `whenTelegramSdkReady(3500)`.
+
+## Не трогать без отдельной задачи
+
+WEB-сайт, API, бот, БД, Premium/платежи/подписки, iOS-приложение, боевые ветки Timeweb, дизайн «заодно».

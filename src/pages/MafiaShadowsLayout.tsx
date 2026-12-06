@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import { GameClient } from '../games/mafia-shadows/GameClient'
-import '../styles/onlineGameNav.css'
 import '../games/mafia-shadows/mafia-shadows.css'
 
 const art = {

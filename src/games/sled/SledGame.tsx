@@ -2,8 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useBack } from "../../hooks/useBack";
 import { usePremium } from "../../contexts/PremiumContext";
 import { hapticSelection } from "../../utils/haptics";
-import HomeButton from "../../components/HomeButton";
-import BackButton from "../../components/BackButton";
+import OnlineGameNavBar from "../../components/OnlineGameNavBar";
 import PremiumOverlay from "../../components/PremiumOverlay";
 import {
   Archive,
@@ -966,12 +965,7 @@ export default function SledGame() {
           </label>
         </div>
       </header>
-      <div className="game-page sled-nav">
-        <div className="game-page__top">
-          <HomeButton className="game-page__nav-btn" />
-          <BackButton className="game-page__nav-btn" onClick={handleBackToGames} />
-        </div>
-      </div>
+      <OnlineGameNavBar className="sled-nav" onBack={handleBackToGames} />
 
       {screen === "intro" && (
         <section className="intro-screen screen-pad">

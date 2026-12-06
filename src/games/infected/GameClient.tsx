@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import { useBack } from "../../hooks/useBack";
 import { usePremium } from "../../contexts/PremiumContext";
-import HomeButton from "../../components/HomeButton";
-import BackButton from "../../components/BackButton";
+import OnlineGameNavBar from "../../components/OnlineGameNavBar";
 import PremiumOverlay from "../../components/PremiumOverlay";
 import { getApiBaseUrl } from "../../api/client";
 import { trackEvent } from "../../lib/analytics";
@@ -107,7 +106,7 @@ function Header({ game, sound, setSound, exit }: { game: Game; sound: boolean; s
   const handleBack = useBack("/games");
   const [confirm, setConfirm] = useState(false);
   return <header className="room-header">
-    <div className="game-page inf-nav"><div className="game-page__top"><HomeButton className="game-page__nav-btn" /><BackButton className="game-page__nav-btn" onClick={handleBack} /></div></div>
+    <OnlineGameNavBar className="inf-nav" onBack={handleBack} />
     <div className="room-header-row">
       <button className="mini-brand" onClick={() => setConfirm(true)} aria-label="Выйти со станции"><LogOut /><span>Выйти</span></button>
       <div className="room-header-center"><span>СТАНЦИЯ</span><strong>{game.room.code}</strong></div>
@@ -230,7 +229,7 @@ function Home({ name, setName, code, setCode, mode, setMode, busy, enter, sound,
   const handleBack = useBack("/games");
   const { isPremium } = usePremium();
   return <div className="home-layout">
-    <div className="game-page inf-nav"><div className="game-page__top"><HomeButton className="game-page__nav-btn" /><BackButton className="game-page__nav-btn" onClick={handleBack} /></div></div>
+    <OnlineGameNavBar className="inf-nav" onBack={handleBack} />
     <section className="home-story"><div className="station-tag"><span />СТАНЦИЯ K-17 // СИГНАЛ ПОТЕРЯН</div><div className="hero-mark"><Biohazard /></div><p className="hero-kicker">СОЦИАЛЬНАЯ ИГРА НА НЕДОВЕРИЕ</p><h1>ЗАРАЖЁННЫЕ</h1><p className="hero-copy">Неизвестный организм уже внутри станции. Возможно — внутри тебя.</p><div className="meta-row"><span><Users />4–12 игроков</span><span><Clock3 />25–40 минут</span><span><Smartphone />каждый со своего телефона</span></div></section>
     {lastSession && <Button className="primary-action resume-action" onClick={resume}><RefreshCw />Вернуться на станцию {lastSession.code}</Button>}
     <section className="entry-panel panel"><div className="entry-topline"><div><p className="eyebrow">ПРОТОКОЛ ПОДКЛЮЧЕНИЯ</p><h2>{mode === "create" ? "Открыть новую станцию" : "Войти в смену"}</h2></div><button className="header-icon" onClick={setSound} aria-label="Звук">{sound ? <Volume2 /> : <VolumeX />}</button></div><div className="entry-tabs"><button className={mode === "create" ? "active" : ""} onClick={() => setMode("create")}><Plus />Создать</button><button className={mode === "join" ? "active" : ""} onClick={() => setMode("join")}><LogIn />Войти по коду</button></div>

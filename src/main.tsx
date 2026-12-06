@@ -4,7 +4,7 @@ import { HashRouter } from 'react-router-dom'
 import { normalizeHash, parseAndCacheFromHash } from './utils/telegramInitCache'
 import { initTheme, type ThemeId } from './hooks/useTheme'
 import { initTelegramUI, applyTelegramColorsRetry } from './lib/telegramTheme'
-import { ensureTelegramSdkLoaded, isTelegramSdkReady, whenTelegramSdkReady, subscribeTelegramSdkReady } from './lib/telegramSdk'
+import { ensureTelegramSdkLoaded, isTelegramSdkReady, subscribeTelegramSdkReady } from './lib/telegramSdk'
 import { publishLoadTimingReport } from './lib/loadTiming'
 import { installChunkRecovery } from './lib/chunkRecovery'
 import { scheduleWhenIdle } from './utils/scheduleWhenIdle'
@@ -91,5 +91,10 @@ const launchCaptured = !hasTelegramLaunchHash || isTelegramSdkReady() || Boolean
 if (launchCaptured) {
   mountApp()
 } else {
-  void whenTelegramSdkReady(3500).then(mountApp, mountApp)
+  // Storage-restricted launch: keep the original Telegram hash until the SDK
+  // has read it. The HTML shell remains interactive if the script is delayed.
+  const unsubscribe = subscribeTelegramSdkReady(() => {
+    unsubscribe()
+    mountApp()
+  })
 }

@@ -18,7 +18,7 @@ describe('cold-start fonts', () => {
     expect(entry).toMatch(/Boolean\(parseAndCacheFromHash\(\)\)/)
     expect(entry).toMatch(/if \(launchCaptured\)/)
     // Preserve the SDK-first fallback if Telegram WebView storage is disabled.
-    expect(entry).toMatch(/whenTelegramSdkReady\(3500\)/)
+    expect(entry).toMatch(/const unsubscribe = subscribeTelegramSdkReady/)
     const sdk = readFileSync(resolve(process.cwd(), 'public/telegram-web-app.js'), 'utf8')
     const cache = readFileSync(resolve(process.cwd(), 'src/utils/telegramInitCache.ts'), 'utf8')
     expect(sdk).toMatch(/sessionStorageGet\('initParams'\)/)

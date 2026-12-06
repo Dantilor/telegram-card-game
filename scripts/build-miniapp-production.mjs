@@ -60,9 +60,16 @@ run(process.execPath, [
   'production',
   `--base=${MINIAPP_PROD_BASE}`,
 ])
+// Keep the shell and its retry button usable even when the entry stylesheet stalls.
+// Body stylesheets still apply before the following module renders the application.
+const htmlPath = path.join(root, 'dist', 'index.html')
+const generatedHtml = fs.readFileSync(htmlPath, 'utf8')
+const entryCssTag = generatedHtml.match(/<link\b[^>]*rel="stylesheet"[^>]*href="\/assets\/index-[^"]+\.css"[^>]*>/)?.[0]
+if (!entryCssTag || !generatedHtml.includes('</body>')) throw new Error('Cannot locate entry CSS or body in Mini App HTML')
+const html = generatedHtml.replace(entryCssTag, '').replace('</body>', entryCssTag + '\n  </body>')
+fs.writeFileSync(htmlPath, html)
 run(process.execPath, ['scripts/check-miniapp-dist.mjs', 'dist'])
 
-const html = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8')
 const js = (html.match(/assets\/(index-[^"']+\.js)/) || [])[1]
 const css = (html.match(/assets\/(index-[^"']+\.css)/) || [])[1]
 const jsBytes = js ? fs.statSync(path.join(root, 'dist', 'assets', js)).size : 0

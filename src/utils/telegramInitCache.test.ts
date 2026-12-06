@@ -100,6 +100,17 @@ describe('Telegram launch capture before async SDK', () => {
     expect(sdkParams.tgWebAppVersion).toBe('9.2')
   })
 
+  it('preserves the launch if reading the storage property itself throws', () => {
+    const hash = launchHash(signedLaunch())
+    history.replaceState(null, '', '/telegram-card-game/' + hash)
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Storage disabled', 'SecurityError')
+    })
+    expect(parseAndCacheFromHash()).toBeNull()
+    expect(getCachedInitData()).toBeNull()
+    expect(location.hash).toBe(hash)
+  })
+
   it('retains the original hash if sessionStorage cannot be written', () => {
     const initData = signedLaunch()
     const hash = launchHash(initData)

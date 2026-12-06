@@ -91,5 +91,12 @@ const launchCaptured = !hasTelegramLaunchHash || isTelegramSdkReady() || Boolean
 if (launchCaptured) {
   mountApp()
 } else {
+  // Storage-restricted launch: keep Telegram hash until SDK reads it.
+  // Prefer SDK-ready subscription for speed; keep 3500ms timeout as safety net
+  // (removed timeout in 9723085 left the shell stuck when ready never fired).
+  const unsubscribe = subscribeTelegramSdkReady(() => {
+    unsubscribe()
+    mountApp()
+  })
   void whenTelegramSdkReady(3500).then(mountApp, mountApp)
 }

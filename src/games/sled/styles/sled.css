@@ -255,7 +255,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 72px;
-  padding: 12px clamp(18px, 4vw, 68px);
+  padding: max(12px, calc(var(--app-inset-top, 0px) + 8px)) clamp(18px, 4vw, 68px) 12px;
   border-bottom: 1px solid var(--line);
   background: rgba(10, 14, 39, 0.84);
   backdrop-filter: blur(18px);
@@ -4278,7 +4278,8 @@ html[data-theme="neon-light"] .app:not(:has(.mafia-page)) .sled-root.game-shell 
   max-width: none;
   min-height: 0;
   margin: 0;
-  padding: calc(var(--app-inset-top) + 4px) 1rem 0.35rem;
+  /* Topbar is above; keep compact spacing under it */
+  padding: 0.35rem 1rem 0.35rem;
   background: transparent;
 }
 

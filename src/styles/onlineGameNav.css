@@ -1,0 +1,81 @@
+/**
+ * Nav «Домой» / «Назад» for online games with dark key art.
+ * These layouts do not import GamePageShell.css; without this file buttons fall
+ * back to theme .btn--ghost (white on neon-light) and can stretch full width.
+ */
+
+.doubles .game-page__top,
+.infected-game .game-page__top,
+.mafia-shadows .game-page__top {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.5rem !important;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+#root .doubles .game-page__top .game-page__nav-btn,
+#root .infected-game .game-page__top .game-page__nav-btn,
+#root .mafia-shadows .game-page__top .game-page__nav-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  align-self: flex-start !important;
+  width: auto !important;
+  max-width: max-content !important;
+  min-height: 2.65rem !important;
+  min-width: 6.6rem !important;
+  padding: 0.55rem 1rem !important;
+  font-size: clamp(0.78rem, 2.4vw, 0.88rem) !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(180, 90, 255, 0.28) !important;
+  background: rgba(10, 16, 34, 0.82) !important;
+  color: #f5f7ff !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+#root .doubles .game-page__top .game-page__nav-btn .ui-icon-with-text,
+#root .infected-game .game-page__top .game-page__nav-btn .ui-icon-with-text,
+#root .mafia-shadows .game-page__top .game-page__nav-btn .ui-icon-with-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: inherit;
+}
+
+#root .doubles .game-page__top .game-page__nav-btn .ui-icon,
+#root .infected-game .game-page__top .game-page__nav-btn .ui-icon,
+#root .mafia-shadows .game-page__top .game-page__nav-btn .ui-icon {
+  color: currentColor !important;
+}
+
+#root .doubles .game-page__top .game-page__nav-btn:active,
+#root .infected-game .game-page__top .game-page__nav-btn:active,
+#root .mafia-shadows .game-page__top .game-page__nav-btn:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #root .doubles .game-page__top .game-page__nav-btn:hover,
+  #root .infected-game .game-page__top .game-page__nav-btn:hover,
+  #root .mafia-shadows .game-page__top .game-page__nav-btn:hover {
+    border-color: rgba(196, 120, 255, 0.45) !important;
+    box-shadow: 0 6px 20px rgba(139, 77, 255, 0.18) !important;
+    background: rgba(10, 16, 34, 0.9) !important;
+    color: #f5f7ff !important;
+  }
+}

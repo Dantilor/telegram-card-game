@@ -306,7 +306,7 @@ function Landing({ initialCode, sound, setSound, onJoin, unlock }: { initialCode
           <BackButton className="game-page__nav-btn" onClick={handleBack} />
         </div>
       </div>
-      <header className="landing-top"><span className="brand"><Sparkles />GameNight Host</span><SoundToggle sound={sound} setSound={setSound} /></header>
+      <header className="landing-top"><SoundToggle sound={sound} setSound={setSound} /></header>
       <section className="game-title">
         <span className="case-chip"><Fingerprint />СОЦИАЛЬНАЯ ИГРА · 4–12 ИГРОКОВ</span>
         <h1>ДВОЙНИКИ</h1>

@@ -933,12 +933,6 @@ export default function SledGame() {
           <p>Разведите пальцы, чтобы увеличить изображение</p>
         </section>
       )}
-      <div className="game-page sled-nav">
-        <div className="game-page__top">
-          <HomeButton className="game-page__nav-btn" />
-          <BackButton className="game-page__nav-btn" onClick={handleBackToGames} />
-        </div>
-      </div>
       <header className="topbar">
         <button
           className="brand"
@@ -972,6 +966,12 @@ export default function SledGame() {
           </label>
         </div>
       </header>
+      <div className="game-page sled-nav">
+        <div className="game-page__top">
+          <HomeButton className="game-page__nav-btn" />
+          <BackButton className="game-page__nav-btn" onClick={handleBackToGames} />
+        </div>
+      </div>
 
       {screen === "intro" && (
         <section className="intro-screen screen-pad">

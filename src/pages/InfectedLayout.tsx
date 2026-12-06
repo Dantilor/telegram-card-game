@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import GameClient from '../games/infected/GameClient'
+import '../styles/onlineGameNav.css'
 import '../games/infected/infected.css'
 
 const art = {

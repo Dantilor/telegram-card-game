@@ -63,10 +63,6 @@ function mountApp(): void {
   // safe to normalize the original hash for HashRouter.
   const captured = parseAndCacheFromHash()
   if (!captured && isTelegramSdkReady()) normalizeHash()
-  ensureTelegramSdkLoaded().catch(() => undefined)
-
-  applyTelegramWhenReady()
-  subscribeTelegramSdkReady(applyTelegramWhenReady)
 
   const rootEl = document.getElementById('root')!
   createRoot(rootEl).render(
@@ -76,6 +72,13 @@ function mountApp(): void {
       </HashRouter>
     </StrictMode>,
   )
+
+  // Start Telegram SDK after scheduling the first React commit so its ~125KB
+  // fetch does not contend with remaining critical work on slow links.
+  // Auth still uses primed launch cache / hash; SDK is never required to invent identity.
+  ensureTelegramSdkLoaded().catch(() => undefined)
+  applyTelegramWhenReady()
+  subscribeTelegramSdkReady(applyTelegramWhenReady)
 
   // Opt-in VPN/cold-start report. Does not include Telegram identity.
   publishLoadTimingReport()

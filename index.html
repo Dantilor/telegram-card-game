@@ -10,8 +10,9 @@
     <meta name="theme-color" content="#e8e6f5" />
     <!-- Fonts: self-hosted @fontsource (latin + cyrillic only). No Google Fonts. -->
     <!-- Telegram launch params are preserved by main.tsx before hash normalization.
-         The self-hosted SDK loads asynchronously, without delaying the first React paint. -->
-    <link rel="preload" as="script" href="%BASE_URL%telegram-web-app.js" />
+         The self-hosted SDK loads asynchronously after mount (ensureTelegramSdkLoaded).
+         Do not preload telegram-web-app.js here: on slow links it steals ~125KB from
+         entry CSS/JS and delayed homeReady by ~2s in our throttle measurements. -->
     <title>GameNight Host</title>
     <style>
       #gnh-start { min-height: 95vh; display: grid; align-content: center; justify-items: center;

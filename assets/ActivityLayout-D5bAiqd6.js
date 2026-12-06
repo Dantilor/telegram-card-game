@@ -1,0 +1,1 @@
+import{j as t,O as r}from"./index-CbPWwx5d.js";import{A as i}from"./ActivityStateContext-ntmlXWEj.js";/* empty css                      */function a(){return t.jsx(i,{children:t.jsx(r,{})})}export{a as default};

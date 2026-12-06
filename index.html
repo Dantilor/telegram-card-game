@@ -10,18 +10,37 @@
     <meta name="theme-color" content="#e8e6f5" />
     <!-- Fonts: self-hosted @fontsource (latin + cyrillic only). No Google Fonts. -->
     <!-- Telegram launch params are preserved by main.tsx before hash normalization.
-         The self-hosted SDK loads asynchronously, without delaying the first React paint. -->
+         The self-hosted SDK loads asynchronously after mount (ensureTelegramSdkLoaded).
+         Do not preload telegram-web-app.js here: on slow links it steals ~125KB from
+         entry CSS/JS and delayed homeReady by ~2s in our throttle measurements. -->
     <title>GameNight Host</title>
-    <script type="module" crossorigin src="/assets/index-CMUOcDvF.js"></script>
+    <style>
+      #gnh-start { min-height: 95vh; display: grid; align-content: center; justify-items: center;
+        padding: 0 20px; text-align: center; font: 16px/1.4 system-ui, sans-serif; color: #242233; }
+      #gnh-start strong { font-size: 24px; }
+      #gnh-start p { margin: 8px 0 16px; }
+      #gnh-start button { font: inherit; border-radius: 10px; border: 1px solid currentColor;
+        padding: 10px 18px; background: transparent; color: inherit; cursor: pointer; }
+      html[data-theme]:not([data-theme="neon-light"]) #gnh-start { color: #f5f2ff; }
+    </style>
+    <script type="module" crossorigin src="/assets/index-CbPWwx5d.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-B-kQwxMO.css">
     <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
     <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
   </head>
   <body>
+    <div id="root">
+      <main id="gnh-start">
+        <strong>GameNight Host</strong>
+        <p id="gnh-start-status" role="status">Открываем игры…</p>
+        <button type="button" id="gnh-start-retry" hidden>Повторить загрузку</button>
+      </main>
+    </div>
     <!-- Theme paint before React. Telegram colors applied again when SDK becomes ready. -->
     <script>
       (function() {
-        var theme = localStorage.getItem('tcg_theme');
+        var theme;
+        try { theme = localStorage.getItem('tcg_theme'); } catch (e) {}
         var colors = {
           'neon-dark': '#070814',
           'neon-light': '#e8e6f5',
@@ -44,15 +63,25 @@
           }
         }
 
+        // Same as production: only touch Telegram chrome when WebApp exists.
+        // Do not emit early web_app_ready via TelegramWebviewProxy — that path
+        // in 9723085 raced with theme/header colors and broke the UI chrome.
         applyTelegramChrome();
+
+        var retry = document.getElementById('gnh-start-retry');
+        retry.onclick = function () { window.location.reload(); };
+        setTimeout(function () {
+          if (!document.getElementById('gnh-start')) return;
+          document.getElementById('gnh-start-status').textContent = 'Загрузка занимает больше времени. Можно подождать или попробовать снова.';
+          retry.hidden = false;
+        }, 10000);
         document.addEventListener('DOMContentLoaded', applyTelegramChrome);
         window.addEventListener('gnh:telegram-sdk-ready', applyTelegramChrome);
         setTimeout(applyTelegramChrome, 300);
       })();
     </script>
-    <div id="root"></div>
     <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
     <script nomodule crossorigin id="vite-legacy-polyfill" src="/assets/polyfills-legacy-BIsjD-Pv.js"></script>
-    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/index-legacy-DtkM1H_M.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/index-legacy-Dg7VvPMG.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
   </body>
 </html>

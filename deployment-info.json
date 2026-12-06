@@ -1,11 +1,16 @@
 {
-    "source_commit":  "aae12ac6356b1f1d89725e2cc7c5cd811f7e7a19",
-    "source_base":  "127d015be37930baad070d318e10589a868bfb7c",
-    "prepared_at":  "2026-11-27T17:01:48.2292368+03:00",
-    "api_url":  "https://dantilor-telegram-card-game-3706.twc1.net",
-    "note":  "Production React build (NODE_ENV=production forced; DEV=false, PROD=true, no jsxDEV). Same UI, link alignment and API as af17f8b.",
-    "base":  "/",
-    "node_env":  "production",
-    "rollback_static":  "af17f8b6733d63fed16d0edf84b6459bde4809d0",
-    "build_command":  "npm run build:miniapp:production"
+  "source_commit": "4c1845e11bba5aac7f754cfa2833bf4ba0574823",
+  "source_branch": "dev/miniapp-active-base",
+  "source_tag": "stable/miniapp-source-4c1845e1",
+  "prepared_at": "2026-12-07T01:20:25.980405+03:00",
+  "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
+  "note": "Stable Mini App static after WebView QA: safe cold-start, OnlineGameNavBar, Mafia Shadows/Sled spacing. CSS in head. Keeps prior 01d3a93 hashed chunks for in-flight clients.",
+  "base": "/",
+  "node_env": "production",
+  "entry_js": "index-CbPWwx5d.js",
+  "entry_css": "index-B-kQwxMO.css",
+  "rollback_static": "01d3a93c83f803148a40472ed940ca4b742a0d2e",
+  "rollback_branch": "prepare/timeweb-static-miniapp-prod-mode-20261127",
+  "build_command": "npm run build:miniapp:production",
+  "tested_via": "@GameNightHostDevBot / ngrok QA"
 }

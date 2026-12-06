@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-BRieeRp5.js";import{A as o}from"./AliasStateContext-CuQsbyPH.js";/* empty css                      */function e(){return r.jsx(o,{children:r.jsx(t,{})})}export{e as default};

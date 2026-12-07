@@ -1,1 +1,0 @@
-import{j as r,O as t}from"./index-DhuZzaQu.js";import{A as o}from"./AliasStateContext-px5k1GoB.js";/* empty css                      */function e(){return r.jsx(o,{children:r.jsx(t,{})})}export{e as default};

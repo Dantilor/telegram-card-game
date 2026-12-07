@@ -1,1 +1,0 @@
-import{j as r,O as t}from"./index-CbPWwx5d.js";import{T as o}from"./TruthDareContext-XBL44AK1.js";/* empty css                      */function u(){return r.jsx(o,{children:r.jsx(t,{})})}export{u as default};

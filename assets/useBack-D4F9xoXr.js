@@ -1,1 +1,0 @@
-import{u as a,S as i,r as n,g as o}from"./index-D6slryaT.js";function g(t){const e=a(),s=typeof window<"u"&&!!i();return n.useCallback(()=>{o("light"),s||window.history.length<=1?e(t):e(-1)},[e,t,s])}export{g as u};

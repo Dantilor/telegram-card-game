@@ -1,22 +1,23 @@
 {
-  "source_commit": "8c9855fdfdff800ab37d7cbeb3e643a3f4396ba3",
+  "source_commit": "acbbee08ca9c1def1797d008e46447db0d066fe6",
   "source_branch": "fix/miniapp-cdn-assets-20261207",
-  "prepared_at": "2026-12-08T01:01:54.957298+03:00",
+  "prepared_at": "2026-12-08T01:22:01.380374+03:00",
   "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
-  "note": "Hybrid Selectel CDN + shared initData deadline extend + WEB Premium restore retry. Includes 88cf0621 Premium revalidate. Rollback: 282e2cd1 / rollback/timeweb-static-miniapp-hybrid-cdn-282e2cd1.",
+  "note": "Hybrid Selectel CDN static for manual Timeweb publish. Immediate CDN entry inject (no MIME prefetch). Keeps Premium revalidate, WEB restore wait extension, plans-after-paint, CDN TTL fallback. Rollback production tip: b7e752ee / rollback/timeweb-static-miniapp-before-acbbee08-b7e752ee.",
   "base": "/",
   "asset_cdn": "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net",
   "node_env": "production",
   "entry_js": "index-3uxkcRPz.js",
   "entry_css": "index-DmwmA4JZ.css",
-  "rollback_static": "282e2cd1",
-  "rollback_branch": "rollback/timeweb-static-miniapp-hybrid-cdn-282e2cd1",
+  "rollback_static": "b7e752ee",
+  "rollback_branch": "prepare/timeweb-static-miniapp-cdn-assets-8c9855fd-20261208",
+  "rollback_tag": "rollback/timeweb-static-miniapp-before-acbbee08-b7e752ee",
   "build_command": "npm run build:miniapp:cdn-assets",
-  "fixes": [
-    "waitForInitData shared deadline extension",
-    "WebTelegramLink late SDK/initData retry",
+  "fixes_retained": [
+    "immediate CDN entry inject (acbbee08)",
+    "waitForInitData shared deadline extension + WEB restore retry (8c9855fd)",
     "Premium cold-start revalidate without false Free (88cf0621)",
-    "plans after paint + CDN TTL/MIME loader (70db4b39)"
+    "plans after paint + CDN TTL (70db4b39)"
   ],
-  "tested_via": "unit tests + API readonly smoke; DevBot cold-open pending user"
+  "tested_via": "local hybrid DevBot + unit tests; manual Timeweb publish pending owner approval"
 }

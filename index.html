@@ -23,14 +23,32 @@
         padding: 10px 18px; background: transparent; color: inherit; cursor: pointer; }
       html[data-theme]:not([data-theme="neon-light"]) #gnh-start { color: #f5f2ff; }
     </style>
-    <!-- Asset CDN helper (filled at CDN build). Falls back to same-origin /assets when marked down. -->
+    <!-- Asset CDN helper (filled at CDN build). TTL fallback → re-probe Selectel. -->
     <script>
       window.__GNH_ASSET_CDN = "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net";
+      window.__GNH_CDN_DOWN_TTL_MS = 60000;
+      window.__gnhMarkCdnDown = function () {
+        try {
+          sessionStorage.setItem('gnh_cdn_down', '1');
+          sessionStorage.setItem('gnh_cdn_down_at', String(Date.now()));
+        } catch (e) {}
+      };
+      window.__gnhCdnDownActive = function () {
+        try {
+          if (sessionStorage.getItem('gnh_cdn_down') !== '1') return false;
+          var at = Number(sessionStorage.getItem('gnh_cdn_down_at') || 0);
+          var ttl = window.__GNH_CDN_DOWN_TTL_MS || 60000;
+          if (!at || Date.now() - at > ttl) {
+            sessionStorage.removeItem('gnh_cdn_down');
+            sessionStorage.removeItem('gnh_cdn_down_at');
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      };
       window.__gnhAssetUrl = function (file) {
         var f = String(file || '').replace(/^\//, '');
-        try {
-          if (sessionStorage.getItem('gnh_cdn_down') === '1') return '/' + f;
-        } catch (e) {}
+        if (window.__gnhCdnDownActive()) return '/' + f;
         var cdn = window.__GNH_ASSET_CDN;
         if (cdn) return String(cdn).replace(/\/$/, '') + '/' + f;
         return '/' + f;
@@ -41,31 +59,66 @@
   if (window.__GNH_ENTRY_LOADER__) return;
   window.__GNH_ENTRY_LOADER__ = 1;
   var cdn = "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net";
-  var local = "/assets/index-CGvlXiDh.js";
-  var cdnSrc = "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-CGvlXiDh.js";
+  var local = "/assets/index-3uxkcRPz.js";
+  var cdnSrc = "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-3uxkcRPz.js";
   function preferCdn(){
-    try { return sessionStorage.getItem('gnh_cdn_down') !== '1'; } catch (e) { return true; }
+    try {
+      if (typeof window.__gnhCdnDownActive === 'function') return !window.__gnhCdnDownActive();
+      return sessionStorage.getItem('gnh_cdn_down') !== '1';
+    } catch (e) { return true; }
   }
   function markDown(){
-    try { sessionStorage.setItem('gnh_cdn_down', '1'); } catch (e) {}
+    try {
+      if (typeof window.__gnhMarkCdnDown === 'function') window.__gnhMarkCdnDown();
+      else {
+        sessionStorage.setItem('gnh_cdn_down', '1');
+        sessionStorage.setItem('gnh_cdn_down_at', String(Date.now()));
+      }
+    } catch (e) {}
   }
-  function load(src, isFallback){
+  function inject(src){
     var s = document.createElement('script');
     s.type = 'module';
     s.crossOrigin = '';
     s.src = src;
-    s.onerror = function(){
-      if (!isFallback && src.indexOf(cdn) === 0) {
-        markDown();
-        load(local, true);
-      }
-    };
     document.head.appendChild(s);
   }
-  load(preferCdn() ? cdnSrc : local, !preferCdn());
+  function loadLocal(){
+    markDown();
+    inject(local);
+  }
+  function looksLikeJs(ctype, buf){
+    var c = String(ctype || '').toLowerCase();
+    if (c.indexOf('javascript') !== -1 || c.indexOf('ecmascript') !== -1) return true;
+    if (c.indexOf('html') !== -1) return false;
+    try {
+      var head = new TextDecoder().decode(buf.slice(0, 64)).replace(/^\uFEFF/, '').trim();
+      if (!head) return false;
+      if (head.charAt(0) === '<' || /^<!doctype/i.test(head) || /^<html/i.test(head)) return false;
+      return /^(import |export |const |let |var |function |class |\(|!)/.test(head);
+    } catch (e) { return false; }
+  }
+  // Mobile WKWebView rejects module scripts when CDN/origin SPA returns HTML 200.
+  // Prefetch+MIME check before inject; single-flight entry only.
+  function boot(){
+    if (!preferCdn()) { inject(local); return; }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = setTimeout(function(){ try { ctrl && ctrl.abort(); } catch (e) {} }, 3500);
+    fetch(cdnSrc, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(res){
+        if (!res.ok) throw new Error('cdn_http');
+        return res.arrayBuffer().then(function(buf){
+          if (!looksLikeJs(res.headers.get('content-type'), buf)) throw new Error('cdn_mime');
+          inject(cdnSrc);
+        });
+      })
+      .catch(function(){ loadLocal(); })
+      .finally(function(){ clearTimeout(to); });
+  }
+  boot();
 })();
 </script>
-    <link rel="stylesheet" crossorigin href="https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-DmwmA4JZ.css" onerror="this.onerror=null;try{sessionStorage.setItem('gnh_cdn_down','1')}catch(e){}this.href='/assets/index-DmwmA4JZ.css'">
+    <link rel="stylesheet" crossorigin href="https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-DmwmA4JZ.css" onerror="this.onerror=null;try{(window.__gnhMarkCdnDown||function(){sessionStorage.setItem('gnh_cdn_down','1');sessionStorage.setItem('gnh_cdn_down_at',String(Date.now()))})()}catch(e){}this.href='/assets/index-DmwmA4JZ.css'">
     <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
     <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
   </head>
@@ -97,7 +150,12 @@
         function applyTelegramChrome() {
           var tg = window.Telegram && window.Telegram.WebApp;
           if (!tg) return;
-          try { tg.ready(); tg.expand(); } catch (e) {}
+          // Main Mini App + BotFather Fullscreen already opens immersive on phones.
+          // ready() must fire early; expand() on an already-fullscreen WebView is skipped.
+          try { tg.ready(); } catch (e) {}
+          try {
+            if (!tg.isFullscreen) tg.expand();
+          } catch (e) {}
           var v = parseFloat(tg.version || '0');
           if (v > 6) {
             try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
@@ -123,6 +181,6 @@
     </script>
     <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
     <script nomodule crossorigin id="vite-legacy-polyfill" src="https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/polyfills-legacy-BIsjD-Pv.js"></script>
-    <script nomodule crossorigin id="vite-legacy-entry" data-src="https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-legacy-DclWwfdB.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net/assets/index-legacy-BJDcneVj.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
   </body>
 </html>

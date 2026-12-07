@@ -1,17 +1,22 @@
 {
-  "source_commit": "4c1845e11bba5aac7f754cfa2833bf4ba0574823",
+  "source_commit": "8c9855fdfdff800ab37d7cbeb3e643a3f4396ba3",
   "source_branch": "fix/miniapp-cdn-assets-20261207",
-  "source_tag": "stable/miniapp-source-4c1845e1",
-  "prepared_at": "2026-12-07T23:59:25.213167+03:00",
+  "prepared_at": "2026-12-08T01:01:54.957298+03:00",
   "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
-  "note": "Hybrid Selectel CDN assets for manual Timeweb publish. HTML on a2cc; assets via Selectel. Rollback: 40eba2b9 / prepare/timeweb-static-miniapp-stable-4c1845e1-20261207.",
+  "note": "Hybrid Selectel CDN + shared initData deadline extend + WEB Premium restore retry. Includes 88cf0621 Premium revalidate. Rollback: 282e2cd1 / rollback/timeweb-static-miniapp-hybrid-cdn-282e2cd1.",
   "base": "/",
   "asset_cdn": "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net",
   "node_env": "production",
-  "entry_js": "index-CGvlXiDh.js",
+  "entry_js": "index-3uxkcRPz.js",
   "entry_css": "index-DmwmA4JZ.css",
-  "rollback_static": "40eba2b909c6b665b67121f82ba05ff9b79c2788",
-  "rollback_branch": "prepare/timeweb-static-miniapp-stable-4c1845e1-20261207",
+  "rollback_static": "282e2cd1",
+  "rollback_branch": "rollback/timeweb-static-miniapp-hybrid-cdn-282e2cd1",
   "build_command": "npm run build:miniapp:cdn-assets",
-  "tested_via": "@GameNightHostDevBot / local hybrid CDN sim + ngrok"
+  "fixes": [
+    "waitForInitData shared deadline extension",
+    "WebTelegramLink late SDK/initData retry",
+    "Premium cold-start revalidate without false Free (88cf0621)",
+    "plans after paint + CDN TTL/MIME loader (70db4b39)"
+  ],
+  "tested_via": "unit tests + API readonly smoke; DevBot cold-open pending user"
 }

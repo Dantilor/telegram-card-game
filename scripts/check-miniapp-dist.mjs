@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
+  MINIAPP_ASSET_CDN_ORIGIN,
   MINIAPP_BLOCKED_RENDER_HOST,
   MINIAPP_PROD_API_ORIGIN,
   MINIAPP_PROD_BASE,
@@ -14,6 +15,7 @@ import {
 import { findDevelopmentMarkers, hasViteEnvLiteral } from './miniapp-build-mode.mjs'
 
 const distDir = path.resolve(process.argv[2] || 'dist')
+const allowAssetCdn = process.argv.includes('--allow-asset-cdn')
 
 function fail(msg) {
   console.error('[check-miniapp-dist] FAIL:', msg)
@@ -32,10 +34,20 @@ const html = read('index.html')
 if (html.includes('/telegram-card-game/')) {
   fail('index.html still references /telegram-card-game/ — production Mini App must use base=/')
 }
-const jsMatch = html.match(/src="(\/assets\/index-[^"]+\.js)"/)
-const cssMatch = html.match(/href="(\/assets\/index-[^"]+\.css)"/)
+const jsMatch = allowAssetCdn
+  ? html.match(/assets\/(index-[^"'`]+\.js)/)
+  : html.match(/src="(\/assets\/index-[^"]+\.js)"/)
+const cssMatch = allowAssetCdn
+  ? html.match(/href="((?:https:\/\/[^"]+)?\/assets\/index-[^"]+\.css)"/)
+  : html.match(/href="(\/assets\/index-[^"]+\.css)"/)
 if (!jsMatch) fail('index.html missing absolute /assets/index-*.js entry')
 if (!cssMatch) fail('index.html missing absolute /assets/index-*.css entry')
+if (allowAssetCdn) {
+  if (!html.includes('__gnhAssetUrl')) fail('CDN build missing __gnhAssetUrl helper')
+  if (!html.includes(MINIAPP_ASSET_CDN_ORIGIN) && !html.includes(String(process.env.VITE_MINIAPP_ASSET_CDN || '').replace(/\/$/, ''))) {
+    fail('CDN build HTML does not reference asset CDN origin')
+  }
+}
 
 const assetsDir = path.join(distDir, 'assets')
 const jsFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.js'))

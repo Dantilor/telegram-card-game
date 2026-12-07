@@ -18,6 +18,7 @@
     "prepare:comics": "node scripts/prepare-comics.mjs",
     "trim:comics": "python3 scripts/trim-comic-webp.py",
     "build:miniapp:production": "node scripts/build-miniapp-production.mjs",
+    "build:miniapp:cdn-assets": "node scripts/build-miniapp-cdn-assets.mjs",
     "check:miniapp:env": "node scripts/check-miniapp-build-env.mjs --require-prod",
     "check:miniapp:dist": "node scripts/check-miniapp-dist.mjs dist",
     "smoke:miniapp:api": "node scripts/smoke-miniapp-api-readonly.mjs"

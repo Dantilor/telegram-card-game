@@ -6,6 +6,8 @@
  * Safety: one automatic reload per 90s, preserve Telegram hash/start params,
  * do not send initData anywhere and never retry payment requests.
  */
+import { markCdnDown } from './cdnDown'
+
 const RELOAD_PARAM = '_gnh_bundle_refresh'
 const RELOAD_KEY = 'gnh_bundle_reloaded_at'
 const MIN_RELOAD_INTERVAL_MS = 90_000
@@ -38,6 +40,8 @@ export function recoverMissingGameChunk(): boolean {
   if (!shouldReloadForChunkError(now, previousStorageTime, previousUrlTime)) return false
   try {
     window.sessionStorage.setItem(RELOAD_KEY, String(now))
+    // Prefer same-origin hashed assets briefly; TTL allows CDN re-probe later.
+    markCdnDown(now)
   } catch {
     // The query parameter is a second guard when storage is unavailable.
   }

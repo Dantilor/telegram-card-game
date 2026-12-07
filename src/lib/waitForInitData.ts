@@ -3,20 +3,26 @@ import { ensureTelegramSdkLoaded, isTelegramSdkReady, TELEGRAM_SDK_READY_EVENT }
 
 /**
  * Telegram WebApp script may finish after first paint on slow links.
- * Wait for SDK + initData without blocking the Home shell forever.
+ * Concurrent callers (Premium, Legal, apiGet) share one in-flight waiter.
+ * Not `async`: callers must receive the same Promise instance when coalesced.
  */
-export async function waitForInitData(timeoutMs = 2500, intervalMs = 50): Promise<string> {
+let inFlight: Promise<string> | null = null
+
+export function waitForInitData(timeoutMs = 2500, intervalMs = 50): Promise<string> {
   const existing = getInitData()
-  if (existing) return existing
+  if (existing) return Promise.resolve(existing)
+
+  if (inFlight) return inFlight
 
   ensureTelegramSdkLoaded().catch(() => undefined)
 
-  return new Promise((resolve) => {
+  inFlight = new Promise<string>((resolve) => {
     let settled = false
     const finish = (value: string) => {
       if (settled) return
       settled = true
       cleanup()
+      inFlight = null
       resolve(value)
     }
 
@@ -38,4 +44,6 @@ export async function waitForInitData(timeoutMs = 2500, intervalMs = 50): Promis
     window.addEventListener(TELEGRAM_SDK_READY_EVENT, onReady)
     if (isTelegramSdkReady()) tick()
   })
+
+  return inFlight
 }

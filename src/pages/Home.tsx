@@ -5,8 +5,8 @@ import { hapticImpact } from '../utils/haptics'
 import { requestFullscreenOnUserGesture } from '../lib/telegramTheme'
 import { usePremium } from '../contexts/PremiumContext'
 import { isFavoritesLocked } from '../utils/access'
-import { apiGet } from '../lib/api'
-import { formatPlansFromPrice, type PlanOption } from '../utils/planLabel'
+import { fetchPlansCatalog } from '../lib/plansCatalog'
+import { formatPlansFromPrice } from '../utils/planLabel'
 import { useTheme } from '../hooks/useTheme'
 import ThemeToggle from '../components/ThemeToggle'
 import HomeWelcomeTop from '../components/HomeWelcomeTop'
@@ -86,45 +86,37 @@ function Home() {
   const [plansPriceLabel, setPlansPriceLabel] = useState(() =>
     readPublicSnapshot('plans-label', 5 * 60_000, isPublicPlansLabel) ?? 'Тарифы'
   )
-  const favoritesLocked = isFavoritesLocked(isPremium)
+  // While Premium is still verifying, do not treat the user as free.
+  const favoritesLocked = loading || isFavoritesLocked(isPremium)
 
   useEffect(() => {
     markLoadTiming('home-visible')
   }, [])
 
   useEffect(() => {
-    // Цена планов не блокирует первый экран: background retry, abort on leave.
+    // After first paint: shared plans GET (no idle 1500ms). Abort on leave.
     let cancelled = false
     const controller = new AbortController()
+    let raf1 = 0
+    let raf2 = 0
     const loadPlans = () => {
-      apiGet<{ ok?: boolean; plans?: PlanOption[] }>('/api/plans', {
-        signal: controller.signal,
-        retry: { profile: 'background' },
-      })
-        .then((res) => {
+      void fetchPlansCatalog(controller.signal)
+        .then((plans) => {
           if (cancelled) return
-          if (res.ok && Array.isArray(res.plans)) {
-            const label = formatPlansFromPrice(res.plans)
-            setPlansPriceLabel(label)
-            if (isPublicPlansLabel(label)) writePublicSnapshot('plans-label', label)
-          }
+          const label = formatPlansFromPrice(plans)
+          setPlansPriceLabel(label)
+          if (isPublicPlansLabel(label)) writePublicSnapshot('plans-label', label)
         })
         .catch(() => {})
     }
-    let idleId: number | undefined
-    let timeoutId: number | undefined
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(loadPlans, { timeout: 1500 })
-    } else {
-      timeoutId = window.setTimeout(loadPlans, 300)
-    }
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(loadPlans)
+    })
     return () => {
       cancelled = true
       controller.abort()
-      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId)
-      }
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
     }
   }, [])
 

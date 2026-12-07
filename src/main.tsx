@@ -57,7 +57,11 @@ function applyTelegramWhenReady(): void {
 let mounted = false
 function mountApp(): void {
   if (mounted) return
+  // Guard against a CDN→origin entry retry that somehow evaluates twice.
+  const bootFlag = window as Window & { __GNH_APP_MOUNTED__?: boolean }
+  if (bootFlag.__GNH_APP_MOUNTED__) return
   mounted = true
+  bootFlag.__GNH_APP_MOUNTED__ = true
   // Preserve Telegram's launch parameters before starting the async SDK.
   // If the SDK has already executed but storage was unavailable, it is now
   // safe to normalize the original hash for HashRouter.

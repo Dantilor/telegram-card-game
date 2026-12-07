@@ -40,4 +40,18 @@ describe('waitForInitData', () => {
     await expect(pending).resolves.toBe('late-signed')
     expect(ensureTelegramSdkLoaded).toHaveBeenCalled()
   })
+
+  it('coalesces concurrent waiters into one shared promise', async () => {
+    getInitData.mockReturnValue('')
+    const { waitForInitData } = await import('./waitForInitData')
+    const a = waitForInitData(1000, 20)
+    const b = waitForInitData(1000, 20)
+    expect(a).toBe(b)
+    window.setTimeout(() => {
+      getInitData.mockReturnValue('shared-signed')
+      window.dispatchEvent(new Event('gnh:telegram-sdk-ready'))
+    }, 20)
+    await expect(Promise.all([a, b])).resolves.toEqual(['shared-signed', 'shared-signed'])
+    expect(ensureTelegramSdkLoaded).toHaveBeenCalledTimes(1)
+  })
 })

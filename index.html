@@ -23,6 +23,37 @@
         padding: 10px 18px; background: transparent; color: inherit; cursor: pointer; }
       html[data-theme]:not([data-theme="neon-light"]) #gnh-start { color: #f5f2ff; }
     </style>
+    <!-- Asset CDN helper (filled at CDN build). TTL fallback → re-probe Selectel. -->
+    <script>
+      window.__GNH_ASSET_CDN = window.__GNH_ASSET_CDN || '';
+      window.__GNH_CDN_DOWN_TTL_MS = 60000;
+      window.__gnhMarkCdnDown = function () {
+        try {
+          sessionStorage.setItem('gnh_cdn_down', '1');
+          sessionStorage.setItem('gnh_cdn_down_at', String(Date.now()));
+        } catch (e) {}
+      };
+      window.__gnhCdnDownActive = function () {
+        try {
+          if (sessionStorage.getItem('gnh_cdn_down') !== '1') return false;
+          var at = Number(sessionStorage.getItem('gnh_cdn_down_at') || 0);
+          var ttl = window.__GNH_CDN_DOWN_TTL_MS || 60000;
+          if (!at || Date.now() - at > ttl) {
+            sessionStorage.removeItem('gnh_cdn_down');
+            sessionStorage.removeItem('gnh_cdn_down_at');
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      };
+      window.__gnhAssetUrl = function (file) {
+        var f = String(file || '').replace(/^\//, '');
+        if (window.__gnhCdnDownActive()) return '/' + f;
+        var cdn = window.__GNH_ASSET_CDN;
+        if (cdn) return String(cdn).replace(/\/$/, '') + '/' + f;
+        return '/' + f;
+      };
+    </script>
   </head>
   <body>
     <div id="root">
@@ -52,7 +83,12 @@
         function applyTelegramChrome() {
           var tg = window.Telegram && window.Telegram.WebApp;
           if (!tg) return;
-          try { tg.ready(); tg.expand(); } catch (e) {}
+          // Main Mini App + BotFather Fullscreen already opens immersive on phones.
+          // ready() must fire early; expand() on an already-fullscreen WebView is skipped.
+          try { tg.ready(); } catch (e) {}
+          try {
+            if (!tg.isFullscreen) tg.expand();
+          } catch (e) {}
           var v = parseFloat(tg.version || '0');
           if (v > 6) {
             try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}

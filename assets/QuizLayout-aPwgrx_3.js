@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-DnWiR_jI.js";import{Q as o}from"./QuizGameContext-Gn_WPT8r.js";/* empty css                      */function u(){return r.jsx(o,{children:r.jsx(t,{})})}export{u as default};

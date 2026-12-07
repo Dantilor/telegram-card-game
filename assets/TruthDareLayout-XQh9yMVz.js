@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-DnWiR_jI.js";import{T as o}from"./TruthDareContext-DGTimaUK.js";/* empty css                      */function u(){return r.jsx(o,{children:r.jsx(t,{})})}export{u as default};

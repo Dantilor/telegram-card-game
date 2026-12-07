@@ -1,17 +1,19 @@
 {
-  "source_commit": "4c1845e11bba5aac7f754cfa2833bf4ba0574823",
+  "source_commit": "70db4b39a3049239aadac9d9eeef7b32e0471c83",
+  "source_commit_full": "70db4b39",
   "source_branch": "fix/miniapp-cdn-assets-20261207",
-  "source_tag": "stable/miniapp-source-4c1845e1",
-  "prepared_at": "2026-12-07T23:59:25.213167+03:00",
+  "prepared_at": "2026-12-08T00:43:14.771266+03:00",
   "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
-  "note": "Hybrid Selectel CDN assets for manual Timeweb publish. HTML on a2cc; assets via Selectel. Rollback: 40eba2b9 / prepare/timeweb-static-miniapp-stable-4c1845e1-20261207.",
+  "note": "Hybrid Selectel CDN static: Premium/plans initData coalesce, CDN TTL re-probe, MIME-safe entry loader for mobile Fullscreen Open. Rollback: 282e2cd1.",
   "base": "/",
   "asset_cdn": "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net",
   "node_env": "production",
-  "entry_js": "index-CGvlXiDh.js",
+  "entry_js": "index-DnWiR_jI.js",
   "entry_css": "index-DmwmA4JZ.css",
-  "rollback_static": "40eba2b909c6b665b67121f82ba05ff9b79c2788",
-  "rollback_branch": "prepare/timeweb-static-miniapp-stable-4c1845e1-20261207",
+  "rollback_static": "282e2cd10654ebb562fa1bff6c6aca7fd4d6975d",
+  "rollback_tag": "rollback/timeweb-static-miniapp-hybrid-cdn-282e2cd1",
+  "rollback_branch": "prepare/timeweb-static-miniapp-cdn-assets-4c1845e1-20261207",
   "build_command": "npm run build:miniapp:cdn-assets",
-  "tested_via": "@GameNightHostDevBot / local hybrid CDN sim + ngrok"
+  "tested_via": "@GameNightHostDevBot / local hybrid CDN sim + ngrok",
+  "source_commit_short": "70db4b39"
 }

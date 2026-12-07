@@ -92,49 +92,25 @@ const loader = `<script type="module">
       }
     } catch (e) {}
   }
-  function inject(src){
+  // Immediate inject (same as 282e2cd1). No blocking MIME prefetch:
+  // that gated first paint behind a full entry download (and a second one).
+  // Network failure → origin fallback once.
+  function load(src, isFallback){
     var s = document.createElement('script');
     s.type = 'module';
     s.crossOrigin = '';
     s.src = src;
+    s.onerror = function(){
+      if (!isFallback && src.indexOf(cdn) === 0) {
+        markDown();
+        load(local, true);
+      }
+    };
     document.head.appendChild(s);
   }
-  function loadLocal(){
-    markDown();
-    inject(local);
-  }
-  function looksLikeJs(ctype, buf){
-    var c = String(ctype || '').toLowerCase();
-    if (c.indexOf('javascript') !== -1 || c.indexOf('ecmascript') !== -1) return true;
-    if (c.indexOf('html') !== -1) return false;
-    try {
-      var head = new TextDecoder().decode(buf.slice(0, 64)).replace(/^\\uFEFF/, '').trim();
-      if (!head) return false;
-      if (head.charAt(0) === '<' || /^<!doctype/i.test(head) || /^<html/i.test(head)) return false;
-      return /^(import |export |const |let |var |function |class |\\(|!)/.test(head);
-    } catch (e) { return false; }
-  }
-  // Mobile WKWebView rejects module scripts when CDN/origin SPA returns HTML 200.
-  // Prefetch+MIME check before inject; single-flight entry only.
-  function boot(){
-    if (!preferCdn()) { inject(local); return; }
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var to = setTimeout(function(){ try { ctrl && ctrl.abort(); } catch (e) {} }, 3500);
-    fetch(cdnSrc, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
-      .then(function(res){
-        if (!res.ok) throw new Error('cdn_http');
-        return res.arrayBuffer().then(function(buf){
-          if (!looksLikeJs(res.headers.get('content-type'), buf)) throw new Error('cdn_mime');
-          inject(cdnSrc);
-        });
-      })
-      .catch(function(){ loadLocal(); })
-      .finally(function(){ clearTimeout(to); });
-  }
-  boot();
+  load(preferCdn() ? cdnSrc : local, !preferCdn());
 })();
 </script>`
-
 html = html.replace(moduleRe, loader)
 
 // Legacy polyfill / entry data-src: keep CDN but also provide local data-fallback.

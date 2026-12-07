@@ -19,7 +19,7 @@ export async function completeTelegramWebLink(token: string): Promise<{
   devicesUsed?: number
   devicesLimit?: number
 }> {
-  const initData = getInitData() || (await waitForInitData(3500))
+  const initData = getInitData() || (await waitForInitData(4500))
   if (!initData) {
     const err = new Error('telegram_init_required') as Error & { status?: number; code?: string }
     err.status = 401
@@ -82,7 +82,7 @@ export async function fetchTelegramDevicesForMiniApp(): Promise<{
   devicesUsed: number
   devicesLimit: number
 }> {
-  const initData = getInitData() || (await waitForInitData(3500))
+  const initData = getInitData() || (await waitForInitData(4500))
   if (!initData) throw new Error('telegram_init_required')
   const res = await fetch(`${apiBase()}/api/web/telegram-devices/telegram`, {
     method: 'GET',
@@ -112,7 +112,7 @@ export async function revokeTelegramDeviceFromMiniApp(deviceId: string): Promise
   devicesLimit: number
   devices: Array<{ id: string; label: string; linkedAt: string; lastActiveAt: string; isCurrent: boolean }>
 }> {
-  const initData = getInitData() || (await waitForInitData(3500))
+  const initData = getInitData() || (await waitForInitData(4500))
   if (!initData) throw new Error('telegram_init_required')
   const res = await fetch(`${apiBase()}/api/web/telegram-devices/revoke`, {
     method: 'POST',

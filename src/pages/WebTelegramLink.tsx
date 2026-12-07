@@ -12,6 +12,7 @@ import {
   revokeTelegramDeviceFromMiniApp,
 } from '../lib/telegramWebLink'
 import { waitForInitData } from '../lib/waitForInitData'
+import { subscribeTelegramSdkReady } from '../lib/telegramSdk'
 import { haptic } from '../utils/telegram'
 import { usePremium } from '../contexts/PremiumContext'
 import HomeButton from '../components/HomeButton'
@@ -68,17 +69,24 @@ export default function WebTelegramLink() {
 
   useEffect(() => {
     let cancelled = false
-    void (async () => {
-      setBootHint('Подключаем Telegram…')
+    let attempts = 0
+    let retryTimer = 0
+    let readyOk = false
+
+    const boot = async () => {
+      if (readyOk || cancelled) return
+      setBootHint((prev) => (prev ? prev : 'Подключаем Telegram…'))
       if (forceDevicesRoute) {
         dismissDevicesLaunchStartParam()
         setManageMode(true)
-        setBootHint('')
-        const initData = await waitForInitData(4000)
+        const initData = await waitForInitData(4500)
         if (cancelled) return
         if (initData) {
+          readyOk = true
+          setBootHint('')
           try {
             await loadDevices()
+            setError(null)
           } catch {
             setError('Не удалось загрузить устройства. Откройте Mini App из Telegram ещё раз.')
           }
@@ -89,17 +97,19 @@ export default function WebTelegramLink() {
       }
 
       const [initData, startParam] = await Promise.all([
-        waitForInitData(4000),
-        waitForTelegramStartParam(4000),
+        waitForInitData(4500),
+        waitForTelegramStartParam(4500),
       ])
       if (cancelled) return
       if (isDevicesStartParam(startParam)) {
         dismissDevicesLaunchStartParam()
         setManageMode(true)
-        setBootHint('')
         if (initData) {
+          readyOk = true
+          setBootHint('')
           try {
             await loadDevices()
+            setError(null)
           } catch {
             setError('Не удалось загрузить устройства. Откройте Mini App из Telegram ещё раз.')
           }
@@ -116,12 +126,29 @@ export default function WebTelegramLink() {
         )
       } else if (!initData) {
         setBootHint('Откройте эту страницу внутри Telegram Mini App GameNight Host.')
+        // Late SDK/initData after hybrid CDN cold start — retry a few times.
+        if (attempts < 4) {
+          attempts += 1
+          window.clearTimeout(retryTimer)
+          retryTimer = window.setTimeout(() => {
+            if (!cancelled) void boot()
+          }, 800 * attempts)
+        }
       } else {
+        readyOk = true
         setBootHint('')
+        setError(null)
       }
-    })()
+    }
+
+    void boot()
+    const unsubscribe = subscribeTelegramSdkReady(() => {
+      if (!cancelled && !readyOk) void boot()
+    })
     return () => {
       cancelled = true
+      window.clearTimeout(retryTimer)
+      unsubscribe()
     }
   }, [forceDevicesRoute, loadDevices])
 
@@ -136,7 +163,7 @@ export default function WebTelegramLink() {
       )
       return
     }
-    const initData = await waitForInitData(2500)
+    const initData = await waitForInitData(4500)
     if (!initData) {
       setError('Откройте эту страницу внутри Telegram Mini App GameNight Host.')
       return

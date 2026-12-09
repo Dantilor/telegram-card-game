@@ -59,6 +59,8 @@ describe('fetchGetWithRetry', () => {
 
     const response = await fetchGetWithRetry('https://example.com/api/plans', {}, fetchImpl, {
       profile: 'background',
+      maxAttempts: 3,
+      retryDelayMs: [0, 0],
     })
     expect(response.status).toBe(200)
     expect(fetchImpl).toHaveBeenCalledTimes(3)

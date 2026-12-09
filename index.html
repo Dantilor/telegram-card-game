@@ -26,7 +26,7 @@
     <!-- Asset CDN helper (filled at CDN build). TTL fallback → re-probe Selectel. -->
     <script>
       window.__GNH_ASSET_CDN = window.__GNH_ASSET_CDN || '';
-      window.__GNH_CDN_DOWN_TTL_MS = 60000;
+      window.__GNH_CDN_DOWN_TTL_MS = 25000;
       window.__gnhMarkCdnDown = function () {
         try {
           sessionStorage.setItem('gnh_cdn_down', '1');
@@ -37,7 +37,7 @@
         try {
           if (sessionStorage.getItem('gnh_cdn_down') !== '1') return false;
           var at = Number(sessionStorage.getItem('gnh_cdn_down_at') || 0);
-          var ttl = window.__GNH_CDN_DOWN_TTL_MS || 60000;
+          var ttl = window.__GNH_CDN_DOWN_TTL_MS || 25000;
           if (!at || Date.now() - at > ttl) {
             sessionStorage.removeItem('gnh_cdn_down');
             sessionStorage.removeItem('gnh_cdn_down_at');
@@ -101,12 +101,32 @@
         applyTelegramChrome();
 
         var retry = document.getElementById('gnh-start-retry');
-        retry.onclick = function () { window.location.reload(); };
-        setTimeout(function () {
+        var statusEl = document.getElementById('gnh-start-status');
+        function showRetry(message) {
           if (!document.getElementById('gnh-start')) return;
-          document.getElementById('gnh-start-status').textContent = 'Загрузка занимает больше времени. Можно подождать или попробовать снова.';
+          if (statusEl) statusEl.textContent = message;
           retry.hidden = false;
-        }, 10000);
+        }
+        retry.onclick = function () {
+          try {
+            if (window.__gnhMarkCdnDown) window.__gnhMarkCdnDown();
+          } catch (e) {}
+          window.location.reload();
+        };
+        // Soft prompt earlier on weak links; keep shell painted (no white screen).
+        setTimeout(function () {
+          showRetry('Загрузка занимает больше времени. Можно подождать или попробовать снова.');
+        }, 6000);
+        // Entry CSS/JS/module failures: offer recovery without waiting for the soft timer.
+        window.addEventListener('error', function (event) {
+          var t = event && event.target;
+          var tag = t && t.tagName;
+          if (tag !== 'SCRIPT' && tag !== 'LINK') return;
+          try {
+            if (window.__gnhMarkCdnDown) window.__gnhMarkCdnDown();
+          } catch (e) {}
+          showRetry('Не удалось загрузить файлы приложения. Проверьте сеть и нажмите «Повторить загрузку».');
+        }, true);
         document.addEventListener('DOMContentLoaded', applyTelegramChrome);
         window.addEventListener('gnh:telegram-sdk-ready', applyTelegramChrome);
         setTimeout(applyTelegramChrome, 300);

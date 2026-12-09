@@ -4,8 +4,9 @@
  */
 export const GNH_CDN_DOWN_KEY = 'gnh_cdn_down'
 export const GNH_CDN_DOWN_AT_KEY = 'gnh_cdn_down_at'
-/** After this window, prefer CDN again (controlled re-probe). */
-export const GNH_CDN_DOWN_TTL_MS = 60_000
+/** After this window, prefer CDN again (controlled re-probe).
+ * Keep short: sticky CDN-down forces flaky Timeweb origin and prolongs hangs. */
+export const GNH_CDN_DOWN_TTL_MS = 25_000
 
 export function markCdnDown(now = Date.now()): void {
   try {

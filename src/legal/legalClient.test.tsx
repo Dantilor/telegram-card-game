@@ -59,7 +59,7 @@ describe('public documents', () => {
       code: 'http_503',
     })
     // Transient 503 is retried; after the bounded attempts the error still surfaces.
-    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
   })
 
   it('refuses the Render fallback for legal calls', () => {

@@ -212,7 +212,11 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym .invitation-label::before,.nym .invitation-label::after { content: "✧"; display: inline-block; margin: 0 10px }
 .nym .invitation-head h1 { margin: 7px auto; font-size: clamp(36px,6.6vw,59px); line-height: .96 }
 .nym .invitation-head h1 em { margin-top: 3px }
-.nym .invitation-head .hero-meta { justify-content: center; margin: 12px 0 0; color: #f3e5c8; font-size: 12px }
+.nym .invitation-head .hero-meta,
+.nym .invitation-head .hero-meta span {
+  justify-content: center; margin: 12px 0 0; color: #ffe9c2; font-size: 12px;
+}
+.nym .invitation-head .hero-meta span + span::before { color: #e8c48a }
 .nym .ornaments { position: absolute; inset: 0; pointer-events: none; z-index: -1 }
 .nym .ornaments i {
   position: absolute; left: 8%; top: 37px; width: 23px; height: 26px; border-radius: 48%;

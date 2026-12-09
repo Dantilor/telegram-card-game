@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import { useBack } from '../hooks/useBack'
+import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
 
 const CATALOG_CSS = '/evening-under-the-tree/catalog/catalog.css'
@@ -26,10 +27,10 @@ export default function EveningUnderTheTreeLayout() {
   }, [])
 
   return (
-    <div className="evening-host game-page" data-evening-game="Вечер под ёлкой">
-      <div className="evening-host__nav">
+    <div className="evening-host game-page game-page--enter" data-evening-game="Вечер под ёлкой">
+      <div className="game-page__top">
+        <HomeButton className="game-page__nav-btn" />
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
-        <HomeButton />
       </div>
       <main>
         <header>

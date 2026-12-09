@@ -10,19 +10,9 @@
   box-sizing: border-box;
 }
 
-.evening-host__nav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 12px 4px;
-  pointer-events: none;
-}
-
-.evening-host__nav > * {
-  pointer-events: auto;
+.evening-host .game-page__top {
+  margin-inline: 12px;
+  margin-top: 4px;
 }
 
 .evening-host__mount {

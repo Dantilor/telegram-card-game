@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import HomeButton from '../../components/HomeButton'
 import BackButton from '../../components/BackButton'
 import { useBack } from '../../hooks/useBack'
+import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
 
 type Props = {
@@ -47,10 +48,10 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
   }, [load, mount])
 
   return (
-    <div className="evening-host game-page" data-evening-game={title}>
-      <div className="evening-host__nav">
+    <div className="evening-host game-page game-page--enter" data-evening-game={title}>
+      <div className="game-page__top">
+        <HomeButton className="game-page__nav-btn" />
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
-        <HomeButton />
       </div>
       {status === 'loading' ? (
         <p className="evening-host__status" role="status">

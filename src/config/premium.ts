@@ -28,6 +28,10 @@ export const FREE_GAMES = [
   'mafia-shadows',
   'doubles',
   'infected',
+  // Сезонный набор «Вечер под ёлкой»: вход по коду комнаты / локальная партия.
+  'year-review',
+  'new-year-mystery',
+  'last-snowflake',
 ] as const
 
 /** Комиксы, доступные без подписки (отдельно от FREE_GAMES). */

@@ -36,6 +36,9 @@ const READY_GAME_ROUTES: Record<string, string> = {
   'mafia-shadows': '/mafia-shadows',
   doubles: '/doubles',
   infected: '/infected',
+  'year-review': '/year-review',
+  'new-year-mystery': '/new-year-mystery',
+  'last-snowflake': '/last-snowflake',
 }
 
 function Games() {

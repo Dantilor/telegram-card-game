@@ -19,6 +19,9 @@ import sledCover from './optimized/catalog-sled.webp'
 import mafiaShadowsHero from './optimized/catalog-mafia-shadows.webp'
 import doublesKeyart from './optimized/catalog-doubles.webp'
 import infectedCover from './optimized/catalog-infected.webp'
+import yearReviewCover from './optimized/catalog-year-review.webp'
+import newYearMysteryCover from './optimized/catalog-new-year-mystery.webp'
+import lastSnowflakeCover from './optimized/catalog-last-snowflake.webp'
 import homePickMafiaShadows from './optimized/home-pick-mafia-shadows.webp'
 import homePickDoubles from './optimized/home-pick-doubles.webp'
 import homePickInfected from './optimized/home-pick-infected.webp'
@@ -56,6 +59,9 @@ export const IMAGES: Record<string, ImageAsset> = {
   mafiaShadows: { png: mafiaShadowsHero },
   doubles: { png: doublesKeyart },
   infected: { png: infectedCover },
+  yearReview: { png: yearReviewCover },
+  newYearMystery: { png: newYearMysteryCover },
+  lastSnowflake: { png: lastSnowflakeCover },
   fireplaceScene: { png: fireplaceScene },
   adultMode: { png: adultMode },
   partyMode: { png: partyMode },

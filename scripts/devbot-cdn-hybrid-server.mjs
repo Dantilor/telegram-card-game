@@ -80,6 +80,38 @@ const server = http.createServer((req, res) => {
     pathname = pathname.slice('/__cdn__'.length) // /assets/...
   }
 
+  // Local evening game room servers (DevBot only; not production API).
+  if (pathname.startsWith('/__evening/mystery') || pathname.startsWith('/__evening/snowflake')) {
+    const mystery = pathname.startsWith('/__evening/mystery')
+    const upstreamPort = mystery ? Number(process.env.MYSTERY_PORT || 45171) : Number(process.env.SNOWFLAKE_PORT || 45172)
+    const prefix = mystery ? '/__evening/mystery' : '/__evening/snowflake'
+    const upstreamPath = pathname.slice(prefix.length) || '/'
+    const target = `http://127.0.0.1:${upstreamPort}${upstreamPath}${url.search}`
+    const chunks = []
+    req.on('data', (c) => chunks.push(c))
+    req.on('end', async () => {
+      try {
+        const body = Buffer.concat(chunks)
+        const headers = { Accept: req.headers.accept || 'application/json' }
+        if (req.headers['content-type']) headers['Content-Type'] = req.headers['content-type']
+        const upstream = await fetch(target, { method: req.method, headers, body: body.length ? body : undefined })
+        const buf = Buffer.from(await upstream.arrayBuffer())
+        const outHeaders = {
+          'Content-Type': upstream.headers.get('content-type') || 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-store',
+        }
+        res.writeHead(upstream.status, outHeaders)
+        res.end(buf)
+      } catch (err) {
+        send(res, 502, JSON.stringify({ error: 'evening_upstream_down', detail: String(err?.message || err) }), {
+          'Content-Type': 'application/json',
+        })
+      }
+    })
+    return
+  }
+
   if (pathname === '/' || pathname === '') pathname = '/index.html'
 
   const buf = readFile(pathname.slice(1))

@@ -1,0 +1,42 @@
+/* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
+.evening-host {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+}
+
+.evening-host__nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px 4px;
+  pointer-events: none;
+}
+
+.evening-host__nav > * {
+  pointer-events: auto;
+}
+
+.evening-host__mount {
+  min-height: calc(100vh - 56px);
+  min-height: calc(100dvh - 56px);
+}
+
+.evening-host__status {
+  margin: 24px 16px;
+  text-align: center;
+  color: #efe7d8;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.evening-host__status--error {
+  color: #ffd0c8;
+}

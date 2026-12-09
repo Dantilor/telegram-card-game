@@ -1,0 +1,569 @@
+@import url("https://fonts.googleapis.com/css2?family=Prata&family=Alegreya:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Winter archive */
+.nym-page { margin: 0; min-height: 100vh; min-height: 100dvh; background: #191724; color: #fff3e4 }
+body.nym-page {
+  background:
+    radial-gradient(ellipse at 82% 18%, #50405a60, transparent 52%),
+    radial-gradient(ellipse at 4% 75%, #4f344950, transparent 48%),
+    #191724;
+}
+body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) var(--nym-safe-bottom, env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px) }
+.nym {
+  --night: #231d2c;
+  --paper: #f7f0e2;
+  --ink: #322630;
+  --muted: #685964;
+  --line: #cfc0b6;
+  --wine: #85364b;
+  --gold: #f5cf98;
+  --serif: "Prata", Georgia, "Times New Roman", serif;
+  --sans: "Manrope", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --accent-body: "Alegreya", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  color: #fff3e4;
+  font: 16px/1.55 var(--sans);
+  isolation: isolate;
+}
+.nym *, .nym *::before, .nym *::after { box-sizing: border-box }
+.nym-shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; padding: clamp(24px,6vh,66px) 0 64px }
+.nym-app { display: grid; gap: 20px; align-items: start; min-width: 0 }
+.nym-app > * { min-width: 0 }
+.nym h1,.nym h2,.nym h3,.nym p { margin: 0 }
+.nym h1,.nym h2,.nym legend { font-family: var(--serif) }
+.nym h2 { font-size: clamp(26px,3vw,38px); line-height: 1.12; font-weight: 500; letter-spacing: -.032em }
+.nym h3 { font-size: 17px; line-height: 1.3 }
+.nym p { line-height: 1.58 }
+.nym small { color: var(--muted); font-size: 13px }
+.nym .hero,.nym-feature {
+  position: relative; isolation: isolate; overflow: hidden; color: #fff5e8;
+  border: 1px solid #aa87906b; border-radius: 12px;
+  background: #352538 url('assets/square.webp') center 53% / cover no-repeat;
+}
+.nym .hero { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-height: 192px; padding: 26px 36px }
+.nym .hero::before,.nym-feature::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg,#211927f7,#291a2bca 46%,#22192729), linear-gradient(0deg,#241a27a8,transparent 58%);
+}
+.nym .hero::after {
+  content: ""; position: absolute; inset: 12px; z-index: -1; pointer-events: none; opacity: .8;
+  --rule: linear-gradient(#e4c59b,#e4c59b);
+  background: var(--rule) left top/30px 1px, var(--rule) left top/1px 30px,
+    var(--rule) right top/30px 1px, var(--rule) right top/1px 30px,
+    var(--rule) left bottom/30px 1px, var(--rule) left bottom/1px 30px,
+    var(--rule) right bottom/30px 1px, var(--rule) right bottom/1px 30px;
+  background-repeat: no-repeat;
+}
+.nym .hero-top,.nym .hero-meta,.nym .nym-progress,.nym .row,.nym .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 10px }
+.nym .file-tab,.nym .hero-meta,.nym .meta,.nym .code,.nym time,.nym .card-copy small,.nym-detail-body > small {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+.nym .file-tab { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; color: #fce6c6; background: #241a24d9; border: 1px solid #dcbba883; border-radius: 3px; font-size: 12px; letter-spacing: .075em; text-transform: uppercase }
+.nym .file-tab::before { content: ""; width: 6px; height: 6px; background: #edbe84; transform: rotate(45deg) }
+.nym h1 { font-size: clamp(38px,5.1vw,65px); line-height: 1.02; letter-spacing: -.048em; font-weight: 500; text-wrap: balance }
+.nym h1 em { display: block; color: var(--gold); font-weight: 400 }
+.nym .hero-meta { margin-top: 12px; font-size: 13px; letter-spacing: .03em; color: #ffead0 }
+.nym .hero-meta span + span::before { content: "·"; padding-right: 10px; color: #e2ae74 }
+.nym .nym-progress { gap: 4px }
+.nym-progress i { width: 20px; height: 4px; background: #e7d6ca59; border-radius: 2px }
+.nym-progress .done { background: #f4cf97 }
+.nym .panel,.nym .nym-detail {
+  color-scheme: light; color: var(--ink); background: var(--paper); border: 1px solid #f8edde;
+  border-radius: 12px; padding: clamp(21px,3.1vw,39px); box-shadow: 0 12px 28px #100d171e;
+}
+.nym .panel > p,.nym .panel > h3,.nym .panel > form,.nym .panel > details,.nym .panel > .button { margin-top: 16px }
+.nym .panel > :first-child { margin-top: 0 }
+.nym .panel > p { max-width: 78ch }
+.nym .panel > p:not(.intro) { color: #53454b }
+.nym .nym-entry { display: grid; gap: 17px; margin-top: 24px; padding-top: 23px; border-top: 1px solid var(--line) }
+.nym .nym-entry label { font-size: 14px; font-weight: 650 }
+.nym .nym-entry small { font-weight: 400; margin-left: .3em }
+.nym .button,.nym input:not([type="radio"]),.nym .card { font: inherit }
+.nym input:not([type="radio"]) {
+  width: 100%; min-width: 0; min-height: 46px; display: block; margin-top: 6px;
+  padding: 10px 13px; color: var(--ink); background: #fffaf1; border: 1px solid #baaaa3; border-radius: 6px; font-size: 16px;
+}
+.nym input::placeholder { color: #786b70; opacity: 1 }
+.nym .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 9px 16px;
+  background: #fffaf0; color: var(--ink); border: 1px solid #bbaaa3; border-radius: 6px; cursor: pointer; font-weight: 650; line-height: 1.3;
+}
+.nym .button:hover:not(:disabled),.nym .choice:hover { border-color: var(--wine); background-color: #f1e4dc }
+.nym .button.primary { min-height: 48px; color: #fff9ee; background: var(--wine); border-color: var(--wine) }
+.nym .button.primary::after { content: ""; width: 9px; height: 9px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); flex: none }
+.nym .button.primary:hover:not(:disabled) { background: #69263b; border-color: #69263b }
+.nym .button:disabled { opacity: .5; cursor: default }
+.nym :focus-visible { outline: 3px solid #a34960; outline-offset: 3px }
+.nym .nym-entry .primary { justify-content: space-between; margin-top: 3px }
+.nym .row { justify-content: space-between }
+.nym .code { color: var(--wine); font-size: .79em; letter-spacing: .035em }
+.nym .roster,.nym .suspects,.nym .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none }
+.nym .roster li { padding: 10px; min-width: 0; display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: #fff9f0; border-radius: 6px; overflow-wrap: anywhere }
+.nym .roster small,.nym .card small,.nym .suspect small { display: block }
+.nym .roster small { font-size: 12px }
+.nym .avatar { display: grid; place-items: center; flex: none; border-radius: 50%; width: 32px; height: 32px; background: #5b394b; color: #fff4e5; font-weight: 700 }
+.nym li.empty { border-style: dashed; background: transparent; color: var(--muted); font-size: 14px }
+.nym li.empty .avatar { background: #e6d9cd; color: #74616b }
+.nym .intro { font-size: 17px }
+.nym .meta { font-size: 13px; color: var(--muted) }
+.nym time { padding: 4px 11px; color: #f9dbab; background: var(--night); border-radius: 5px; font-size: 17px; letter-spacing: .04em }
+.nym summary { cursor: pointer; font-weight: 650 }
+.nym details:not(.suspect-profile) { border-top: 1px solid var(--line); padding-top: 12px }
+.nym details p { margin-top: 10px }
+.nym .suspects,.nym .cards { margin: 0; align-items: start }
+.nym .suspect,.nym .card { background: #fffaf1; border: 1px solid #c9b9ae; border-radius: 7px; overflow: hidden }
+.nym .suspect strong,.nym .card strong { font-family: var(--serif); font-size: 20px; line-height: 1.2 }
+.nym .suspect .open-hint { font-size: 12px; color: var(--wine); margin-top: 3px; font-weight: 500 }
+.nym .portrait,.nym .thumb,.nym .evidence-art { display: block; background-color: #332735; background-size: cover; background-position: center; background-repeat: no-repeat }
+.nym .portrait-0 { background-image: url('assets/grigory.webp') }
+.nym .portrait-1 { background-image: url('assets/vera.webp') }
+.nym .portrait-2 { background-image: url('assets/oleg.webp') }
+.nym .portrait-3 { background-image: url('assets/max.webp') }
+.nym .tabs { gap: 6px; margin-bottom: 16px }
+.nym .tabs .button { min-height: 40px; padding: 8px 11px; font-size: 14px }
+.nym .tabs .selected { color: #fff2df; background: #4a3344; border-color: #4a3344 }
+.nym .tabs .selected:hover:not(:disabled) { color: var(--ink) }
+.nym .card { width: 100%; align-self: stretch; color: var(--ink); cursor: pointer; text-align: left; padding: 0 }
+.nym .card:hover { border-color: var(--wine) }
+.nym .card-copy { gap: 7px; padding: 16px 13px }
+.nym .card-copy small,.nym-detail-body > small { color: #784557; font-size: 13px }
+.nym .corridor { background-image: url('assets/corridor.webp') }
+.nym .stage { background-image: url('assets/stage.webp') }
+.nym .case { background-image: url('assets/case.webp') }
+.nym .evidence-art { position: relative; width: min(100%,440px); margin: 16px auto; aspect-ratio: 1; background-size: contain; border-radius: 6px }
+.nym .evidence-art > span { position: absolute; right: 9px; bottom: 9px; background: #211a23ed; color: #fff0d9; padding: 3px 8px; border-radius: 3px; font: 13px/1.5 var(--mono) }
+.nym .transcript { white-space: pre-line; margin: 16px 0 }
+.nym .map { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); text-align: center; gap: 6px; padding: 16px 8px; margin: 14px 0; border: 1px solid var(--line); background: repeating-linear-gradient(0deg,transparent 0 16px,#a79f9060 16px 17px),#ede5d8 }
+.nym .map > * { padding: 10px 2px; background: #fdf6e9; border: 1px solid #b6a493; border-radius: 4px; font-size: 14px }
+.nym .map strong { background: #d3ded0; color: #304b3d }
+.nym fieldset { margin: 0 0 19px; padding: 0; border: 0; min-width: 0 }
+.nym legend { font-size: 23px; line-height: 1.18; letter-spacing: -.02em; padding: 0 0 12px }
+.nym .choice { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--line); border-radius: 5px; background: #fff9ef; cursor: pointer; line-height: 1.35 }
+.nym input[type="radio"] { flex: none; accent-color: var(--wine); width: 16px; height: 16px; margin: 0 }
+.nym .choice:has(:checked) { background: #f0dfda; border-color: var(--wine) }
+.nym .messages { max-height: 210px; overflow: auto; margin: 15px 0; overflow-wrap: anywhere; display: grid; gap: 6px }
+.nym .messages strong { color: var(--wine); margin-right: 6px }
+.nym .nym-chat { display: grid; grid-template-columns: minmax(0,1fr) auto }
+.nym .nym-chat input { margin: 0 }
+.nym .nym-detail { width: min(650px,calc(100% - 26px)); max-height: 88vh; max-height: 88dvh; overflow: auto }
+.nym .nym-detail::backdrop { background: #17111ed9 }
+.nym .nym-detail form { margin-top: 14px }
+.nym .nym-detail-body > small { display: inline-block; margin-bottom: 6px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; }
+.nym .nym-detail-body .transcript { font-size: 17px; line-height: 1.68; }
+.nym .nym-detail h2 { margin-top: 8px; font-size: clamp(32px,3vw,40px); line-height: 1.08 }
+.nym .nym-notice:not(:empty) { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(20px + var(--nym-safe-bottom,env(safe-area-inset-bottom,0px))); width: max-content; max-width: calc(100% - 28px); padding: 12px 16px; border: 1px solid #b89485; border-radius: 8px; background: #342735; color: #fff4e4; box-shadow: 0 8px 24px #100d1740 }
+.nym [data-screen="results"] { max-width: 880px; margin: auto }
+.nym-feature { display: flex; align-items: end; min-height: 168px; padding: 24px; text-decoration: none }
+.nym-feature strong,.nym-feature span { display: block }
+.nym-feature strong { font: 500 clamp(26px,4vw,40px)/1.1 var(--serif); margin-bottom: 8px }
+@media (max-width: 890px) {
+  .nym-shell { width: min(100% - 36px,760px); padding-top: 22px }
+  .nym [data-screen="lobby"] .roster { grid-template-columns: 1fr }
+}
+@media (max-width: 680px) {
+  .nym-shell { width: calc(100% - 24px); padding: 12px 0 30px }
+  .nym-app { grid-template-columns: minmax(0,1fr); gap: 12px }
+  .nym .hero { padding: 23px; min-height: 142px }
+  .nym .hero-meta { font-size: 12px }
+  .nym .panel,.nym .nym-detail { padding: 21px 18px }
+  .nym .nym-entry { margin-top: 17px; padding-top: 16px }
+  .nym [data-screen="lobby"] .roster,.nym .suspects { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 400px) {
+  .nym .tabs .button { font-size: 13px; padding-inline: 8px }
+  .nym .roster li { gap: 5px; padding: 7px }
+  .nym .nym-chat { grid-template-columns: 1fr }
+}
+
+/* Lobby invitation */
+.nym:has(.invitation-head) {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: linear-gradient(0deg,#12132396,transparent 55%,#19132455),
+    #292331 url('assets/square.webp') center 53% / cover no-repeat;
+}
+.nym:has(.invitation-head)::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at 23px 31px,#fffce6c9 1px,transparent 1.8px),
+    radial-gradient(circle at 83px 57px,#fffce690 1.5px,transparent 2.5px),
+    radial-gradient(circle at 49px 9px,#fffce6b8 .8px,transparent 1.5px);
+  background-size: 154px 139px,239px 207px,113px 93px;
+}
+.nym-shell:has(.invitation-head) {
+  position: relative; display: grid; align-content: center;
+  width: min(516px,calc(100% - 32px)); min-height: inherit; padding-block: 36px;
+}
+.nym .nym-app:has(.invitation-head) {
+  display: block; position: relative; overflow: hidden;
+  border-radius: 17px; border: 1px solid #d5bd8c; background: var(--paper);
+  box-shadow: 0 25px 85px #100f1cc2,0 0 0 5px #231d2790;
+}
+.nym .invitation-head {
+  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  padding: 20px 20px 17px; color: #fff5dd;
+  background: radial-gradient(ellipse at 10% 18%, #56736266,transparent 50%),
+    radial-gradient(ellipse at 90% 80%,#47675566,transparent 58%),#163431;
+}
+.nym .invitation-head::before {
+  content: ""; pointer-events: none; position: absolute; inset: 7px; border: 1px solid #dbbd8259; border-radius: 10px 10px 1px 1px;
+}
+.nym .invitation-label { color: #efd4a3; text-transform: uppercase; font: 12px/1.5 var(--mono); letter-spacing: .16em }
+.nym .invitation-label::before,.nym .invitation-label::after { content: "✧"; display: inline-block; margin: 0 10px }
+.nym .invitation-head h1 { margin: 7px auto; font-size: clamp(36px,6.6vw,59px); line-height: .96 }
+.nym .invitation-head h1 em { margin-top: 3px }
+.nym .invitation-head .hero-meta { justify-content: center; margin: 12px 0 0; color: #f3e5c8; font-size: 12px }
+.nym .ornaments { position: absolute; inset: 0; pointer-events: none; z-index: -1 }
+.nym .ornaments i {
+  position: absolute; left: 8%; top: 37px; width: 23px; height: 26px; border-radius: 48%;
+  background: radial-gradient(circle at 30% 26%,#ffe4b9 1%,#c16b6b 19%,#89384c 53%,#44213a 92%);
+  box-shadow: inset 0 0 0 1px #e6cc9170, 0 3px 6px #0004;
+}
+.nym .ornaments i::before { content:""; position: absolute; left: 50%; width: 1px; height: 80px; bottom: 100%; background: #d3b88a }
+.nym .ornaments i::after { content:""; position: absolute; left: calc(50% - 3px); bottom: 97%; width: 6px; height: 3px; background: #e6bf77; border-radius: 2px 2px 0 0 }
+.nym .ornaments i:nth-child(2) { left: auto; right: 7%; top: 29px; width: 29px; height: 32px; background: radial-gradient(circle at 30% 26%,#fff5cd,#cba46b 35%,#936339 65%,#594432) }
+.nym .ornaments i:nth-child(3) { left: auto; right: 13%; top: 62px; width: 15px; height: 17px }
+.nym .invitation-head + .panel {
+  padding: clamp(21px,4vw,32px); box-shadow: none; border: 0; border-top: 3px double #b79466; border-radius: 0;
+  background: radial-gradient(ellipse at 100% 100%,#e0cba97a,transparent 47%), var(--paper);
+}
+.nym .invitation-head + .panel h2 { font-size: clamp(25px,3vw,31px) }
+.nym .invitation-head + .panel > p { margin-top: 10px }
+.nym .invitation-head + .panel .nym-entry { margin-top: 18px; padding-top: 16px; gap: 12px }
+.nym .invitation-head + .panel .primary { width: 100%; justify-content: center; background-color: #83374a }
+.nym [data-screen="lobby"] .roster { grid-template-columns: repeat(2,minmax(0,1fr)) }
+@media (max-width: 550px) {
+  .nym-shell:has(.invitation-head) { padding-block: 24px; width: min(450px,calc(100% - 32px)) }
+  .nym .ornaments i:first-child { left: 6% }
+  .nym .ornaments i:nth-child(3) { right: 10% }
+}
+
+/* Each chapter flows down the page, so opening the archive adds no empty side column. */
+.nym-shell:has([data-screen="game"],[data-screen="results"]) {
+  width: min(1056px,calc(100% - 40px)); padding-block: clamp(14px,2.4vw,30px) 40px;
+}
+.nym [data-screen="game"],.nym [data-screen="results"] { grid-template-columns: minmax(0,1fr); gap: 12px }
+.nym [data-screen="game"] > .panel,.nym [data-screen="results"] > .panel { padding: clamp(16px,2.1vw,24px) }
+.nym [data-screen="game"] .intro { max-width: none; margin-top: 9px }
+.nym [data-screen="game"] .tabs { margin-bottom: 12px }
+.nym .nym-choices fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-bottom: 12px }
+.nym .nym-choices .choice { margin: 0 }
+.nym .nym-choices legend { padding-bottom: 8px }
+.nym .nym-choices .choice:only-of-type { grid-column: 1 / -1 }
+.nym .cards {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,274px),1fr));
+  grid-auto-rows: 1fr; gap: 10px; align-items: stretch;
+}
+.nym .card,.nym .card:not(:has(.thumb)) {
+  display: grid; grid-template-columns: 62px minmax(0,1fr); align-items: center;
+  min-height: 88px; min-width: 0; gap: 13px; padding: 8px 14px 8px 8px;
+  background: #fffaf1; border: 1px solid #c9b9ae; border-radius: 7px;
+}
+.nym .card:hover,.nym .card:focus-visible { background: #f9eddf; border-color: var(--wine) }
+.nym .card-copy { display: grid; gap: 5px; padding: 0; overflow-wrap: anywhere }
+.nym .card-copy small { line-height: 1.3; font-size: 15px; letter-spacing: .015em }
+.nym .card strong { font: 700 clamp(23px,2vw,28px)/1.08 var(--serif); letter-spacing: -.012em }
+.nym .thumb,.nym .document-icon { width: 62px; height: 62px; aspect-ratio: auto; border-radius: 6px }
+.nym .thumb { background-position: center 27% }
+.nym .document-icon { position: relative; background: #eee2d1; color: #966a5d }
+.nym .document-icon::before {
+  content: ""; position: absolute; inset: 12px 16px;
+  border: 1px solid currentColor; border-radius: 2px;
+  background: repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 5px) center / 12px 16px no-repeat,#faf1dc;
+  transform: rotate(-6deg); box-shadow: 2px 2px 0 #cbb8a4;
+}
+.nym .suspects { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; gap: 8px }
+.nym .suspect { display: flex; flex-direction: column; min-width: 0; padding: 0; color: var(--ink); text-align: left; font: inherit; cursor: pointer }
+.nym .suspect:hover,.nym .suspect[aria-expanded="true"] { border-color: var(--wine); background: #f7e9dc }
+.nym .suspect[aria-expanded="true"] { box-shadow: inset 0 -3px var(--wine) }
+.nym .portrait { width: 100%; aspect-ratio: 1.72; background-position: center 27% }
+.nym .person-name { display: grid; gap: 1px; padding: 8px 10px 10px }
+.nym .person-name strong { font: 400 clamp(22px,2.2vw,29px)/1.06 var(--serif); letter-spacing: -.01em }
+.nym .person-name .open-hint { margin-top: 3px; font-size: 12px; line-height: 1.25 }
+.nym .testimony { display: grid; gap: 5px }
+.nym .testimony:has(blockquote:not([hidden])) { margin-top: 10px }
+.nym .testimony blockquote { margin: 0; border-left: 3px solid #a36971; background: #fff9ef; padding: 8px 13px; font-size: 15px }
+.nym .testimony blockquote strong { color: var(--wine); font-size: 14px }
+.nym .testimony p { line-height: 1.45 }
+.nym [data-screen="game"] .hero {
+  --chapter-art: url('assets/square.webp');
+  padding: clamp(20px,3vw,34px); min-height: clamp(158px,18vw,200px); gap: 18px;
+  background: radial-gradient(ellipse at 38% 20%,#774d55,transparent 72%),#372333;
+}
+.nym [data-screen="game"] .hero::before {
+  background: linear-gradient(90deg,#2c1e30 22.9%,#3d283baf 42%,transparent 66%),
+    var(--chapter-art) right 49% / 77% auto no-repeat;
+  filter: brightness(1.24) saturate(1.15);
+}
+.nym [data-screen="game"] .hero-copy { max-width: 74%; text-shadow: 0 2px 9px #251827 }
+.nym [data-screen="game"] .hero-meta { margin-top: 6px }
+.nym [data-screen="game"] .hero.chapter-1 { --chapter-art: url('assets/stage.webp') }
+.nym [data-screen="game"] .hero.chapter-1::before { background-position: center, right 20% }
+.nym [data-screen="game"] .hero.chapter-2::before { background-position: center, right 63% }
+.nym [data-screen="game"] .hero.chapter-3::before { background-position: center, right 38% }
+.nym .key-tag {
+  pointer-events: none; position: absolute; right: 12%; top: -21px; width: 68px; height: 100px;
+  transform: rotate(12deg); transform-origin: 50% 0; border: 1px solid #e3b891; border-radius: 0 0 30px 30px;
+  background: linear-gradient(100deg,#a34053,#772539); box-shadow: 3px 5px 12px #29132366;
+}
+.nym .key-tag::before { content:""; position: absolute; inset: 4px; border: 1px dashed #e2b693aa; border-radius: inherit }
+.nym .key-tag i { position: absolute; left: 50%; top: 57%; width: 15px; height: 15px; transform: translateX(-50%); background: #eed29b; border-radius: 50% }
+.nym .key-tag i::after { content:""; position:absolute; width: 10px; height: 15px; top: 9px; left: 2.5px; background: inherit; clip-path: polygon(34% 0,66% 0,100% 100%,0 100%) }
+.nym .hero.final {
+  min-height: clamp(220px,29vw,320px); aspect-ratio: auto; display: grid; align-items: center;
+  padding: clamp(25px,4.5vw,47px); background: #153734; border-color: #bda073; box-shadow: inset 0 0 45px #041e1e;
+}
+.nym .hero.final::before {
+  inset: 0;
+  background: linear-gradient(90deg,#153734 33%,#153734fa 48%,#153734b5 58%,transparent 75%),
+    url('assets/final.webp') right 16% / 56% auto no-repeat;
+}
+.nym .final-copy { position: relative; max-width: 64%; color: #fff1d2 }
+.nym .final-copy h1 { font-size: clamp(42px,5.7vw,72px); max-width: 10ch; margin-block: 9px; line-height: .96 }
+.nym .case-seal { display: inline-flex; gap: 9px; align-items: center; padding: 4px 10px; border: 1px solid #d6bd8b; color: #ffe4ab; font: 12px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg) }
+.nym .case-seal::before { content: "✓"; font-size: 15px }
+.nym .midnight { color: #e4c389; letter-spacing: .19em; font: 600 18px/1.3 var(--mono) }
+.nym .final-scene { position: absolute; pointer-events: none; inset: 0; overflow: hidden }
+.nym .final-scene i { position: absolute; width: 15px; height: 19px; background: #ffe6aa; clip-path: polygon(50% 0,60% 41%,100% 50%,60% 58%,50% 100%,40% 58%,0 50%,40% 41%); left: 56%; top: 24% }
+.nym .final-scene i:nth-child(2) { left: 90%; top: 29%; scale: .68 }
+.nym .final-scene i:nth-child(3) { left: 68%; top: 74%; scale: .5 }
+@media (prefers-reduced-motion:no-preference) {
+  .nym .final-scene i { animation: nym-stars 2.8s ease-in-out 2 alternate }
+  .nym .final-scene i:nth-child(2) { animation-delay: .4s }
+  @keyframes nym-stars { 0%,100% { opacity: .46 } 50% { opacity: 1; transform: scale(1.15) } }
+}
+.nym [data-screen="results"] > .panel:nth-child(2) { border-top: 3px solid #b59865 }
+.nym [data-screen="results"] .panel > p { max-width: none; margin-top: 10px }
+.nym [data-screen="results"] .panel > p.voice { padding: 6px 12px; margin-top: 6px; border-left: 2px solid #ae9060; background: #fff9ed }
+.nym [data-screen="results"] .panel > details { margin-top: 10px; padding-top: 10px }
+.nym [data-screen="results"] .panel > details summary { overflow-wrap: anywhere }
+@media (max-width: 720px) {
+  .nym-shell:has([data-screen="game"],[data-screen="results"]) { width: calc(100% - 24px); padding-top: 12px }
+  .nym .suspects { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .nym .portrait { aspect-ratio: 1.72 }
+  .nym [data-screen="game"] .hero::before { background-size: auto, 90% auto }
+}
+@media (max-width: 540px) {
+  .nym .nym-choices fieldset { grid-template-columns: 1fr }
+  .nym [data-screen="game"] .hero-copy { max-width: 89% }
+  .nym .key-tag { right: 9%; width: 44px; height: 74px }
+  .nym .hero.final { min-height: 235px; padding: 23px }
+  .nym .hero.final::before {
+    background: linear-gradient(90deg,#153734 3%,#153734e8 27%,#1537349c 45%,transparent 75%),
+      url('assets/final.webp') right top / auto 100% no-repeat;
+  }
+  .nym .final-copy h1 { font-size: clamp(38px,9vw,47px) }
+}
+
+@media (min-width: 780px) {
+  .nym .nym-choices fieldset:has(.choice:nth-of-type(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+
+/* Native disclosures: portrait, name and testimony are one card. */
+.nym .suspects { align-items: start; gap: 12px; }
+.nym details.suspect-profile { min-width: 0; margin: 0; padding: 0; border: 1px solid #c9b9ae; border-radius: 12px; overflow: hidden; background: #fffaf1; }
+.nym .suspect-profile > summary.suspect { width: 100%; border: 0; border-radius: 0; list-style: none; display: flex; padding: 0; }
+.nym .suspect-profile > summary::-webkit-details-marker { display: none; }
+.nym .suspect-profile > summary::marker { content: ''; }
+.nym .suspect-profile > summary:focus-visible { outline: 2px solid var(--wine); outline-offset: -3px; }
+.nym .suspect-profile .person-name { width: 100%; min-width: 0; gap: 3px; padding: 10px 12px 12px; }
+.nym .suspect-profile[open] { border-color: var(--wine); box-shadow: 0 4px 14px #85364b19; }
+.nym .suspect-profile[open] > summary { background: #f7e9dc; }
+.nym .suspect-profile .open-hint { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; min-height: 2.6em; }
+.nym .hint-arrow { width: 7px; height: 7px; flex: none; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin: 0 3px 4px 0; }
+.nym .suspect-profile[open] .hint-arrow { transform: rotate(225deg); margin-bottom: -2px; }
+.nym .suspect-profile:not([open]) .hint-close,.nym .suspect-profile[open] .hint-open { display: none; }
+.nym .person-description { margin: 0; padding: 15px 14px 18px; border-top: 1px solid #dec9b8; color: var(--ink); background: #fff9ef; font: 500 17px/1.62 var(--accent-body); letter-spacing: .002em; overflow-wrap: anywhere; }
+.nym .person-description p { margin: 8px 0 0; line-height: inherit; }
+.nym .testimony-label { color: var(--wine); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
+.nym .suspect-profile:not([open]) > .person-description { display: none; }
+/* Luminous, stage-specific artwork with a readable title area. */
+.nym [data-screen="game"] .hero { min-height: clamp(200px,24vw,280px); background: #35243d; }
+.nym [data-screen="game"] .hero::before { background: linear-gradient(90deg,#24172ef5 0%,#302039d9 24%,#30203955 48%,transparent 73%), var(--chapter-art) right center / cover no-repeat; filter: brightness(1.38) saturate(1.3); }
+.nym [data-screen="game"] .hero.chapter-2 { --chapter-art: url('assets/corridor.webp'); }
+.nym [data-screen="game"] .hero.chapter-3 { --chapter-art: url('assets/case.webp'); }
+.nym [data-screen="game"] .hero.chapter-4 { --chapter-art: url('assets/square.webp'); }
+.nym [data-screen="game"] .hero-copy { text-shadow: 0 2px 6px #211328, 0 0 18px #211328; }
+.nym .hero.final::before { background: linear-gradient(90deg,#153734f5 0%,#153734d9 27%,#15373455 53%,transparent 78%), url('assets/final.webp') right center / cover no-repeat; filter: brightness(1.28) saturate(1.24); }
+@media (max-width: 720px) {
+ .nym [data-screen="game"] .hero::before { background-size: cover; background-position: center, 65% center; }
+ .nym .hero.final::before { background-position: center, 70% center; }
+ .nym .person-description { padding: 11px 10px; font-size: 15px; }
+}
+
+/* Editorial detective typography: expressive Cyrillic display, readable body. */
+.nym h1 { font-weight: 400; letter-spacing: -.02em; line-height: 1.04; }
+.nym h1 em { font-weight: 400; }
+.nym h2,.nym legend { font-weight: 400; letter-spacing: -.012em; }
+.nym .person-name strong { font: 400 clamp(22px,2.4vw,28px)/1.07 var(--serif); letter-spacing: -.01em; }
+
+.nym h3,.nym .button { font-weight: 700; }
+.nym-feature strong { font-family: var(--serif); font-weight: 400; }
+@media (max-width: 540px) {
+  .nym .suspects { gap: 8px; }
+  .nym .suspect-profile .person-name { padding: 8px; }
+  .nym .person-description { padding: 11px 9px; font-size: 14px; }
+  .nym .suspect-profile .open-hint { font-size: 11px; }
+}
+
+@media (max-width: 540px) {
+  .nym .card,.nym .card:not(:has(.thumb)) { grid-template-columns: 56px minmax(0,1fr); min-height: 82px; gap: 11px; padding: 7px 11px 7px 7px; }
+  .nym .thumb,.nym .document-icon { width: 56px; height: 56px; }
+  .nym .card-copy small { font-size: 14px; }
+  .nym .card strong { font-size: clamp(20px,6vw,24px); }
+  .nym .nym-detail h2 { font-size: clamp(28px,8vw,34px); }
+  .nym .nym-detail-body > small { font-size: 14px; }
+}
+
+/* V6: readable evidence and suspect dossiers on desktop and mobile. */
+.nym .cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr)); gap: 12px; }
+.nym .card,.nym .card:not(:has(.thumb)) { grid-template-columns: 76px minmax(0,1fr); min-height: 100px; padding: 12px; gap: 14px; }
+.nym .thumb,.nym .document-icon { width: 76px; height: 76px; }
+.nym .document-icon::before { inset: 17px 23px; }
+.nym .card-copy { gap: 5px; }
+.nym .card .card-copy small { font: 600 16px/1.35 var(--sans); letter-spacing: 0; }
+.nym .card .card-copy strong { font: 400 24px/1.22 var(--serif); letter-spacing: 0; }
+.nym .suspects { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.nym .suspect-profile .person-name { padding: 14px; gap: 6px; }
+.nym .suspect-profile .person-name strong { font: 400 30px/1.18 var(--serif); overflow-wrap: anywhere; }
+.nym .suspect-profile .person-name small { font: 600 19px/1.35 var(--sans); overflow-wrap: anywhere; }
+.nym .suspect-profile .open-hint { font-size: 15px; line-height: 1.4; min-height: 2.8em; }
+.nym .suspect-profile .person-description { padding: 16px 14px 18px; font: 500 21px/1.5 var(--accent-body); }
+.nym .suspect-profile .person-description p { font: inherit; margin-top: 9px; }
+.nym .suspect-profile .testimony-label { font: 800 15px/1.4 var(--sans); letter-spacing: .06em; }
+.nym .nym-detail-body > small { font: 600 20px/1.4 var(--sans); text-transform: none; letter-spacing: 0; }
+.nym .nym-detail h2 { font-size: clamp(32px,4vw,44px); line-height: 1.18; overflow-wrap: anywhere; }
+.nym .nym-detail-body .transcript { font-size: 20px; line-height: 1.55; }
+.nym .lobby-actions { display: grid; gap: 10px; margin-top: 20px; }
+.nym .lobby-actions .button { width: 100%; }
+.nym .lobby-actions .leave-button { min-height: 46px; color: var(--wine); background: transparent; border-color: #bbaaa3; }
+.nym .lobby-actions .leave-button:hover { background: #f1e4dc; border-color: var(--wine); }
+.nym .leave-button::before { content: "←"; font-size: 21px; line-height: 1; }
+@media (max-width: 900px) { .nym .suspects { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) {
+  .nym .card,.nym .card:not(:has(.thumb)) { grid-template-columns: 60px minmax(0,1fr); min-height: 90px; gap: 12px; padding: 10px; }
+  .nym .thumb,.nym .document-icon { width: 60px; height: 60px; }
+  .nym .document-icon::before { inset: 13px 18px; }
+  .nym .card .card-copy small { font-size: 15px; }
+  .nym .card .card-copy strong { font-size: 22px; }
+  .nym .suspects { grid-template-columns: 1fr; }
+  .nym .suspect-profile .person-name strong { font-size: 30px; }
+  .nym .suspect-profile .person-name small { font-size: 19px; }
+  .nym .suspect-profile .person-description { font-size: 21px; }
+  .nym .nym-detail-body > small { font-size: 18px; }
+  .nym .nym-detail h2 { font-size: 32px; }
+  .nym .nym-detail-body .transcript { font-size: 19px; }
+}
+
+/* V9: rounded GNH-inspired controls and compact, content-driven layout. */
+.nym .button { border-radius: 999px; padding-inline: 19px; max-width: 100%; white-space: normal; }
+.nym .button.primary { border-radius: 999px; }
+.nym .tabs .button { border-radius: 999px; padding-inline: 15px; min-height: 40px; }
+.nym .choice { border-radius: 22px; padding: 9px 14px; }
+.nym .lobby-actions .leave-button { border-radius: 999px; }
+.nym .nym-detail form .button { min-width: 110px; }
+.nym .card,.nym .card:not(:has(.thumb)) { border-radius: 19px; grid-template-columns: 58px minmax(0,1fr); min-height: 78px; padding: 8px 12px 8px 8px; gap: 12px; align-self: stretch; }
+.nym .thumb,.nym .document-icon { width: 58px; height: 58px; border-radius: 12px; }
+.nym .document-icon::before { inset: 12px 17px; }
+.nym .cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); grid-auto-rows: auto; gap: 8px; }
+.nym .card-copy { gap: 3px; }
+.nym .card .card-copy strong { overflow-wrap: break-word; }
+.nym .suspects { gap: 9px; align-items: start; }
+.nym details.suspect-profile { border-radius: 19px; }
+.nym .suspect-profile .person-name { padding: 10px 11px; gap: 4px; }
+.nym .suspect-profile .open-hint { min-height: 0; margin-top: 2px; }
+.nym .suspect-profile .person-description { padding: 11px 12px 13px; }
+.nym .suspect-profile .person-description p { margin-top: 5px; }
+.nym-shell:has([data-screen="game"],[data-screen="results"]) { padding-block: 14px 22px; }
+.nym [data-screen="game"],.nym [data-screen="results"] { gap: 9px; }
+.nym [data-screen="game"] > .panel,.nym [data-screen="results"] > .panel { padding: clamp(12px,1.65vw,18px); border-radius: 16px; }
+.nym [data-screen="game"] .hero { min-height: clamp(168px,19vw,224px); padding: clamp(19px,2.4vw,27px); gap: 12px; border-radius: 16px; }
+.nym [data-screen="game"] .intro { margin-top: 6px; }
+.nym [data-screen="game"] .tabs { margin-bottom: 8px; gap: 6px; }
+.nym [data-screen="game"] .panel > details { margin-top: 9px; padding-top: 8px; }
+.nym .nym-choices fieldset { margin-bottom: 9px; gap: 6px; }
+.nym .nym-choices legend { padding-bottom: 6px; }
+.nym .messages { margin: 8px 0; gap: 4px; }
+.nym .panel > .nym-chat { margin-top: 8px; }
+.nym .nym-chat { align-items: center; gap: 7px; }
+.nym .nym-chat input:not([type="radio"]) { margin-top: 0; }
+.nym .invitation-head + .panel { padding: clamp(17px,3vw,24px); }
+.nym .invitation-head + .panel .nym-entry { margin-top: 12px; padding-top: 12px; gap: 9px; }
+.nym [data-screen="lobby"] .roster { margin-top: 9px; gap: 7px; }
+.nym [data-screen="lobby"] .roster li { padding: 8px; border-radius: 13px; }
+.nym .lobby-actions { margin-top: 13px; gap: 7px; }
+.nym .nym-detail { border-radius: 20px; padding: clamp(17px,3vw,26px); }
+.nym .nym-detail-body .transcript { margin: 10px 0; }
+.nym .nym-detail .evidence-art { margin: 10px auto; }
+.nym .nym-detail form { margin-top: 9px; }
+@media (max-width: 540px) {
+  .nym .button { padding-inline: 15px; }
+  .nym .tabs .button { padding-inline: 12px; }
+  .nym .card,.nym .card:not(:has(.thumb)) { grid-template-columns: 52px minmax(0,1fr); min-height: 72px; gap: 10px; padding: 8px; }
+  .nym .thumb,.nym .document-icon { width: 52px; height: 52px; }
+  .nym .document-icon::before { inset: 10px 15px; }
+  .nym .suspect-profile .person-name { padding: 9px 11px; }
+  .nym .suspect-profile .person-description { padding: 10px 12px; }
+  .nym [data-screen="game"] .hero { min-height: 160px; }
+  .nym .nym-chat { grid-template-columns: minmax(0,1fr) auto; }
+}
+@media (max-width: 350px) { .nym .nym-chat { grid-template-columns: 1fr; } }
+
+/* V10: soft, rounded geometry throughout the game. */
+.nym {
+  --radius-panel: 34px;
+  --radius-card: 32px;
+  --radius-media: 23px;
+  --radius-pill: 999px;
+}
+.nym .panel,.nym .nym-detail,.nym .hero,.nym-feature,
+.nym [data-screen="game"] > .panel,.nym [data-screen="results"] > .panel,
+.nym [data-screen="game"] .hero { border-radius: var(--radius-panel); }
+.nym .hero::after { border: 1px solid #e4c59b80; border-radius: 24px; background: none; }
+.nym .hero.final { border-radius: var(--radius-panel); }
+.nym .nym-app:has(.invitation-head) { border-radius: 36px; }
+.nym .invitation-head::before { border-radius: 29px 29px 0 0; }
+.nym .invitation-head + .panel { border-radius: 0 0 35px 35px; }
+.nym .button,.nym .button.primary,.nym .tabs .button,.nym .leave-button,
+.nym input:not([type="radio"]),.nym .file-tab,.nym time,.nym .case-seal,
+.nym .evidence-art > span { border-radius: var(--radius-pill); }
+.nym input:not([type="radio"]) { padding-inline: 19px; }
+.nym .choice { border-radius: var(--radius-pill); padding-inline: 18px; }
+.nym .card,.nym .card:not(:has(.thumb)) { border-radius: var(--radius-card); padding: 8px 18px 8px 10px; }
+.nym .thumb,.nym .document-icon { border-radius: var(--radius-media); }
+.nym details.suspect-profile { border-radius: var(--radius-card); }
+.nym .suspect-profile > summary.suspect { border-radius: 31px; }
+.nym .suspect-profile[open] > summary.suspect { border-radius: 31px 31px 0 0; }
+.nym .suspect-profile > summary:focus-visible { outline-offset: -3px; }
+.nym .suspect-profile .person-name { padding-inline: 15px; }
+.nym .suspect-profile .person-description { padding-inline: 15px; }
+.nym .roster li,.nym [data-screen="lobby"] .roster li { border-radius: 26px; padding-inline: 11px; }
+.nym .evidence-art { border-radius: var(--radius-media); overflow: hidden; }
+.nym .map { border-radius: 24px; overflow: hidden; }
+.nym .map > * { border-radius: 18px; }
+.nym .nym-notice:not(:empty) { border-radius: 26px; padding-inline: 20px; }
+.nym [data-screen="results"] .panel > p.voice,.nym .testimony blockquote { border-radius: 6px 20px 20px 6px; }
+@media (max-width: 540px) {
+  .nym { --radius-panel: 28px; --radius-card: 28px; --radius-media: 21px; }
+  .nym .nym-app:has(.invitation-head) { border-radius: 30px; }
+  .nym .invitation-head::before { border-radius: 23px 23px 0 0; }
+  .nym .invitation-head + .panel { border-radius: 0 0 29px 29px; }
+  .nym .hero::after { border-radius: 18px; }
+  .nym .card,.nym .card:not(:has(.thumb)) { padding: 8px 14px 8px 9px; }
+  .nym .suspect-profile > summary.suspect { border-radius: 27px; }
+  .nym .suspect-profile[open] > summary.suspect { border-radius: 27px 27px 0 0; }
+  .nym .choice { padding-inline: 14px; }
+  .nym .roster li,.nym [data-screen="lobby"] .roster li { border-radius: 23px; padding-inline: 9px; }
+}
+
+
+/* V11: unified rounded catalog button styling */
+.nym .catalog-ticket {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; min-height:46px; padding:9px 18px;
+  font:700 16px/1.3 var(--sans, inherit); text-decoration:none;
+  color:var(--wine); background:#fffaf0; border:1px solid #bbaaa3; border-radius:999px;
+}
+.nym .catalog-ticket::before { content:"←"; font-size:21px; line-height:1; }
+.nym .catalog-ticket:hover { background:#f1e4dc; border-color:var(--wine); }
+.nym .lobby-actions .catalog-ticket { border-radius:999px; }

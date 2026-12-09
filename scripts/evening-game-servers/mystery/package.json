@@ -1,0 +1,1 @@
+{"name":"gnh-new-year-mystery","version":"1.0.10","private":true,"type":"module","scripts":{"start":"node server.js"},"engines":{"node":">=20"}}

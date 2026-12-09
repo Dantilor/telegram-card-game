@@ -156,6 +156,36 @@ export const GAMES: Game[] = [
     image: IMAGES.infected.png,
     catalogBadge: 'new',
   },
+  {
+    id: 'year-review',
+    title: 'Итоги года',
+    emoji: '📀',
+    icon: 'sparkles',
+    description: 'Вопросы • Категории\nВечерний разговор',
+    status: 'ready',
+    image: IMAGES.yearReview.png,
+    catalogBadge: 'new',
+  },
+  {
+    id: 'new-year-mystery',
+    title: 'Кто украл Новый год?',
+    emoji: '🕵️',
+    icon: 'mask',
+    description: 'Детектив • 2–6 игроков\nОнлайн-комната',
+    status: 'ready',
+    image: IMAGES.newYearMystery.png,
+    catalogBadge: 'new',
+  },
+  {
+    id: 'last-snowflake',
+    title: 'Последняя снежинка',
+    emoji: '❄️',
+    icon: 'sparkles',
+    description: 'Секретные ходы\n3–8 игроков',
+    status: 'ready',
+    image: IMAGES.lastSnowflake.png,
+    catalogBadge: 'new',
+  },
 ]
 
 export function getGameById(gameId: string): Game | undefined {

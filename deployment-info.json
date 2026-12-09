@@ -1,23 +1,34 @@
 {
-  "source_commit": "acbbee08ca9c1def1797d008e46447db0d066fe6",
-  "source_branch": "fix/miniapp-cdn-assets-20261207",
-  "prepared_at": "2026-12-08T01:22:01.380374+03:00",
+  "source_commit": "303498ddfbb54470418c4b949e17a210061be7c6",
+  "source_branch": "feature/new-games-integration",
+  "source_tag": null,
+  "prepared_at": "2026-12-09T23:54:21.492559+03:00",
   "api_url": "https://dantilor-telegram-card-game-3706.twc1.net",
-  "note": "Hybrid Selectel CDN static for manual Timeweb publish. Immediate CDN entry inject (no MIME prefetch). Keeps Premium revalidate, WEB restore wait extension, plans-after-paint, CDN TTL fallback. Rollback production tip: b7e752ee / rollback/timeweb-static-miniapp-before-acbbee08-b7e752ee.",
+  "api_commit": "f52796ee",
+  "api_release_branch": "release/api-evening-on-aac5860-20261209",
+  "note": "Evening under the tree final catalog UI. Hybrid Selectel CDN; immediate entry inject; origin fallback; lazy evening chunks. API f52796ee already live; DB 025/026 already applied. Replaces prior prepare tip 7f9b4023. Rollback static: 0db815e3 / prepare/timeweb-static-miniapp-cdn-assets-acbbee08-20261208 / rollback/timeweb-static-miniapp-before-evening-0db815e3. Manual Timeweb publish only.",
   "base": "/",
   "asset_cdn": "https://aa4ae2ad-c230-42fc-955e-6af1d74ed427.selcdn.net",
   "node_env": "production",
-  "entry_js": "index-3uxkcRPz.js",
+  "entry_js": "index-DluuJdB2.js",
   "entry_css": "index-DmwmA4JZ.css",
-  "rollback_static": "b7e752ee",
-  "rollback_branch": "prepare/timeweb-static-miniapp-cdn-assets-8c9855fd-20261208",
-  "rollback_tag": "rollback/timeweb-static-miniapp-before-acbbee08-b7e752ee",
+  "startup_raw_bytes": {
+    "html": 8550,
+    "entry_js": 288971,
+    "entry_css": 137703,
+    "total": 435224
+  },
+  "startup_gzip9_bytes": {
+    "html": 3308,
+    "entry_js": 84960,
+    "entry_css": 19892,
+    "total": 108160
+  },
+  "rollback_static": "0db815e3",
+  "rollback_branch": "prepare/timeweb-static-miniapp-cdn-assets-acbbee08-20261208",
+  "rollback_tag": "rollback/timeweb-static-miniapp-before-evening-0db815e3",
+  "replaces_prepare": "7f9b4023",
   "build_command": "npm run build:miniapp:cdn-assets",
-  "fixes_retained": [
-    "immediate CDN entry inject (acbbee08)",
-    "waitForInitData shared deadline extension + WEB restore retry (8c9855fd)",
-    "Premium cold-start revalidate without false Free (88cf0621)",
-    "plans after paint + CDN TTL (70db4b39)"
-  ],
-  "tested_via": "local hybrid DevBot + unit tests; manual Timeweb publish pending owner approval"
+  "db_migrations_status": "025_evening_games.sql + 026_evening_games_gnh_app_grants.sql already applied on production",
+  "tested_via": "local hybrid DevBot design QA; production API control PASS; manual Timeweb publish pending owner approval"
 }

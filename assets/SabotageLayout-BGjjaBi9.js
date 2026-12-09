@@ -1,0 +1,1 @@
+import{j as t,O as o}from"./index-DluuJdB2.js";import{S as r}from"./SabotageGameContext-BKxRIpZl.js";/* empty css                      */function i(){return t.jsx(r,{children:t.jsx(o,{})})}export{i as default};

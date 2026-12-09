@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-DluuJdB2.js";import{A as o}from"./AliasStateContext-DbResqbB.js";/* empty css                      */function e(){return r.jsx(o,{children:r.jsx(t,{})})}export{e as default};

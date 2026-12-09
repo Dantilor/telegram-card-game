@@ -161,10 +161,10 @@ export const GAMES: Game[] = [
     title: 'Вечер под ёлкой',
     emoji: '🎄',
     icon: 'sparkles',
-    description: 'Детектив • Блеф\nИтоги года',
+    description: 'Детектив • Блеф\nРазговорная',
     status: 'ready',
     image: IMAGES.eveningUnderTheTree.png,
-    catalogBadge: 'new',
+    catalogBadge: 'hit',
   },
 ]
 

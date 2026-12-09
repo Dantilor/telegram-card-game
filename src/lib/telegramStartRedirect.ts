@@ -9,14 +9,29 @@ export function isDevicesStartParam(param: string): boolean {
   return trimmed === 'devices' || trimmed.startsWith('devices')
 }
 
+const EVENING_ROOM = /^(nym|lsf)_([A-Fa-f0-9]{6})$/
+
+export function parseEveningStartParam(
+  param: string,
+): { game: 'new-year-mystery' | 'last-snowflake'; room: string } | null {
+  const match = EVENING_ROOM.exec(param.trim())
+  if (!match) return null
+  return {
+    game: match[1] === 'nym' ? 'new-year-mystery' : 'last-snowflake',
+    room: match[2].toUpperCase(),
+  }
+}
+
 /**
  * Where a launch startapp should send the user once.
  * Returns null when already on the target screen or param is unrelated.
+ * Evening room invites use nym_XXXXXX / lsf_XXXXXX (does not block Home paint —
+ * caller runs after waitForTelegramStartParam).
  */
 export function resolveTelegramStartRedirectPath(
   param: string,
   hash: string
-): '/link-web' | '/devices' | null {
+): string | null {
   const trimmed = param.trim()
   if (!trimmed) return null
 
@@ -28,6 +43,13 @@ export function resolveTelegramStartRedirectPath(
   if (isDevicesStartParam(trimmed)) {
     if (hash.includes('/devices') || hash.includes('/link-web')) return null
     return '/devices'
+  }
+
+  const evening = parseEveningStartParam(trimmed)
+  if (evening) {
+    const marker = `/${evening.game}`
+    if (hash.includes(marker) && hash.toUpperCase().includes(evening.room)) return null
+    return `/${evening.game}?room=${evening.room}`
   }
 
   return null

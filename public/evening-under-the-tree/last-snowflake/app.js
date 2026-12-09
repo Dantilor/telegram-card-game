@@ -33,6 +33,11 @@
     showCatalog = false,
     catalogHref = '/',
     storageKey = 'snowflake-room',
+    botUsername = 'GameNightHostBot',
+    miniAppName = 'app',
+    isPremium = () => false,
+    onPremiumRequired = () => {},
+    getInitData = () => (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '',
   } = {}) {
     if (!rules) throw new Error('Подключите config.js перед app.js.');
     if (!route) route = platform === 'site' ? 'hash' : 'query';
@@ -49,19 +54,32 @@
     const screen = root.querySelector('.lsf-screen');
     const errorBox = root.querySelector('.lsf-error');
     const readCode = value => roomCode.test(String(value || '').toUpperCase()) ? String(value).toUpperCase() : '';
+    const readEveningCode = value => {
+      const raw = String(value || '').trim();
+      const prefixed = /^(?:nym|lsf)_([A-Fa-f0-9]{6})$/i.exec(raw);
+      return readCode(prefixed ? prefixed[1] : raw);
+    };
+    const roomFromLocation = () => {
+      const fromSearch = readCode(new URLSearchParams(location.search).get('room'));
+      if (fromSearch) return fromSearch;
+      const hash = location.hash || '';
+      const q = hash.indexOf('?');
+      if (q >= 0) return readCode(new URLSearchParams(hash.slice(q + 1)).get('room'));
+      return '';
+    };
     const readInvite = () => {
-      const fromQuery = readCode(new URLSearchParams(location.search).get('room'));
+      const fromQuery = roomFromLocation();
       if (platform === 'telegram') {
         if (fromQuery) return fromQuery;
         const start = window.Telegram?.WebApp?.initDataUnsafe?.start_param
           || new URLSearchParams(location.search).get('tgWebAppStartParam')
           || '';
-        return readCode(start);
+        return readEveningCode(start);
       }
       if (route === 'hash') {
         const prefix = base + '/';
-        if (!location.hash.startsWith(prefix)) return '';
-        return readCode(decodeURIComponent(location.hash.slice(prefix.length).split(/[/?#]/)[0]));
+        if (!location.hash.startsWith(prefix)) return fromQuery;
+        return readCode(decodeURIComponent(location.hash.slice(prefix.length).split(/[/?#]/)[0])) || fromQuery;
       }
       return fromQuery;
     };
@@ -71,8 +89,8 @@
         history.replaceState(null, '', url.pathname + url.search + base + '/' + code);
         return;
       }
-      url.searchParams.set('room', code);
-      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      const hashPath = (url.hash.split('?')[0] || base);
+      history.replaceState(null, '', url.pathname + url.search + hashPath + '?room=' + code);
     };
     const clearRoom = () => {
       const url = new URL(location.href);
@@ -80,25 +98,32 @@
         history.replaceState(null, '', url.pathname + url.search + base);
         return;
       }
-      url.searchParams.delete('room');
-      const search = url.searchParams.toString();
-      history.replaceState(null, '', url.pathname + (search ? '?' + search : '') + url.hash);
+      const hashPath = (url.hash.split('?')[0] || base);
+      history.replaceState(null, '', url.pathname + url.search + hashPath);
     };
     const shareLink = code => {
+      if (platform === 'telegram') {
+        const bot = String(botUsername || 'GameNightHostBot').replace(/^@/, '');
+        const appName = String(miniAppName || 'app').replace(/^\//, '');
+        return `https://t.me/${bot}/${appName}?startapp=lsf_${code}`;
+      }
       const url = new URL(location.href);
       if (route === 'hash') return url.origin + url.pathname + url.search + base + '/' + code;
-      return url.origin + url.pathname + '?room=' + code;
+      const hashPath = (url.hash.split('?')[0] || '#/last-snowflake');
+      return url.origin + url.pathname + url.search + hashPath + '?room=' + code;
     };
     const codeFromInput = value => {
       const input = value.trim();
-      const direct = readCode(input);
+      const direct = readEveningCode(input);
       if (direct) return direct;
       try {
         const url = new URL(input);
         if (!['http:', 'https:'].includes(url.protocol)) return '';
+        const hashQ = url.hash.indexOf('?');
         return readCode(url.searchParams.get('room'))
-          || readCode(url.searchParams.get('startapp'))
-          || readCode(url.searchParams.get('tgWebAppStartParam'))
+          || readEveningCode(url.searchParams.get('startapp'))
+          || readEveningCode(url.searchParams.get('tgWebAppStartParam'))
+          || (hashQ >= 0 ? readCode(new URLSearchParams(url.hash.slice(hashQ + 1)).get('room')) : '')
           || (url.hash.startsWith(base + '/')
             ? readCode(decodeURIComponent(url.hash.slice(base.length + 1).split(/[/?#]/)[0]))
             : '');
@@ -122,6 +147,13 @@
     let chosenAvatar = rules.avatars[0];
     let action = '';
     let target = '';
+    let gate = invite ? 'join' : 'menu';
+    const authHeaders = () => {
+      const headers = { 'Content-Type': 'application/json' };
+      const initData = typeof getInitData === 'function' ? String(getInitData() || '').trim() : '';
+      if (initData) headers['X-Telegram-Init-Data'] = initData;
+      return headers;
+    };
 
     function error(message = '') {
       errorBox.hidden = !message;
@@ -130,11 +162,14 @@
     async function request(op, data = {}) {
       const response = await fetch(endpoint + '/' + op, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ ...credentials, ...data }),
       });
       const result = await response.json();
-      if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status });
+      if (!response.ok) {
+        if (op === 'create' && response.status === 403) onPremiumRequired();
+        throw Object.assign(new Error(result.error), { status: response.status });
+      }
       return result;
     }
     function avatars(current) {
@@ -154,26 +189,69 @@
         <p class="win-rule"><strong>Кому достанется последняя?</strong> При нуле ты выбываешь. Останься последним или собери самый большой запас к концу ${rules.maxRounds}-го раунда. При равенстве лидеры делят победу.</p>
       </section>`;
     }
-    function entry() {
-      screen.innerHTML = `<section class="snow-hero">
+    function entryHero() {
+      return `<section class="snow-hero">
         <span class="hero-meta">${rules.minPlayers}–${rules.maxPlayers} игроков <i></i> Тайные ходы</span>
         <h1>Последняя <em>снежинка</em></h1>
         <p>«Обещаю, я в защите». А почему тогда у тебя пропали три снежинки?</p>
-      </section>
+      </section>`;
+    }
+    function entryForm(mode) {
+      const joining = mode === 'join';
+      const premium = typeof isPremium === 'function' ? isPremium() : false;
+      const title = invite ? 'Комната ' + escapeHTML(invite) : joining ? 'Вход по коду' : 'Новая комната';
+      const submit = pending ? 'Подключаем…' : joining ? 'Войти в комнату' : (premium ? 'Создать комнату' : 'Создать комнату · Premium');
+      return `${entryHero()}
       <div class="lobby-grid"><section class="panel lobby">
-        <h2 class="entry-heading">${invite ? 'Комната ' + escapeHTML(invite) : 'Лобби'}</h2>
-        <form class="lsf-entry">
+        <h2 class="entry-heading">${title}</h2>
+        <form class="lsf-entry" data-mode="${mode}">
           <label for="lsf-name">Твоё имя</label>
-          <input id="lsf-name" name="name" required maxlength="18" autocomplete="nickname">
+          <input id="lsf-name" name="name" required maxlength="18" autocomplete="nickname" inputmode="text" enterkeyhint="next">
           <fieldset><legend>Выбери аватар</legend><div class="avatars">${avatars(chosenAvatar)}</div></fieldset>
-          ${invite ? '' : '<label class="code-label">Код или ссылка-приглашение <small>если вас пригласили</small><input name="code" maxlength="2048" autocomplete="off" spellcheck="false"></label>'}
-          <button class="primary" type="submit">${invite ? 'Войти в комнату' : 'Создать комнату'}</button>
-        </form>${platform === 'telegram' ? '' : `<a class="catalog-ticket" href="${escapeHTML(catalogHref)}">В каталог</a>`}
-      </section>${playbook()}</div>`;
+          ${joining && !invite ? '<label class="code-label">Код или ссылка-приглашение<input name="code" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="characters" inputmode="text" enterkeyhint="go" required></label>' : ''}
+          ${invite ? `<input type="hidden" name="code" value="${escapeHTML(invite)}">` : ''}
+          <button class="primary" type="submit" ${pending ? 'disabled' : ''}>${submit}</button>
+        </form>
+        ${invite ? '' : '<button type="button" class="room-exit" data-op="gate" data-gate="menu">Назад в меню</button>'}
+        ${platform === 'telegram' ? '' : `<a class="catalog-ticket" href="${escapeHTML(catalogHref)}">В каталог</a>`}
+      </section>${joining || mode === 'create' ? playbook() : ''}</div>`;
+    }
+    function entryMenu() {
+      const premium = typeof isPremium === 'function' ? isPremium() : false;
+      return `${entryHero()}
+      <div class="lobby-grid"><section class="panel lobby">
+        <h2 class="entry-heading">Лобби</h2>
+        <p class="notice">Собери компанию и реши, чья снежинка переживёт метель.</p>
+        <div class="lsf-menu-actions">
+          <button type="button" class="primary" data-op="gate" data-gate="create">${premium ? 'Создать комнату' : 'Создать комнату · Premium'}</button>
+          <button type="button" data-op="gate" data-gate="join">Присоединиться по коду</button>
+          <button type="button" data-op="gate" data-gate="rules">Правила игры</button>
+        </div>
+        ${platform === 'telegram' ? '' : `<a class="catalog-ticket" href="${escapeHTML(catalogHref)}">В каталог</a>`}
+      </section></div>`;
+    }
+    function entryRules() {
+      return `${entryHero()}
+      <div class="lobby-grid"><section class="panel lobby">
+        <h2 class="entry-heading">Правила</h2>
+        ${playbook()}
+        <button type="button" class="room-exit" data-op="gate" data-gate="menu">Назад в меню</button>
+      </section></div>`;
+    }
+    function entry() {
+      if (gate === 'rules') screen.innerHTML = entryRules();
+      else if (gate === 'create') screen.innerHTML = entryForm('create');
+      else if (gate === 'join' || invite) screen.innerHTML = entryForm('join');
+      else screen.innerHTML = entryMenu();
     }
     function roomLobby() {
-      const people = state.players.map(player => `
-        <li class="player-slot">${portrait(player.avatar)}<strong>${escapeHTML(player.name)}</strong><small class="slot-role">${player.id === state.me ? 'Ты' : '&nbsp;'}</small></li>`);
+      const people = state.players.map(player => {
+        const parts = [];
+        if (player.id === state.me) parts.push('Ты');
+        if (player.id === state.hostId || (state.host && player.id === state.me && !state.hostId)) parts.push('Ведущий');
+        const label = parts.length ? parts.join(' · ') : '&nbsp;';
+        return `<li class="player-slot">${portrait(player.avatar)}<strong>${escapeHTML(player.name)}</strong><small class="slot-role">${label}</small></li>`;
+      });
       for (let i = people.length; i < rules.maxPlayers; i++) people.push('<li class="empty-slot" aria-label="Свободное место">+</li>');
       const me = state.players.find(player => player.id === state.me);
       return `<div class="lobby-grid waiting"><section class="panel room-panel">
@@ -274,6 +352,7 @@
       credentials = undefined;
       state = undefined;
       invite = '';
+      gate = 'menu';
       clearRoom();
       sessionStorage.removeItem(storageKey);
       render();
@@ -283,6 +362,7 @@
       if (pending) return;
       pending = true;
       error();
+      render();
       try {
         const next = await request(op, data);
         if (op === 'leave') return leave();
@@ -296,21 +376,45 @@
       } catch (issue) {
         if (op === 'leave' && issue.status === 404) return leave();
         error(issue.message);
-      } finally { pending = false; }
+        if (!state) render();
+      } finally { pending = false; if (!state) render(); }
     }
 
     root.addEventListener('submit', event => {
       if (!event.target.classList.contains('lsf-entry')) return;
       event.preventDefault();
+      if (pending) return;
+      const mode = event.target.dataset.mode || (invite ? 'join' : 'create');
       const data = Object.fromEntries(new FormData(event.target));
-      const input = (data.code || '').trim();
+      const name = String(data.name || '').trim();
+      if (!name) return error('Введи имя.');
+      if (mode === 'create') {
+        if (typeof isPremium === 'function' && !isPremium()) {
+          onPremiumRequired();
+          return;
+        }
+        mutate('create', { name, avatar: chosenAvatar });
+        return;
+      }
+      const input = String(data.code || '').trim();
       const code = invite || codeFromInput(input);
-      if (input && !code) return error('Введи код комнаты или вставь ссылку-приглашение.');
-      mutate(code ? 'join' : 'create', { name: data.name, code, avatar: chosenAvatar });
+      if (!code) return error('Введи код комнаты или вставь ссылку-приглашение.');
+      mutate('join', { name, code, avatar: chosenAvatar });
     });
     root.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button || !root.contains(button)) return;
+      if (button.dataset.op === 'gate') {
+        const next = button.dataset.gate;
+        if (next === 'create' && typeof isPremium === 'function' && !isPremium()) {
+          onPremiumRequired();
+          return;
+        }
+        gate = next || 'menu';
+        error();
+        render();
+        return;
+      }
       if (button.dataset.avatar) {
         chosenAvatar = button.dataset.avatar;
         if (state) {
@@ -332,9 +436,15 @@
         screen.querySelector('[data-action="' + action + '"]')?.focus();
       } else if (button.dataset.op === 'copy') {
         const link = shareLink(state.code);
+        const tg = window.Telegram && window.Telegram.WebApp;
         try {
-          await navigator.clipboard.writeText(link);
-          button.textContent = 'Ссылка скопирована';
+          if (tg && typeof tg.openTelegramLink === 'function' && link.includes('t.me/')) {
+            tg.openTelegramLink(link);
+            button.textContent = 'Откройте чат';
+          } else {
+            await navigator.clipboard.writeText(link);
+            button.textContent = 'Ссылка скопирована';
+          }
         } catch { error('Ссылка-приглашение: ' + link); }
       } else if (button.dataset.op === 'catalog') {
         await mutate('leave');
@@ -342,13 +452,10 @@
       } else if (button.dataset.op === 'leave') {
         await mutate('leave');
       } else if (button.dataset.op) {
-        await mutate(button.dataset.op, { action, target });
+        const payload = { action, target };
+        if (button.dataset.op === 'move' && state?.round != null) payload.round = state.round;
+        await mutate(button.dataset.op, payload);
       }
-    });
-    root.addEventListener('input', event => {
-      if (event.target.name !== 'code') return;
-      const submit = event.target.form.querySelector('[type="submit"]');
-      submit.textContent = event.target.value.trim() ? 'Войти в комнату' : 'Создать комнату';
     });
 
 

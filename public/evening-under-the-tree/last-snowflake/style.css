@@ -682,6 +682,8 @@ body.lsf-miniapp { padding: var(--lsf-safe-top,env(safe-area-inset-top,0px)) env
 .lsf .lobby-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .lsf .lobby { gap:10px; }
 .lsf .lobby .entry-heading { margin-bottom:2px; }
+.lsf .lsf-menu-actions { display:grid; gap:10px; margin-top:14px; }
+.lsf .lsf-menu-actions > button { width:100%; }
 .lsf .lsf-entry { display:grid; gap:6px; margin-top:0; align-content:start; }
 .lsf .lsf-entry fieldset { margin:2px 0; }
 .lsf .lsf-entry legend { margin-bottom:4px; }

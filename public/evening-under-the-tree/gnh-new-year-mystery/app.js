@@ -13,6 +13,11 @@
     showCatalog = false,
     catalogHref = '/',
     storageKey = 'gnh-mystery',
+    botUsername = 'GameNightHostBot',
+    miniAppName = 'app',
+    isPremium = () => false,
+    onPremiumRequired = () => {},
+    getInitData = () => (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '',
   } = {}) {
     if (!route) route = platform === 'site' ? 'hash' : 'query'
     root.classList.add('nym')
@@ -28,21 +33,34 @@
     const detail = root.querySelector('.nym-detail')
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])
     const readCode = value => /^[A-Fa-f0-9]{6}$/.test(value ?? '') ? value.toUpperCase() : ''
+    const readEveningCode = value => {
+      const raw = String(value ?? '').trim()
+      const prefixed = /^(?:nym|lsf)_([A-Fa-f0-9]{6})$/i.exec(raw)
+      return readCode(prefixed ? prefixed[1] : raw)
+    }
+    const roomFromLocation = () => {
+      const fromSearch = readCode(new URLSearchParams(location.search).get('room'))
+      if (fromSearch) return fromSearch
+      const hash = location.hash || ''
+      const q = hash.indexOf('?')
+      if (q >= 0) return readCode(new URLSearchParams(hash.slice(q + 1)).get('room'))
+      return ''
+    }
     let ignoreTelegramStart = false
     const readInvite = () => {
-      const fromQuery = readCode(new URLSearchParams(location.search).get('room'))
+      const fromQuery = roomFromLocation()
       if (platform === 'telegram') {
         if (fromQuery) return fromQuery
         if (ignoreTelegramStart) return ''
         const start = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
           ? window.Telegram.WebApp.initDataUnsafe.start_param
           : ''
-        return readCode(start)
+        return readEveningCode(start)
       }
       if (route === 'hash') {
         const prefix = base + '/'
-        if (!location.hash.startsWith(prefix)) return ''
-        return readCode(decodeURIComponent(location.hash.slice(prefix.length).split(/[/?#]/)[0]))
+        if (!location.hash.startsWith(prefix)) return fromQuery
+        return readCode(decodeURIComponent(location.hash.slice(prefix.length).split(/[/?#]/)[0])) || fromQuery
       }
       return fromQuery
     }
@@ -52,8 +70,9 @@
         history.replaceState(null, '', url.pathname + url.search + base + '/' + code)
         return
       }
-      url.searchParams.set('room', code)
-      history.replaceState(null, '', url.pathname + url.search + url.hash)
+      // Keep HashRouter path; put room in the hash query (#/route?room=).
+      const hashPath = (url.hash.split('?')[0] || base)
+      history.replaceState(null, '', url.pathname + url.search + hashPath + '?room=' + code)
     }
     const clearRoom = () => {
       const url = new URL(location.href)
@@ -61,16 +80,19 @@
         history.replaceState(null, '', url.pathname + url.search + base)
         return
       }
-      url.searchParams.delete('room')
-      const search = url.searchParams.toString()
-      history.replaceState(null, '', url.pathname + (search ? '?' + search : '') + url.hash)
+      const hashPath = (url.hash.split('?')[0] || base)
+      history.replaceState(null, '', url.pathname + url.search + hashPath)
     }
     const shareLink = code => {
+      if (platform === 'telegram') {
+        const bot = String(botUsername || 'GameNightHostBot').replace(/^@/, '')
+        const appName = String(miniAppName || 'app').replace(/^\//, '')
+        return `https://t.me/${bot}/${appName}?startapp=nym_${code}`
+      }
       const url = new URL(location.href)
       if (route === 'hash') return url.origin + url.pathname + url.search + base + '/' + code
-      url.hash = ''
-      url.searchParams.set('room', code)
-      return url.origin + url.pathname + '?' + url.searchParams.toString()
+      const hashPath = (url.hash.split('?')[0] || '#/new-year-mystery')
+      return url.origin + url.pathname + url.search + hashPath + '?room=' + code
     }
     const onGameRoute = () => route !== 'hash' || location.hash === base || location.hash.startsWith(base + '/')
 
@@ -81,9 +103,17 @@
     if (!invite && session) session = null
     let state, signature, busy = false, tab = 'personal', visibleCards = [], noticeTimer
     let draft = {}
+    /** menu | create | join | rules — entry gate before a room session exists */
+    let gate = invite ? 'join' : 'menu'
     const openedSuspects = new Set()
     let pending = Promise.resolve()
     let leaving = false
+    const authHeaders = () => {
+      const headers = { 'Content-Type': 'application/json' }
+      const initData = typeof getInitData === 'function' ? String(getInitData() || '').trim() : ''
+      if (initData) headers['X-Telegram-Init-Data'] = initData
+      return headers
+    }
 
     function notify(message) {
       root.querySelector('.nym-notice').textContent = message
@@ -128,12 +158,16 @@
       try {
         const response = await fetch(api, {
           method: 'POST',
-          headers: {'Content-Type': 'application/json'},
+          headers: authHeaders(),
           body: JSON.stringify({...session, action, stage, ...payload}),
           ...(action === 'leave' ? {signal: AbortSignal.timeout(6000)} : {}),
         })
         const data = await response.json()
         if (!response.ok) {
+          if (action === 'create' && response.status === 403) {
+            onPremiumRequired()
+            throw new Error(data.error || 'Создать комнату можно только с Premium.')
+          }
           if (action === 'leave' && response.status === 401) {
             leaveRoom()
             return
@@ -188,6 +222,7 @@
       state = null
       signature = null
       invite = ''
+      gate = 'menu'
       ignoreTelegramStart = true
       draft = {}
       clearRoom()
@@ -225,14 +260,47 @@
     }
     const panel = content => `<section class="panel">${content}</section>`
 
-    function entry() {
-      const label = invite || draft.code?.trim() ? 'Войти в комнату' : 'Создать комнату'
+    function playbook() {
+      return panel(`<h2>Правила игры</h2>
+        <p>Онлайн-детектив на 2–6 игроков, около 25–30 минут. Ключ от новогоднего пульта исчез — раскройте дело до полуночи.</p>
+        <ul class="nym-rules">
+          <li>Создатель комнаты (Premium) приглашает друзей по ссылке или коду.</li>
+          <li>У каждого свои тайные улики — не показывайте экран соседям.</li>
+          <li>На этапах обсуждайте версии в чате, публикуйте улики на общую доску.</li>
+          <li>В финале каждый отдаёт вердикт. Побеждает точность расследования.</li>
+        </ul>
+        <button type="button" class="button" data-action="gate" data-gate="menu">Назад в меню</button>`)
+    }
+    function entryMenu() {
+      const premium = typeof isPremium === 'function' ? isPremium() : false
       return hero(gameTitle, 'Лобби · 2–6 игроков · 25–30 минут') + panel(
-        `<h2>${invite ? 'Комната ' + escape(invite) : 'Лобби расследования'}</h2>
+        `<h2>Лобби расследования</h2>
         <p>Ключ от новогоднего пульта исчез. Соберите компанию и раскройте дело до полуночи.</p>
-        <form class="nym-entry"><label>Ваше имя<input name="name" maxlength="24" autocomplete="nickname" value="${escape(draft.name)}" required></label>
-        ${invite ? '' : `<label>Код комнаты <small>если вас пригласили</small><input name="code" maxlength="6" pattern="[A-Fa-f0-9]{6}" value="${escape(draft.code)}"></label>`}
-        <button class="button primary">${label}</button></form>${platform === 'telegram' ? '' : `<a class="catalog-ticket" href="${escape(catalogHref)}">В каталог</a>`}`)
+        <div class="nym-menu-actions">
+          <button type="button" class="button primary" data-action="gate" data-gate="create">${premium ? 'Создать комнату' : 'Создать комнату · Premium'}</button>
+          <button type="button" class="button" data-action="gate" data-gate="join">Присоединиться по коду</button>
+          <button type="button" class="button" data-action="gate" data-gate="rules">Правила игры</button>
+        </div>${platform === 'telegram' ? '' : `<a class="catalog-ticket" href="${escape(catalogHref)}">В каталог</a>`}`)
+    }
+    function entryForm(mode) {
+      const joining = mode === 'join'
+      const roomHint = invite ? `Комната ${escape(invite)}` : joining ? 'Вход по коду' : 'Новая комната'
+      return hero(gameTitle, 'Лобби · 2–6 игроков · 25–30 минут') + panel(
+        `<h2>${roomHint}</h2>
+        <p>${joining ? 'Введите код комнаты и своё имя, чтобы присоединиться.' : 'Укажите имя — вы станете создателем комнаты.'}</p>
+        <form class="nym-entry" data-mode="${mode}">
+          <label>Ваше имя<input name="name" maxlength="24" autocomplete="nickname" inputmode="text" enterkeyhint="next" value="${escape(draft.name)}" required></label>
+          ${joining && !invite ? `<label>Код комнаты<input name="code" maxlength="6" pattern="[A-Fa-f0-9]{6}" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go" value="${escape(draft.code)}" required></label>` : ''}
+          ${invite ? `<input type="hidden" name="code" value="${escape(invite)}">` : ''}
+          <button class="button primary" ${busy ? 'disabled' : ''}>${busy ? 'Подключаем…' : joining ? 'Войти в комнату' : (typeof isPremium === 'function' && isPremium() ? 'Создать комнату' : 'Создать комнату · Premium')}</button>
+        </form>
+        ${invite ? '' : '<button type="button" class="button leave-button" data-action="gate" data-gate="menu">Назад в меню</button>'}`)
+    }
+    function entry() {
+      if (gate === 'rules') return playbook()
+      if (gate === 'create') return entryForm('create')
+      if (gate === 'join' || invite) return entryForm('join')
+      return entryMenu()
     }
     function lobby() {
       return hero(gameTitle, 'Лобби · 2–6 игроков · 25–30 минут') + panel(
@@ -352,15 +420,27 @@
     }, true)
     root.addEventListener('input', event => {
       if (event.target.name) draft[event.target.name] = event.target.value
-      if (event.target.name === 'code') event.target.form.querySelector('button').textContent = event.target.value.trim() ? 'Войти в комнату' : 'Создать комнату'
     })
     root.addEventListener('submit', event => {
       if (event.target.method === 'dialog') return
       event.preventDefault()
+      if (busy) return
       const form = new FormData(event.target)
       if (event.target.classList.contains('nym-entry')) {
-        const code = invite || form.get('code')?.trim()
-        request(code ? 'join' : 'create', {code, name: form.get('name')})
+        const mode = event.target.dataset.mode || (invite ? 'join' : 'create')
+        const name = String(form.get('name') || '').trim()
+        if (!name) { notify('Введите имя.'); return }
+        if (mode === 'create') {
+          if (typeof isPremium === 'function' && !isPremium()) {
+            onPremiumRequired()
+            return
+          }
+          request('create', { name })
+          return
+        }
+        const code = readEveningCode(invite || form.get('code'))
+        if (!code) { notify('Введите корректный код комнаты.'); return }
+        request('join', { code, name })
       } else if (event.target.classList.contains('nym-chat')) request('chat', {message: form.get('message')})
       else {
         const answers = [...form.values()].map(Number)
@@ -371,12 +451,30 @@
       const control = event.target.closest('[data-action]')
       if (!control || !root.contains(control)) return
       const action = control.dataset.action
+      if (action === 'gate') {
+        const next = control.dataset.gate
+        if (next === 'create' && typeof isPremium === 'function' && !isPremium()) {
+          onPremiumRequired()
+          return
+        }
+        gate = next || 'menu'
+        render()
+        return
+      }
       if (action === 'tab') { tab = control.dataset.tab; render() }
       else if (action === 'card') openCard(Number(control.dataset.index))
       else if (action === 'copy') {
         const link = shareLink(state.code)
-        try { await navigator.clipboard.writeText(link); notify('Ссылка скопирована') }
-        catch { window.prompt('Скопируйте ссылку', link) }
+        const tg = window.Telegram && window.Telegram.WebApp
+        try {
+          if (tg && typeof tg.openTelegramLink === 'function' && link.includes('t.me/')) {
+            tg.openTelegramLink(link)
+            notify('Откройте чат и отправьте приглашение')
+          } else {
+            await navigator.clipboard.writeText(link)
+            notify('Ссылка скопирована')
+          }
+        } catch { window.prompt('Скопируйте ссылку', link) }
       } else if (action === 'leave') exitLobby()
       else if (action === 'catalog') {
         await exitLobby()

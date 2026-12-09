@@ -14,13 +14,13 @@
 
 
 
-.yr-back:hover{filter:brightness(.97);text-decoration:none}.yr-favorites-link:hover{text-decoration:underline;text-underline-offset:4px}
+.yr-favorites-link:hover{text-decoration:underline;text-underline-offset:4px}
 .yr-glyph{width:19px;height:19px;flex:none}
 
 .yr-shell{max-width:1140px;margin:0 auto;padding:23px 0 36px}
 .yr h1,.yr h2,.yr p{margin:0}
-.yr-back{font-size:.9375rem!important;padding:10px 18px!important;min-height:44px!important;background:var(--paper)!important;border:1px solid #b8c0ad!important;border-radius:999px!important;gap:8px!important;justify-content:center!important;font-weight:600!important;width:max-content;box-shadow:0 1px 0 #fff inset}
-.yr-back .yr-glyph{width:16px}
+/* In-evening host: category back is handled by app nav — hide leftover link if any */
+.yr-back{display:none!important}
 .yr-feature{display:block}
 .yr-cover{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:#163e31;color:#fff1cb;min-height:300px;display:flex;align-items:center}
 .yr-cover::after,.yr-deck:after,.yr-question:after{content:"";position:absolute;inset:0;background:url("assets/grain.png");pointer-events:none;opacity:.7}
@@ -71,12 +71,29 @@
 .yr-question .yr-art{height:62px}
 .yr-card-end{font-size:19px}
 .yr-age p,.yr-empty{line-height:1.5}
-.yr-button{font:600 1rem/1.25 Arial,sans-serif;justify-content:center;gap:8px;text-align:center;min-height:47px;color:var(--ink);background:var(--paper);border:1px solid #b8c0ad;border-radius:8px;padding:10px 17px;cursor:pointer}
-.yr-button:not(:disabled):hover{filter:brightness(.96)}
-.yr-button:disabled{opacity:.45;cursor:default}
-.yr .yr-primary{background:var(--ink);border-color:var(--ink);color:#fff4d9}
-.yr-next{display:flex;margin-top:21px}
-.yr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+/* GNH button form (padding / radius / weight) + Year Review palette */
+.yr-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:inherit;font-size:.95rem;font-weight:600;line-height:1.25;
+  text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box;
+  min-height:47px;padding:.7rem 1.4rem;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid #b8c0ad;
+  border-radius:12px;
+  box-shadow:none;opacity:1;
+  transition:transform .15s ease,filter .15s ease,background .15s ease
+}
+.yr-button:not(:disabled):hover{filter:brightness(.97)}
+.yr-button:not(:disabled):active{transform:scale(.98)}
+.yr-button:disabled{opacity:.5;cursor:not-allowed}
+.yr .yr-primary,.yr a.yr-primary,.yr button.yr-primary{
+  background:var(--ink);border-color:var(--ink);color:#fff4d9
+}
+.yr .yr-primary:not(:disabled):hover{filter:brightness(1.08)}
+.yr-next{display:flex;width:100%;max-width:790px;margin:21px auto 0}
+.yr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px;max-width:790px;margin-inline:auto}
+.yr-actions .yr-button{flex:1 1 140px}
 .yr-actions [aria-pressed=true] svg{fill:#be8b36;stroke:#845b22}
 .yr-empty,.yr-saved{margin:12px 0}
 .yr-empty{padding:30px;border:1px solid var(--rule);border-radius:9px;display:flex;gap:14px;align-items:center}

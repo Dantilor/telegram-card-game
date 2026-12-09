@@ -78,6 +78,10 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym .nym-entry { display: grid; gap: 17px; margin-top: 24px; padding-top: 23px; border-top: 1px solid var(--line) }
 .nym .nym-entry label { font-size: 14px; font-weight: 650 }
 .nym .nym-entry small { font-weight: 400; margin-left: .3em }
+.nym .nym-menu-actions { display: grid; gap: 12px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line) }
+.nym .nym-menu-actions .button { width: 100%; justify-content: center }
+.nym .nym-rules { margin: 14px 0 20px; padding-left: 1.2em; display: grid; gap: 8px; color: var(--ink) }
+.nym .nym-rules li { line-height: 1.45 }
 .nym .button,.nym input:not([type="radio"]),.nym .card { font: inherit }
 .nym input:not([type="radio"]) {
   width: 100%; min-width: 0; min-height: 46px; display: block; margin-top: 6px;
@@ -175,23 +179,40 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   .nym .nym-chat { grid-template-columns: 1fr }
 }
 
-/* Lobby invitation */
+/* Lobby invitation — full-page 1080×1920 night scene (no 512px stretch grain) */
 .nym:has(.invitation-head) {
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100svh;
-  background: linear-gradient(0deg,#12132396,transparent 55%,#19132455),
-    #292331 url('assets/square.webp') center 53% / cover no-repeat;
+  background: transparent;
 }
 .nym:has(.invitation-head)::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(circle at 23px 31px,#fffce6c9 1px,transparent 1.8px),
-    radial-gradient(circle at 83px 57px,#fffce690 1.5px,transparent 2.5px),
-    radial-gradient(circle at 49px 9px,#fffce6b8 .8px,transparent 1.5px);
-  background-size: 154px 139px,239px 207px,113px 93px;
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #0e121acc 0%, #12151f55 32%, #12151fa6 100%),
+    url('assets/lobby-night.webp') center center / cover no-repeat;
+  background-color: #12151f;
+}
+.nym:has(.invitation-head)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 22%, #ffe9c228 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 72% 14%, #fff6e418 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 38%, #ffe0a214 0 1.4px, transparent 2.4px);
+  background-size: 210px 180px, 280px 240px, 160px 150px;
+  opacity: 0.45;
 }
 .nym-shell:has(.invitation-head) {
-  position: relative; display: grid; align-content: center;
+  position: relative; z-index: 1; display: grid; align-content: center;
   width: min(516px,calc(100% - 32px)); min-height: inherit; padding-block: 36px;
 }
 .nym .nym-app:has(.invitation-head) {

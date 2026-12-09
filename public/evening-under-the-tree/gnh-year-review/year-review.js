@@ -140,7 +140,6 @@
             <button type="button" class="yr-button yr-primary" data-confirm>Да, мне 18+</button>
           </div>
         </section>`;
-      back(base, 'К категориям');
       root.querySelector('[data-confirm]').onclick = () => {
         adultConfirmed = true;
         if (typeof onAdultConfirm === 'function') onAdultConfirm();
@@ -173,7 +172,6 @@
           ${previous}
         </div>`;
       root.querySelector('[data-question]').textContent = deck.questions[number - 1];
-      back(base, 'К категориям');
 
       const button = root.querySelector('[data-favorite]');
       const updateFavorite = () => {
@@ -200,7 +198,6 @@
             <a class="yr-button yr-primary" href="${base}/${deck.id}/1">Начать заново</a>
           </div>
         </section>`;
-      back(base, 'К категориям');
     }
 
     function renderFavorites() {
@@ -230,7 +227,6 @@
         message.append('Здесь появятся вопросы, которые ты добавишь в избранное.');
         list.replaceWith(message);
       }
-      back(base, 'К категориям');
     }
 
     function focusHeading(question = false) {

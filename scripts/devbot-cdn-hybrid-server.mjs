@@ -80,13 +80,33 @@ const server = http.createServer((req, res) => {
     pathname = pathname.slice('/__cdn__'.length) // /assets/...
   }
 
-  // Local evening game room servers (DevBot only; not production API).
-  if (pathname.startsWith('/__evening/mystery') || pathname.startsWith('/__evening/snowflake')) {
-    const mystery = pathname.startsWith('/__evening/mystery')
-    const upstreamPort = mystery ? Number(process.env.MYSTERY_PORT || 45171) : Number(process.env.SNOWFLAKE_PORT || 45172)
-    const prefix = mystery ? '/__evening/mystery' : '/__evening/snowflake'
-    const upstreamPath = pathname.slice(prefix.length) || '/'
-    const target = `http://127.0.0.1:${upstreamPort}${upstreamPath}${url.search}`
+  // Evening games → local GNH API (Postgres). Legacy in-memory ports remain as fallback paths.
+  const eveningApi =
+    pathname === '/api/games/new-year-mystery' ||
+    pathname.startsWith('/api/games/new-year-mystery/') ||
+    pathname === '/api/games/last-snowflake' ||
+    pathname.startsWith('/api/games/last-snowflake/')
+  const eveningLegacy =
+    pathname.startsWith('/__evening/mystery') || pathname.startsWith('/__evening/snowflake')
+  if (eveningApi || eveningLegacy) {
+    let target
+    if (eveningApi) {
+      const apiPort = Number(process.env.EVENING_API_PORT || process.env.PORT || 3707)
+      target = `http://127.0.0.1:${apiPort}${pathname}${url.search}`
+    } else {
+      const mystery = pathname.startsWith('/__evening/mystery')
+      const upstreamPort = mystery ? Number(process.env.MYSTERY_PORT || 45171) : Number(process.env.SNOWFLAKE_PORT || 45172)
+      const prefix = mystery ? '/__evening/mystery' : '/__evening/snowflake'
+      const upstreamPath = pathname.slice(prefix.length) || '/'
+      target = `http://127.0.0.1:${upstreamPort}${upstreamPath}${url.search}`
+    }
+    if (req.method === 'OPTIONS') {
+      return send(res, 204, '', {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Telegram-Init-Data',
+      })
+    }
     const chunks = []
     req.on('data', (c) => chunks.push(c))
     req.on('end', async () => {
@@ -94,6 +114,9 @@ const server = http.createServer((req, res) => {
         const body = Buffer.concat(chunks)
         const headers = { Accept: req.headers.accept || 'application/json' }
         if (req.headers['content-type']) headers['Content-Type'] = req.headers['content-type']
+        if (req.headers['x-telegram-init-data']) {
+          headers['X-Telegram-Init-Data'] = req.headers['x-telegram-init-data']
+        }
         const upstream = await fetch(target, { method: req.method, headers, body: body.length ? body : undefined })
         const buf = Buffer.from(await upstream.arrayBuffer())
         const outHeaders = {

@@ -25,6 +25,12 @@ describe('telegramStartRedirect', () => {
     expect(resolveTelegramStartRedirectPath('promo', '#/')).toBeNull()
   })
 
+  it('maps evening room startapp to game routes', () => {
+    expect(resolveTelegramStartRedirectPath('nym_A1B2C3', '#/')).toBe('/new-year-mystery?room=A1B2C3')
+    expect(resolveTelegramStartRedirectPath('lsf_dead01', '#/')).toBe('/last-snowflake?room=DEAD01')
+    expect(resolveTelegramStartRedirectPath('nym_A1B2C3', '#/new-year-mystery?room=A1B2C3')).toBeNull()
+  })
+
   it('does not send home hash back to devices after in-app navigation target is open', () => {
     expect(resolveTelegramStartRedirectPath('', '#/')).toBeNull()
     expect(resolveTelegramStartRedirectPath('devices', '#/devices')).toBeNull()

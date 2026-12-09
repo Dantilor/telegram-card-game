@@ -407,6 +407,12 @@ html:has(.games-page) #root {
   box-shadow: var(--games-badge-premium-shadow);
 }
 
+.games-card-badge--hit {
+  background: var(--games-badge-hit-bg, linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%));
+  color: #fff;
+  box-shadow: var(--games-badge-hit-shadow, 0 4px 14px rgba(139, 92, 246, 0.4));
+}
+
 .games-card-badge--new {
   background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
   color: #fff;
@@ -501,6 +507,26 @@ html:has(.games-page) #root {
   border-radius: 0 0 calc(1rem - 1.5px) calc(1rem - 1.5px);
 }
 
+.hero-game-card__content--chevron {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.hero-game-card__text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hero-game-card__chevron {
+  flex: 0 0 auto;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--games-muted, #8a8499);
+  opacity: 0.7;
+}
+
 .hero-game-card__title {
   margin: 0 0 0.18rem;
   font-size: clamp(0.98rem, 2.9vw, 1.08rem);
@@ -545,6 +571,13 @@ html:has(.games-page) #root {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.2),
     0 4px 14px rgba(0, 200, 83, 0.45);
+}
+
+.hero-game-card__badge--season {
+  background: linear-gradient(135deg, #8f2f3f 0%, #b24555 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(143, 47, 63, 0.4);
 }
 
 @media (prefers-reduced-motion: no-preference) {

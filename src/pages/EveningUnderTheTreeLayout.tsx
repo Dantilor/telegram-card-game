@@ -1,75 +1,110 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import { useBack } from '../hooks/useBack'
+import { hapticSelection } from '../utils/haptics'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
+import './EveningCollection.css'
 
-const CATALOG_CSS = '/evening-under-the-tree/catalog/catalog.css'
 const ART = '/evening-under-the-tree/catalog/art'
+const HEADER = `${ART}/winter-header.webp`
+
+const GAMES = [
+  {
+    id: 'new-year-mystery',
+    to: '/new-year-mystery',
+    tag: 'Детектив',
+    title: 'Кто украл Новый год?',
+    desc: 'Сопоставьте улики и найдите пропавший ключ.',
+    art: `${ART}/mystery.webp`,
+    tone: 'mystery' as const,
+  },
+  {
+    id: 'last-snowflake',
+    to: '/last-snowflake',
+    tag: 'Блеф',
+    title: 'Последняя снежинка',
+    desc: 'Рискните запасом и перехитрите соперников.',
+    art: `${ART}/snowflake.webp`,
+    tone: 'snow' as const,
+  },
+  {
+    id: 'year-review',
+    to: '/year-review',
+    tag: 'Разговорная',
+    title: 'Итоги года',
+    desc: 'Вытяните вопрос и вспомните год вместе.',
+    art: `${ART}/year-review.webp`,
+    tone: 'year' as const,
+  },
+]
 
 /**
- * Hub for the seasonal pack «Вечер под ёлкой» — original catalog layout,
- * then open one of the three games. Does not remount GNH shell design.
+ * Seasonal hub «Вечер под ёлкой» — festive entry to three already-integrated games.
+ * Header art loads only when this route mounts (no global preload).
  */
 export default function EveningUnderTheTreeLayout() {
   const handleBack = useBack('/games')
 
-  useEffect(() => {
-    const existing = document.querySelector<HTMLLinkElement>(`link[data-gnh-evening="${CATALOG_CSS}"]`)
-    if (existing) return
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = CATALOG_CSS
-    link.dataset.gnhEvening = CATALOG_CSS
-    document.head.appendChild(link)
-  }, [])
-
   return (
-    <div className="evening-host game-page game-page--enter" data-evening-game="Вечер под ёлкой">
+    <div
+      className="evening-collection evening-host game-page game-page--enter"
+      data-evening-game="Вечер под ёлкой"
+    >
+      <div className="evening-collection__hero" aria-hidden>
+        <img
+          className="evening-collection__hero-img"
+          src={HEADER}
+          alt=""
+          width={1586}
+          height={992}
+          decoding="async"
+          fetchPriority="high"
+        />
+        <div className="evening-collection__hero-fade" />
+      </div>
+
       <div className="game-page__top">
         <HomeButton className="game-page__nav-btn" />
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
       </div>
-      <main>
-        <header>
-          <h1>
-            Вечер <em>под ёлкой</em>
-          </h1>
-          <p>
-            За окном снег, в комнате горит гирлянда. Устраивайтесь поближе и выбирайте, как провести
-            вечер: раскрыть дело, перехитрить друзей или вспомнить год вместе.
-          </p>
-          <img className="window" src={`${ART}/window.webp`} alt="" width={718} height={307} />
-        </header>
-        <nav aria-label="Выбор игры">
-          <Link className="card mystery" to="/new-year-mystery" aria-labelledby="detective">
-            <div className="scene" aria-hidden />
-            <div className="caption">
-              <span>Детектив</span>
-              <h2 id="detective">Кто украл Новый год?</h2>
-              <p>Сопоставьте улики и найдите пропавший ключ.</p>
+
+      <header className="evening-collection__intro">
+        <h1>
+          Вечер <em>под ёлкой</em>
+        </h1>
+        <span className="evening-collection__star" aria-hidden>
+          ✦
+        </span>
+        <p>Уютная коллекция новогодних игр для компании друзей.</p>
+      </header>
+
+      <nav className="evening-collection__list" aria-label="Выбор игры">
+        {GAMES.map((game) => (
+          <Link
+            key={game.id}
+            className={`evening-collection__card evening-collection__card--${game.tone}`}
+            to={game.to}
+            aria-labelledby={`ec-${game.id}`}
+            onClick={() => hapticSelection()}
+          >
+            <div
+              className="evening-collection__art"
+              style={{ ['--ec-art' as string]: `url('${game.art}')` }}
+              aria-hidden
+            />
+            <div className="evening-collection__body">
+              <span className="evening-collection__tag">{game.tag}</span>
+              <h2 id={`ec-${game.id}`}>{game.title}</h2>
+              <p>{game.desc}</p>
+              <span className="evening-collection__chevron" aria-hidden>
+                ›
+              </span>
             </div>
           </Link>
-          <Link className="card snow" to="/last-snowflake" aria-labelledby="snow">
-            <div className="scene" aria-hidden />
-            <div className="caption">
-              <span>Блеф</span>
-              <h2 id="snow">Последняя снежинка</h2>
-              <p>Рискните запасом и перехитрите друзей.</p>
-            </div>
-          </Link>
-          <Link className="card year" to="/year-review" aria-labelledby="review">
-            <div className="scene" aria-hidden />
-            <div className="caption">
-              <span>Разговорная</span>
-              <h2 id="review">Итоги года</h2>
-              <p>Вытяните вопрос и вспомните год вместе.</p>
-            </div>
-          </Link>
-        </nav>
-      </main>
+        ))}
+      </nav>
     </div>
   )
 }

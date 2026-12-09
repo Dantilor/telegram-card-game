@@ -58,15 +58,15 @@ async function loadBundle(key: string, css: string[], scripts: string[]): Promis
 const BASE = '/evening-under-the-tree'
 
 export function loadYearReviewAssets() {
-  return loadBundle('year-review', [`${BASE}/gnh-year-review/year-review.css`], [
+  return loadBundle('year-review', [`${BASE}/gnh-year-review/year-review.css?v=yr-form-1`], [
     `${BASE}/gnh-year-review/questions.js`,
     `${BASE}/gnh-year-review/year-review.js`,
   ])
 }
 
 export function loadNewYearMysteryAssets() {
-  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css`], [
-    `${BASE}/gnh-new-year-mystery/app.js`,
+  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css?v=lobby-restore-1`], [
+    `${BASE}/gnh-new-year-mystery/app.js?v=lobby-restore-1`,
   ])
 }
 

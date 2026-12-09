@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-ha1bwzip.js";import{A as o}from"./AliasStateContext-3mgoYOa0.js";/* empty css                      */function e(){return r.jsx(o,{children:r.jsx(t,{})})}export{e as default};

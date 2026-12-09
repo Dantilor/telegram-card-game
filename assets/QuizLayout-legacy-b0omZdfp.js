@@ -1,0 +1,1 @@
+System.register(["./index-legacy-BrVpUw2f.js","./QuizGameContext-legacy-jjM5nih7.js","./GamePageShell-legacy-BmOGXbHQ.js"],function(e,t){"use strict";var n,s,u;return{setters:[e=>{n=e.j,s=e.O},e=>{u=e.Q},null],execute:function(){e("default",function(){return n.jsx(u,{children:n.jsx(s,{})})})}}});

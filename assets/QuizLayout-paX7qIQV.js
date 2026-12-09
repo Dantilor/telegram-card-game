@@ -1,0 +1,1 @@
+import{j as r,O as t}from"./index-ha1bwzip.js";import{Q as o}from"./QuizGameContext-BDvM8JEE.js";/* empty css                      */function u(){return r.jsx(o,{children:r.jsx(t,{})})}export{u as default};

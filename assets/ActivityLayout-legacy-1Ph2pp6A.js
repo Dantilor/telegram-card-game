@@ -1,0 +1,1 @@
+System.register(["./index-legacy-BrVpUw2f.js","./ActivityStateContext-legacy-CgwetV5R.js","./GamePageShell-legacy-BmOGXbHQ.js"],function(e,t){"use strict";var n,r,s;return{setters:[e=>{n=e.j,r=e.O},e=>{s=e.A},null],execute:function(){e("default",function(){return n.jsx(s,{children:n.jsx(r,{})})})}}});

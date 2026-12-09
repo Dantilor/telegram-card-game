@@ -1,1 +1,0 @@
-System.register(["./index-legacy-BJDcneVj.js","./TruthDareContext-legacy-Beq9oFdb.js","./GamePageShell-legacy-BmOGXbHQ.js"],function(e,t){"use strict";var r,n,s;return{setters:[e=>{r=e.j,n=e.O},e=>{s=e.T},null],execute:function(){e("default",function(){return r.jsx(s,{children:r.jsx(n,{})})})}}});

@@ -1,0 +1,1 @@
+import{j as t,O as o}from"./index-ha1bwzip.js";import{S as r}from"./SabotageGameContext-C2RzalVk.js";/* empty css                      */function i(){return t.jsx(r,{children:t.jsx(o,{})})}export{i as default};

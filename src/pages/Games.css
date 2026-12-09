@@ -60,6 +60,7 @@ html:has(.games-page) #root {
   --games-badge-hit-shadow: 0 4px 14px rgba(255, 90, 120, 0.45);
   --games-badge-premium-bg: linear-gradient(135deg, #8b4dff 0%, #c45bff 100%);
   --games-badge-premium-shadow: 0 4px 14px rgba(139, 77, 255, 0.45);
+  --games-stack-gap: clamp(0.9rem, 3.8vw, 1.15rem);
   width: 100%;
   max-width: var(--layout-phone-max, var(--layout-content-max));
   margin-inline: auto;
@@ -228,6 +229,16 @@ html:has(.games-page) #root {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* Same gap as between hero cards (padding avoids margin collapse). */
+.games-page > .hero-game-card:has(+ .games-grid) {
+  margin-bottom: 0;
+}
+
+.games-page > .games-grid {
+  margin-top: 0;
+  padding-top: var(--games-stack-gap);
 }
 
 .games-grid__card {
@@ -437,7 +448,7 @@ html:has(.games-page) #root {
 
 .hero-game-card {
   width: 100%;
-  margin-bottom: clamp(0.85rem, 3.5vw, 1.1rem);
+  margin-bottom: var(--games-stack-gap);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -448,7 +459,7 @@ html:has(.games-page) #root {
 }
 
 .hero-game-card--top {
-  margin-bottom: clamp(0.9rem, 3.8vw, 1.15rem);
+  margin-bottom: var(--games-stack-gap);
 }
 
 .hero-game-card .hero-game-card__media {

@@ -172,6 +172,7 @@
           ${previous}
         </div>`;
       root.querySelector('[data-question]').textContent = deck.questions[number - 1];
+      back(base, 'К категориям');
 
       const button = root.querySelector('[data-favorite]');
       const updateFavorite = () => {
@@ -198,6 +199,7 @@
             <a class="yr-button yr-primary" href="${base}/${deck.id}/1">Начать заново</a>
           </div>
         </section>`;
+      back(base, 'К категориям');
     }
 
     function renderFavorites() {
@@ -225,8 +227,8 @@
         message.className = 'yr-empty';
         message.innerHTML = icon('star');
         message.append('Здесь появятся вопросы, которые ты добавишь в избранное.');
-        list.replaceWith(message);
       }
+      back(base, 'К категориям');
     }
 
     function focusHeading(question = false) {

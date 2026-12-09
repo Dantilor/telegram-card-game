@@ -144,12 +144,6 @@ function Games() {
       </div>
       <GamesPageHeader tagline="что запускаем сегодня?" />
       <CatalogTabs active="games" />
-      {heroGame && (
-        <HeroGameCard
-          game={heroGame}
-          isLocked={isGameLocked(heroGame.id, isPremium)}
-        />
-      )}
       {eveningHeroGame && (
         <HeroGameCard
           game={eveningHeroGame}
@@ -157,8 +151,13 @@ function Games() {
           to="/evening-under-the-tree"
           badge="3 ИГРЫ"
           badgeVariant="season"
-          position="bottom"
           showChevron
+        />
+      )}
+      {heroGame && (
+        <HeroGameCard
+          game={heroGame}
+          isLocked={isGameLocked(heroGame.id, isPremium)}
         />
       )}
       <GamesGrid games={otherGames} renderCard={renderGameCard} />

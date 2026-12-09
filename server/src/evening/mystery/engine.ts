@@ -124,8 +124,11 @@ function view(room: RoomRow, players: PlayerRow[], player: PlayerRow) {
     suspects: room.stage >= 0 ? suspects : [],
     personal,
     published: shared.map((key) => {
-      const [round, i] = key.split(':').map(Number)
-      return { i, round, card: evidence[round][i] }
+      const [roundRaw, iRaw] = key.split(':')
+      const round = Number(roundRaw)
+      const i = Number(iRaw)
+      const roundCards = evidence[round] ?? []
+      return { i, round, card: roundCards[i] }
     }),
     mine: {
       ready: ready.has(player.token),
@@ -137,15 +140,16 @@ function view(room: RoomRow, players: PlayerRow[], player: PlayerRow) {
       room.stage === 5
         ? {
             ending,
-            answers: stages[4].answers,
-            questions: stages[4].tasks,
+            answers: stages[4]!.answers,
+            questions: stages[4]!.tasks,
             players: roster.map((p) => {
               const ballot = Array.isArray(p.vote_json) ? (p.vote_json as number[]) : null
+              const finalAnswers = stages[4]?.answers ?? []
               return {
                 name: p.name,
                 first: p.first_guess,
                 vote: ballot,
-                score: ballot?.filter((v, i) => v === stages[4].answers[i]).length ?? 0,
+                score: ballot?.filter((v, i) => v === finalAnswers[i]).length ?? 0,
               }
             }),
           }
@@ -333,7 +337,8 @@ export async function handleMystery(client: PoolClient, data: MysteryBody, teleg
       await client.query('UPDATE nym_players SET first_guess = $2 WHERE id = $1', [player.id, data.first])
       player.first_guess = data.first!
     } else {
-      const expected = stages[stage].answers
+      const expected = stages[stage]?.answers
+      if (!expected) fail('Неверный этап.')
       if (
         !Array.isArray(data.answers) ||
         expected.length !== data.answers.length ||
@@ -360,11 +365,12 @@ export async function handleMystery(client: PoolClient, data: MysteryBody, teleg
   }
 
   if (action === 'vote' && stage === 4 && !Array.isArray(player.vote_json)) {
-    const tasks = stages[4].tasks
+    const tasks = stages[4]?.tasks
+    if (!tasks) fail('Неверный этап.')
     if (
       !Array.isArray(data.answers) ||
       tasks.length !== data.answers.length ||
-      !data.answers.every((v, i) => Number.isInteger(v) && v >= 0 && v < tasks[i].length - 1)
+      !data.answers.every((v, i) => Number.isInteger(v) && v >= 0 && v < (tasks[i]?.length ?? 0) - 1)
     ) {
       fail('Ответьте на все три вопроса.')
     }

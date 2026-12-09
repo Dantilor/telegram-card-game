@@ -8,11 +8,12 @@ type Props = {
   title: string
   load: () => Promise<unknown>
   mount: (root: HTMLElement) => (() => void) | void
+  backTo?: string
   children?: ReactNode
 }
 
-export default function EveningGameHost({ title, load, mount }: Props) {
-  const handleBack = useBack('/games')
+export default function EveningGameHost({ title, load, mount, backTo = '/evening-under-the-tree' }: Props) {
+  const handleBack = useBack(backTo)
   const mountRef = useRef<HTMLDivElement | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)

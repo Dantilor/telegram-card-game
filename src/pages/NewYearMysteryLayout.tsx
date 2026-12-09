@@ -31,7 +31,7 @@ export default function NewYearMysteryLayout() {
       platform: 'site',
       route: 'query',
       showCatalog: false,
-      catalogHref: '#/games',
+      catalogHref: '#/evening-under-the-tree',
       api: MYSTERY_API,
     })
   }, [])

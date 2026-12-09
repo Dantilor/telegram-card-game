@@ -30,7 +30,7 @@ export default function YearReviewLayout() {
       platform: 'site',
       showCatalog: false,
       showHomeLink: false,
-      homeHref: '#/games',
+      homeHref: '#/evening-under-the-tree',
       isAdult: () => {
         try {
           return localStorage.getItem(ADULT_KEY) === '1'

@@ -32,7 +32,7 @@ export default function LastSnowflakeLayout() {
       platform: 'site',
       route: 'query',
       showCatalog: false,
-      catalogHref: '#/games',
+      catalogHref: '#/evening-under-the-tree',
       api: SNOWFLAKE_API,
     })
   }, [])

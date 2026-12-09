@@ -40,6 +40,7 @@ const SledLayout = lazy(() => import('./pages/SledLayout'))
 const MafiaShadowsLayout = lazy(() => import('./pages/MafiaShadowsLayout'))
 const DoublesLayout = lazy(() => import('./pages/DoublesLayout'))
 const InfectedLayout = lazy(() => import('./pages/InfectedLayout'))
+const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTreeLayout'))
 const YearReviewLayout = lazy(() => import('./pages/YearReviewLayout'))
 const NewYearMysteryLayout = lazy(() => import('./pages/NewYearMysteryLayout'))
 const LastSnowflakeLayout = lazy(() => import('./pages/LastSnowflakeLayout'))
@@ -232,6 +233,7 @@ function App() {
         <Route path="/mafia-shadows" element={<MafiaShadowsLayout />} />
         <Route path="/doubles" element={<DoublesLayout />} />
         <Route path="/infected" element={<InfectedLayout />} />
+        <Route path="/evening-under-the-tree" element={<EveningUnderTheTreeLayout />} />
         <Route path="/year-review/*" element={<YearReviewLayout />} />
         <Route path="/new-year-mystery" element={<NewYearMysteryLayout />} />
         <Route path="/last-snowflake" element={<LastSnowflakeLayout />} />

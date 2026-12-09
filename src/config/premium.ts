@@ -28,7 +28,8 @@ export const FREE_GAMES = [
   'mafia-shadows',
   'doubles',
   'infected',
-  // Сезонный набор «Вечер под ёлкой»: вход по коду комнаты / локальная партия.
+  // Сезонный набор «Вечер под ёлкой» (хаб + 3 игры).
+  'evening-under-the-tree',
   'year-review',
   'new-year-mystery',
   'last-snowflake',

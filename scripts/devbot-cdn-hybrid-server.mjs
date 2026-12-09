@@ -128,7 +128,9 @@ const server = http.createServer((req, res) => {
 
   if (ext === '.html' || ext === '.js' || ext === '.css') {
     let text = buf.toString('utf8')
-    const cdnPublic = `${PUBLIC_ORIGIN}/__cdn__`
+    // Same-origin relative CDN prefix: works on 127.0.0.1 and on ngrok host.
+    // Absolute PUBLIC_ORIGIN broke local CSS when HTML pointed at ngrok from localhost.
+    const cdnPublic = '/__cdn__'
     text = text.split(SELECTEL).join(cdnPublic)
     // helper default empty → bake public fake CDN
     text = text.replace(

@@ -101,16 +101,11 @@
       const hashPath = (url.hash.split('?')[0] || base);
       history.replaceState(null, '', url.pathname + url.search + hashPath);
     };
+    // Same pattern as Doubles/Mafia: in-app hash link with ?room=CODE (code is the primary invite).
     const shareLink = code => {
-      if (platform === 'telegram') {
-        const bot = String(botUsername || 'GameNightHostBot').replace(/^@/, '');
-        const appName = String(miniAppName || 'app').replace(/^\//, '');
-        return `https://t.me/${bot}/${appName}?startapp=lsf_${code}`;
-      }
       const url = new URL(location.href);
       if (route === 'hash') return url.origin + url.pathname + url.search + base + '/' + code;
-      const hashPath = (url.hash.split('?')[0] || '#/last-snowflake');
-      return url.origin + url.pathname + url.search + hashPath + '?room=' + code;
+      return `${url.origin}${url.pathname}${url.search}#/last-snowflake?room=${code}`;
     };
     const codeFromInput = value => {
       const input = value.trim();
@@ -257,7 +252,10 @@
       return `<div class="lobby-grid waiting"><section class="panel room-panel">
         <h1>Подготовка к игре</h1>
         <h2>Комната <span class="code">${state.code}</span></h2>
-        <div class="room-meta"><span class="pill">Игроки ${state.players.length}/${rules.maxPlayers}</span><button type="button" data-op="copy">Скопировать ссылку</button></div>
+        <div class="room-meta"><span class="pill">Игроки ${state.players.length}/${rules.maxPlayers}</span>
+          <button type="button" data-op="copy-code">Скопировать код</button>
+          <button type="button" data-op="copy">Скопировать ссылку</button></div>
+        <p class="notice">Сообщите друзьям код. Они откроют эту игру и нажмут «Присоединиться по коду».</p>
         <ul class="players">${people.join('')}</ul>
         <fieldset><legend>Твой аватар</legend><div class="avatars">${avatars(me.avatar)}</div></fieldset>
         <div class="reserve"><h2>Стартовый запас</h2><div class="reserve-value"><span class="reserve-flake">${flake}</span><strong>${rules.startingBalance}</strong><span>снежинок</span></div></div>
@@ -434,18 +432,20 @@
         action = button.dataset.action;
         render();
         screen.querySelector('[data-action="' + action + '"]')?.focus();
+      } else if (button.dataset.op === 'copy-code') {
+        try {
+          await navigator.clipboard.writeText(state.code);
+          button.textContent = 'Код скопирован';
+        } catch { error('Код комнаты: ' + state.code); }
       } else if (button.dataset.op === 'copy') {
         const link = shareLink(state.code);
-        const tg = window.Telegram && window.Telegram.WebApp;
         try {
-          if (tg && typeof tg.openTelegramLink === 'function' && link.includes('t.me/')) {
-            tg.openTelegramLink(link);
-            button.textContent = 'Откройте чат';
-          } else {
+          if (navigator.share) await navigator.share({ title: gameTitle, text: `Код комнаты ${state.code}`, url: link });
+          else {
             await navigator.clipboard.writeText(link);
             button.textContent = 'Ссылка скопирована';
           }
-        } catch { error('Ссылка-приглашение: ' + link); }
+        } catch { error('Ссылка: ' + link); }
       } else if (button.dataset.op === 'catalog') {
         await mutate('leave');
         if (!credentials) location.assign(catalogHref);

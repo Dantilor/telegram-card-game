@@ -83,16 +83,11 @@
       const hashPath = (url.hash.split('?')[0] || base)
       history.replaceState(null, '', url.pathname + url.search + hashPath)
     }
+    // Same pattern as Doubles/Mafia: in-app hash link with ?room=CODE (code is the primary invite).
     const shareLink = code => {
-      if (platform === 'telegram') {
-        const bot = String(botUsername || 'GameNightHostBot').replace(/^@/, '')
-        const appName = String(miniAppName || 'app').replace(/^\//, '')
-        return `https://t.me/${bot}/${appName}?startapp=nym_${code}`
-      }
       const url = new URL(location.href)
       if (route === 'hash') return url.origin + url.pathname + url.search + base + '/' + code
-      const hashPath = (url.hash.split('?')[0] || '#/new-year-mystery')
-      return url.origin + url.pathname + url.search + hashPath + '?room=' + code
+      return `${url.origin}${url.pathname}${url.search}#/new-year-mystery?room=${code}`
     }
     const onGameRoute = () => route !== 'hash' || location.hash === base || location.hash.startsWith(base + '/')
 
@@ -304,8 +299,10 @@
     }
     function lobby() {
       return hero(gameTitle, 'Лобби · 2–6 игроков · 25–30 минут') + panel(
-        `<div class="row"><h2>Комната <span class="code">${state.code}</span></h2>${button('Скопировать ссылку', 'copy')}</div>
-        <p>Отправьте ссылку друзьям. Игра начнётся, когда в комнате будут хотя бы двое.</p>
+        `<div class="row"><h2>Комната <span class="code">${state.code}</span></h2>
+          <button type="button" class="button" data-action="copy-code">Скопировать код</button>
+          ${button('Скопировать ссылку', 'copy')}</div>
+        <p>Сообщите друзьям код комнаты. Они откроют эту игру и нажмут «Присоединиться по коду». Старт — когда в комнате будут хотя бы двое.</p>
         <h3>Игроки · ${state.players.length} из 6</h3>
         <ul class="roster">${Array.from({length: 6}, (_, i) => {
           const p = state.players[i]
@@ -463,17 +460,14 @@
       }
       if (action === 'tab') { tab = control.dataset.tab; render() }
       else if (action === 'card') openCard(Number(control.dataset.index))
-      else if (action === 'copy') {
+      else if (action === 'copy-code') {
+        try { await navigator.clipboard.writeText(state.code); notify('Код комнаты скопирован') }
+        catch { window.prompt('Скопируйте код', state.code) }
+      } else if (action === 'copy') {
         const link = shareLink(state.code)
-        const tg = window.Telegram && window.Telegram.WebApp
         try {
-          if (tg && typeof tg.openTelegramLink === 'function' && link.includes('t.me/')) {
-            tg.openTelegramLink(link)
-            notify('Откройте чат и отправьте приглашение')
-          } else {
-            await navigator.clipboard.writeText(link)
-            notify('Ссылка скопирована')
-          }
+          if (navigator.share) await navigator.share({ title: gameTitle, text: `Код комнаты ${state.code}`, url: link })
+          else { await navigator.clipboard.writeText(link); notify('Ссылка скопирована') }
         } catch { window.prompt('Скопируйте ссылку', link) }
       } else if (action === 'leave') exitLobby()
       else if (action === 'catalog') {

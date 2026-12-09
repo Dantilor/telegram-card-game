@@ -560,7 +560,7 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 /* V11: unified rounded catalog button styling */
 .nym .catalog-ticket {
   display:inline-flex; align-items:center; justify-content:center; gap:10px;
-  width:100%; min-height:46px; padding:9px 18px;
+  width:100%; min-height:46px; margin-top:12px; padding:9px 18px;
   font:700 16px/1.3 var(--sans, inherit); text-decoration:none;
   color:var(--wine); background:#fffaf0; border:1px solid #bbaaa3; border-radius:999px;
 }

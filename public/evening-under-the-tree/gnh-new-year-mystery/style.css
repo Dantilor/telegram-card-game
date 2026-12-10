@@ -165,12 +165,12 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   .nym [data-screen="lobby"] .roster { grid-template-columns: 1fr }
 }
 @media (max-width: 680px) {
-  .nym-shell { width: calc(100% - 24px); padding: 12px 0 30px }
+  .nym-shell { width: calc(100% - 28px); padding: 8px 0 24px }
   .nym-app { grid-template-columns: minmax(0,1fr); gap: 12px }
-  .nym .hero { padding: 23px; min-height: 142px }
+  .nym .hero { padding: 20px; min-height: 132px }
   .nym .hero-meta { font-size: 12px }
-  .nym .panel,.nym .nym-detail { padding: 21px 18px }
-  .nym .nym-entry { margin-top: 17px; padding-top: 16px }
+  .nym .panel,.nym .nym-detail { padding: 18px 16px }
+  .nym .nym-entry { margin-top: 14px; padding-top: 14px }
   .nym [data-screen="lobby"] .roster,.nym .suspects { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }
 @media (max-width: 400px) {
@@ -183,8 +183,8 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym:has(.invitation-head) {
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
-  min-height: 100svh;
+  /* Top-align in Telegram host: 100vh + center left a huge empty band under Домой/Назад. */
+  min-height: 0;
   background: transparent;
 }
 .nym:has(.invitation-head)::before {
@@ -212,8 +212,9 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   opacity: 0.45;
 }
 .nym-shell:has(.invitation-head) {
-  position: relative; z-index: 1; display: grid; align-content: center;
-  width: min(516px,calc(100% - 32px)); min-height: inherit; padding-block: 36px;
+  position: relative; z-index: 1; display: grid; align-content: start;
+  width: min(516px,calc(100% - 32px)); min-height: 0; padding: 8px 0 20px;
+  box-sizing: border-box;
 }
 .nym .nym-app:has(.invitation-head) {
   display: block; position: relative; overflow: hidden;
@@ -222,7 +223,7 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 }
 .nym .invitation-head {
   position: relative; isolation: isolate; overflow: hidden; text-align: center;
-  padding: 20px 20px 17px; color: #fff5dd;
+  padding: 18px 18px 15px; color: #fff5dd;
   background: radial-gradient(ellipse at 10% 18%, #56736266,transparent 50%),
     radial-gradient(ellipse at 90% 80%,#47675566,transparent 58%),#163431;
 }
@@ -249,16 +250,25 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym .ornaments i:nth-child(2) { left: auto; right: 7%; top: 29px; width: 29px; height: 32px; background: radial-gradient(circle at 30% 26%,#fff5cd,#cba46b 35%,#936339 65%,#594432) }
 .nym .ornaments i:nth-child(3) { left: auto; right: 13%; top: 62px; width: 15px; height: 17px }
 .nym .invitation-head + .panel {
-  padding: clamp(21px,4vw,32px); box-shadow: none; border: 0; border-top: 3px double #b79466; border-radius: 0;
+  padding: clamp(18px,3.6vw,28px) clamp(16px,3.4vw,28px) clamp(18px,3.6vw,26px);
+  box-shadow: none; border: 0; border-top: 3px double #b79466; border-radius: 0;
   background: radial-gradient(ellipse at 100% 100%,#e0cba97a,transparent 47%), var(--paper);
 }
 .nym .invitation-head + .panel h2 { font-size: clamp(25px,3vw,31px) }
-.nym .invitation-head + .panel > p { margin-top: 10px }
-.nym .invitation-head + .panel .nym-entry { margin-top: 18px; padding-top: 16px; gap: 12px }
+.nym .invitation-head + .panel > p { margin-top: 8px }
+.nym .invitation-head + .panel .nym-entry { margin-top: 14px; padding-top: 14px; gap: 10px }
 .nym .invitation-head + .panel .primary { width: 100%; justify-content: center; background-color: #83374a }
+.nym .invitation-head + .panel .nym-entry .button:not(.primary) { width: 100%; justify-content: center }
 .nym [data-screen="lobby"] .roster { grid-template-columns: repeat(2,minmax(0,1fr)) }
 @media (max-width: 550px) {
-  .nym-shell:has(.invitation-head) { padding-block: 24px; width: min(450px,calc(100% - 32px)) }
+  .nym-shell:has(.invitation-head) {
+    padding: 4px 0 18px;
+    width: min(450px,calc(100% - 28px));
+  }
+  .nym .invitation-head { padding: 15px 15px 13px }
+  .nym .invitation-head h1 { font-size: clamp(30px,8.2vw,42px) }
+  .nym .invitation-head + .panel { padding: 16px 15px 18px }
+  .nym .invitation-head + .panel .nym-entry { margin-top: 12px; padding-top: 12px; gap: 9px }
   .nym .ornaments i:first-child { left: 6% }
   .nym .ornaments i:nth-child(3) { right: 10% }
 }
@@ -363,7 +373,7 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym [data-screen="results"] .panel > details { margin-top: 10px; padding-top: 10px }
 .nym [data-screen="results"] .panel > details summary { overflow-wrap: anywhere }
 @media (max-width: 720px) {
-  .nym-shell:has([data-screen="game"],[data-screen="results"]) { width: calc(100% - 24px); padding-top: 12px }
+  .nym-shell:has([data-screen="game"],[data-screen="results"]) { width: calc(100% - 28px); padding: 8px 0 24px }
   .nym .suspects { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .nym .portrait { aspect-ratio: 1.72 }
   .nym [data-screen="game"] .hero::before { background-size: auto, 90% auto }

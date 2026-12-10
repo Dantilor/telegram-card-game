@@ -489,6 +489,12 @@
       if (!tg) return () => {};
       const onBack = () => { if (state) mutate('leave'); else if (typeof tg.close === 'function') tg.close(); };
       const applyInsets = () => {
+        // Nested EveningGameHost already owns Telegram/iOS safe-area padding.
+        if (root.closest && root.closest('.evening-host')) {
+          document.documentElement.style.setProperty('--lsf-safe-top', '0px');
+          document.documentElement.style.setProperty('--lsf-safe-bottom', '0px');
+          return;
+        }
         const inset = tg.contentSafeAreaInset || tg.safeAreaInset || {};
         document.documentElement.style.setProperty('--lsf-safe-top', (Number(inset.top) || 0) + 'px');
         document.documentElement.style.setProperty('--lsf-safe-bottom', (Number(inset.bottom) || 0) + 'px');

@@ -10,6 +10,17 @@
 /* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
 .evening-host.game-page {
   --evening-gutter: 16px;
+  /*
+   * Nav clears Telegram Close/… once:
+   * device safeArea + contentSafeArea (+ comfort gap). Background stays full-bleed on html::before.
+   * Same formula as LegalDocumentView; contentSafeArea fallback ≈ header when SDK var absent.
+   */
+  --evening-nav-gap: 8px;
+  --evening-nav-top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
+      + var(--tg-content-safe-area-inset-top, var(--tg-header-offset, 56px))
+      + var(--evening-nav-gap)
+  );
   position: relative;
   display: flex;
   flex-direction: column;
@@ -24,9 +35,9 @@
   max-height: 100svh;
   /*
    * Beat GamePageShell `.game-page { padding: 0 … }` shorthand (same element).
-   * Host owns safe-area once — nested games must not add another inset.
+   * Top inset lives on .game-page__top only — not on the host (keeps scene art edge-to-edge).
    */
-  padding: max(10px, env(safe-area-inset-top, 0px)) max(0px, env(safe-area-inset-right, 0px))
+  padding: 0 max(0px, env(safe-area-inset-right, 0px))
     max(10px, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px)) !important;
   box-sizing: border-box;
   overflow: hidden;
@@ -58,11 +69,14 @@
 
 .evening-host .game-page__top {
   margin-inline: var(--evening-gutter);
-  margin-top: 2px;
+  margin-top: 0;
   margin-bottom: 0.45rem;
+  /* Single place for Telegram + device top insets (collection + all three games). */
+  padding-top: max(10px, var(--evening-nav-top));
   position: relative;
   z-index: 20;
   flex: 0 0 auto;
+  box-sizing: border-box;
 }
 
 /* Kill body-level miniapp padding if a game ever adds those classes while nested in the host. */

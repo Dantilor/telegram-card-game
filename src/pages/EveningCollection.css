@@ -123,9 +123,9 @@ html:has(.evening-collection)::before {
   align-items: center;
   gap: 0.45rem;
   margin-inline: var(--ec-pad);
-  /* Single safe-area account for collection (host padding-top is 0). */
+  /* Same --evening-nav-top as games (set on .evening-host.game-page). */
   margin-top: 0;
-  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-top: max(10px, var(--evening-nav-top));
   margin-bottom: 0.35rem;
   box-sizing: border-box;
   min-width: 0;

@@ -246,74 +246,100 @@ function aws(args, { allowFail = false } = {}) {
   return res
 }
 
-function headObject(rel) {
-  const res = aws(
-    [
-      '--endpoint-url',
-      endpoint,
-      's3api',
-      'head-object',
-      '--bucket',
-      bucket,
-      '--key',
-      rel,
-    ],
-    { allowFail: true }
-  )
-  if (res.status !== 0) return null
-  try {
-    return JSON.parse(res.stdout || '{}')
-  } catch {
-    return null
-  }
-}
-
-function etagMatches(head, localMd5) {
-  const raw = String(head?.ETag || '').replaceAll('"', '').trim().toLowerCase()
-  // Multipart ETags contain '-' and are not plain MD5 — fall back to size-only then.
+function etagEqualsMd5(etag, localMd5) {
+  const raw = String(etag || '').replaceAll('"', '').trim().toLowerCase()
+  // Multipart ETags contain '-' and are not plain MD5.
   if (!raw || raw.includes('-')) return null
   return raw === localMd5
 }
 
-/** Immutable assets: skip identical, fail on divergent content, upload missing. */
+/** One paginated ListObjectsV2 for assets/ — avoids N sequential HeadObject calls. */
+function listRemoteAssetsIndex() {
+  const index = new Map() // key -> { size, etag }
+  let token = null
+  let pages = 0
+  do {
+    const args = [
+      '--endpoint-url',
+      endpoint,
+      's3api',
+      'list-objects-v2',
+      '--bucket',
+      bucket,
+      '--prefix',
+      'assets/',
+      '--output',
+      'json',
+    ]
+    if (token) {
+      args.push('--continuation-token', token)
+    }
+    const res = aws(args)
+    pages += 1
+    let payload
+    try {
+      payload = JSON.parse(res.stdout || '{}')
+    } catch (err) {
+      console.error('[yc-os-upload] FAIL list-objects-v2 parse', err instanceof Error ? err.message : err)
+      process.exit(1)
+    }
+    for (const obj of payload.Contents || []) {
+      const key = String(obj.Key || '')
+      if (!key || key.endsWith('/')) continue
+      index.set(key, {
+        size: Number(obj.Size),
+        etag: obj.ETag,
+      })
+    }
+    token = payload.IsTruncated ? payload.NextContinuationToken : null
+  } while (token)
+  console.log(`[yc-os-upload] immutable list-objects pages=${pages} remoteAssets=${index.size}`)
+  return index
+}
+
+/**
+ * Immutable assets: skip identical, fail on divergent content, upload missing.
+ * Uses batched ListObjectsV2 (not per-key HeadObject).
+ */
 function filterAssetsWithGuard(assetFiles) {
   if (skipImmutableGuard || dryRun) {
-    return { toUpload: assetFiles, skipped: [], conflicts: [] }
+    return { toUpload: assetFiles, skipped: [], conflicts: [], guardMs: 0 }
   }
   if (!awsBin) {
     console.error('[yc-os-upload] AWS CLI required for immutable guard')
     process.exit(1)
   }
+  const t0 = Date.now()
+  const remote = listRemoteAssetsIndex()
   const toUpload = []
   const skipped = []
   const conflicts = []
   for (const item of assetFiles) {
-    const head = headObject(item.rel)
-    if (!head) {
+    const meta = remote.get(item.rel)
+    if (!meta) {
       toUpload.push(item)
       continue
     }
-    const remoteSize = Number(head.ContentLength)
     const localMd5 = md5File(item.full)
-    const etagOk = etagMatches(head, localMd5)
+    const etagOk = etagEqualsMd5(meta.etag, localMd5)
     if (etagOk === true) {
       skipped.push(item.rel)
       continue
     }
-    if (etagOk === false || remoteSize !== item.size) {
+    if (etagOk === false || meta.size !== item.size) {
       conflicts.push({
         rel: item.rel,
         localSize: item.size,
-        remoteSize,
+        remoteSize: meta.size,
         localMd5,
-        remoteETag: head.ETag,
+        remoteETag: meta.etag,
       })
       continue
     }
     // Multipart/unknown ETag with equal size: skip (cannot prove divergence without GET).
     skipped.push(item.rel)
   }
-  return { toUpload, skipped, conflicts }
+  return { toUpload, skipped, conflicts, guardMs: Date.now() - t0 }
 }
 
 function stageBatch(items, stageRoot) {
@@ -378,10 +404,14 @@ for (const f of files) byPhase[f.phase].push(f)
 
 let uploaded = 0
 let skipped = 0
+let timingGuardMs = 0
+const uploadStarted = Date.now()
 
 // Phase A: assets with immutable guard, then MIME batches
+let assetUploadList = byPhase.assets
 {
-  const { toUpload, skipped: skipList, conflicts } = filterAssetsWithGuard(byPhase.assets)
+  const { toUpload, skipped: skipList, conflicts, guardMs } = filterAssetsWithGuard(byPhase.assets)
+  timingGuardMs = guardMs || 0
   if (conflicts.length) {
     console.error('[yc-os-upload] FAIL immutable asset content conflict (refusing overwrite):')
     for (const c of conflicts.slice(0, 20)) {
@@ -392,11 +422,17 @@ let skipped = 0
     process.exit(1)
   }
   skipped += skipList.length
+  assetUploadList = toUpload
   if (skipList.length) {
     console.log(`[yc-os-upload] immutable skip identical assets: ${skipList.length}`)
   }
+  console.log(`[yc-os-upload] timing_guard_ms=${timingGuardMs}`)
+}
+
+const putStarted = Date.now()
+{
   const groups = new Map()
-  for (const item of toUpload) {
+  for (const item of assetUploadList) {
     const key = `${item.contentType}\0${item.cacheControl}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(item)
@@ -423,6 +459,9 @@ for (const phase of ['other', 'meta', 'index']) {
     uploaded += uploadBatch(group, group[0].contentType, group[0].cacheControl, phase)
   }
 }
+const timingPutMs = Date.now() - putStarted
+console.log(`[yc-os-upload] timing_put_ms=${timingPutMs}`)
+console.log(`[yc-os-upload] timing_upload_total_ms=${Date.now() - uploadStarted}`)
 
 try {
   fs.rmSync(awsConfigDir, { recursive: true, force: true })
@@ -430,10 +469,19 @@ try {
   /* ignore */
 }
 
+if (process.env.GITHUB_OUTPUT) {
+  fs.appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `timing_guard_s=${Math.round(timingGuardMs / 1000)}\ntiming_put_s=${Math.round(Math.max(0, timingPutMs) / 1000)}\n`
+  )
+}
+
 console.log('[yc-os-upload] DONE', {
   uploaded,
   skippedIdenticalAssets: skipped,
   mode: dryRun ? 'dry-run' : 'upload-no-delete-batches',
   maxConcurrent,
+  timingGuardMs,
+  timingPutMs: Math.max(0, timingPutMs),
 })
 console.log('[yc-os-upload] website URL (typical):', `https://${bucket}.website.yandexcloud.net/`)

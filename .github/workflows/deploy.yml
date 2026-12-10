@@ -1,3 +1,7 @@
+# NOTE (2026-12-10): Production Mini App is on Yandex Object Storage
+# (workflow deploy-yandex-object-storage-prod.yml). This workflow still publishes
+# legacy GitHub Pages + timeweb-static on push to main. Do not treat those as
+# BotFather production. Gating/disabling requires a separate owner OK.
 name: Deploy to GitHub Pages
 
 on:

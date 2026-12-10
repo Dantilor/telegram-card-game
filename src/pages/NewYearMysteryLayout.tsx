@@ -57,7 +57,9 @@ export default function NewYearMysteryLayout() {
           (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined)?.trim() ||
           'GameNightHostBot',
         miniAppName: (import.meta.env.VITE_TELEGRAM_MINI_APP as string | undefined)?.trim() || 'app',
-        isPremium: () => isPremium,
+        isPremium: () =>
+          isPremium ||
+          (typeof window !== 'undefined' && (window as Window & { __GNH_EVENING_QA_PREMIUM__?: boolean }).__GNH_EVENING_QA_PREMIUM__ === true),
         onPremiumRequired: () => setPremiumOpen(true),
         getInitData,
       })

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { getApiBaseUrl } from '../api/client'
 import EveningGameHost from '../games/evening-under-the-tree/EveningGameHost'
 import { loadLastSnowflakeAssets } from '../games/evening-under-the-tree/loadEveningAssets'
 import PremiumOverlay from '../components/PremiumOverlay'
@@ -27,12 +28,11 @@ declare global {
   }
 }
 
-/** Same-origin GNH path (DevBot proxies to local API). Absolute override via VITE_EVENING_SNOWFLAKE_API. */
+/** Absolute GNH API (same pattern as Infected/Doubles). Override via VITE_EVENING_SNOWFLAKE_API. */
 function snowflakeApi() {
-  return (
-    (import.meta.env.VITE_EVENING_SNOWFLAKE_API as string | undefined)?.trim() ||
-    '/api/games/last-snowflake'
-  )
+  const override = (import.meta.env.VITE_EVENING_SNOWFLAKE_API as string | undefined)?.trim()
+  if (override) return override
+  return `${getApiBaseUrl()}/api/games/last-snowflake`
 }
 
 function isTelegramPlatform() {

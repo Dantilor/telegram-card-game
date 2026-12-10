@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { getApiBaseUrl } from '../api/client'
 import EveningGameHost from '../games/evening-under-the-tree/EveningGameHost'
 import { loadNewYearMysteryAssets } from '../games/evening-under-the-tree/loadEveningAssets'
 import PremiumOverlay from '../components/PremiumOverlay'
@@ -27,12 +28,11 @@ declare global {
   }
 }
 
-/** Same-origin GNH path (DevBot proxies to local API). Absolute override via VITE_EVENING_MYSTERY_API. */
+/** Absolute GNH API (same pattern as Infected/Doubles). Override via VITE_EVENING_MYSTERY_API. */
 function mysteryApi() {
-  return (
-    (import.meta.env.VITE_EVENING_MYSTERY_API as string | undefined)?.trim() ||
-    '/api/games/new-year-mystery'
-  )
+  const override = (import.meta.env.VITE_EVENING_MYSTERY_API as string | undefined)?.trim()
+  if (override) return override
+  return `${getApiBaseUrl()}/api/games/new-year-mystery`
 }
 
 function isTelegramPlatform() {

@@ -285,7 +285,7 @@
         <p>${joining ? 'Введите код комнаты и своё имя, чтобы присоединиться.' : 'Укажите имя — вы станете создателем комнаты.'}</p>
         <form class="nym-entry" data-mode="${mode}">
           <label>Ваше имя<input name="name" maxlength="24" autocomplete="nickname" inputmode="text" enterkeyhint="next" value="${escape(draft.name)}" required></label>
-          ${joining && !invite ? `<label>Код комнаты<input name="code" maxlength="6" pattern="[A-Fa-f0-9]{6}" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go" value="${escape(draft.code)}" required></label>` : ''}
+          ${joining && !invite ? `<label>Код комнаты<input name="code" maxlength="6" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go" value="${escape(draft.code)}" required></label>` : ''}
           ${invite ? `<input type="hidden" name="code" value="${escape(invite)}">` : ''}
           <button class="button primary" ${busy ? 'disabled' : ''}>${busy ? 'Подключаем…' : joining ? 'Войти в комнату' : (typeof isPremium === 'function' && isPremium() ? 'Создать комнату' : 'Создать комнату · Premium')}</button>
         </form>

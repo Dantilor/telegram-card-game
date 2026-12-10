@@ -549,6 +549,13 @@
     }
     const releaseTelegram = platform === 'telegram' ? bindTelegram() : () => {}
     if (route === 'hash') window.addEventListener('hashchange', onHashChange)
+    // EveningGameHost «Назад»: step inside the game before leaving to the collection.
+    window.__GNH_EVENING_HOST_BACK__ = () => {
+      if (state?.stage === -1) { void exitLobby(); return true }
+      if (state) { leaveRoom(); return true }
+      if (gate && gate !== 'menu') { gate = 'menu'; render(); return true }
+      return false
+    }
     render()
     syncTelegramBack()
     if (session) request('state')
@@ -560,6 +567,7 @@
       clearTimeout(noticeTimer)
       if (route === 'hash') window.removeEventListener('hashchange', onHashChange)
       releaseTelegram()
+      if (window.__GNH_EVENING_HOST_BACK__) delete window.__GNH_EVENING_HOST_BACK__
       if (detail.open) detail.close()
       root.replaceChildren()
       root.hidden = false

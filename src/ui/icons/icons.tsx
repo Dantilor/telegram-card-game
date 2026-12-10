@@ -157,6 +157,19 @@ export const ICONS: Record<string, () => ReactNode> = {
   'arrow-left': () => (
     <svg {...SVG_PROPS}><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
   ),
+  volume: () => (
+    <svg {...SVG_PROPS}>
+      <path d="M11 5 6 9H3v6h3l5 4V5z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18 6a8 8 0 0 1 0 12" />
+    </svg>
+  ),
+  'volume-off': () => (
+    <svg {...SVG_PROPS}>
+      <path d="M11 5 6 9H3v6h3l5 4V5z" />
+      <path d="M22 9l-6 6M16 9l6 6" />
+    </svg>
+  ),
 }
 
 export type IconName = keyof typeof ICONS

@@ -541,6 +541,12 @@
 
     const releaseTelegram = platform === 'telegram' ? bindTelegram() : () => {};
     if (route === 'hash') window.addEventListener('hashchange', onHashChange);
+    // EveningGameHost «Назад»: step inside the game before leaving to the collection.
+    window.__GNH_EVENING_HOST_BACK__ = () => {
+      if (state) { void mutate('leave'); return true; }
+      if (gate && gate !== 'menu') { gate = 'menu'; render(); return true; }
+      return false;
+    };
     render();
     syncTelegramBack();
     poll();
@@ -551,6 +557,7 @@
       clearInterval(clockTimer);
       if (route === 'hash') window.removeEventListener('hashchange', onHashChange);
       releaseTelegram();
+      if (window.__GNH_EVENING_HOST_BACK__) delete window.__GNH_EVENING_HOST_BACK__;
       root.replaceChildren();
       root.hidden = false;
       root.classList.remove('lsf', 'lsf-telegram');

@@ -387,9 +387,12 @@
       const messageScroll = oldMessages?.scrollTop
       const atBottom = oldMessages && oldMessages.scrollHeight - oldMessages.clientHeight - messageScroll < 12
       if (state?.stage === 4 && tab === 'personal') tab = 'board'
-      const nextScreen = !state ? `entry:${gate}` : state.stage === -1 ? 'lobby' : state.stage === 5 ? 'results' : `game:${state.stage}`
-      const screenChanged = app.dataset.screen !== nextScreen
+      // Keep CSS-facing screen tokens stable (entry|lobby|game|results).
+      const nextScreen = !state ? 'entry' : state.stage === -1 ? 'lobby' : state.stage === 5 ? 'results' : 'game'
+      const enterKey = !state ? `entry:${gate}` : state.stage === -1 ? 'lobby' : state.stage === 5 ? 'results' : `game:${state.stage}`
+      const screenChanged = app.dataset.enterKey !== enterKey
       app.dataset.screen = nextScreen
+      app.dataset.enterKey = enterKey
       app.innerHTML = state ? (state.stage === -1 ? lobby() : state.stage === 5 ? results() : game()) : entry()
       if (screenChanged) {
         app.classList.remove('evening-screen-enter')

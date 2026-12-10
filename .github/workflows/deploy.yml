@@ -1,23 +1,54 @@
-# NOTE (2026-12-10): Production Mini App is on Yandex Object Storage
-# (workflow deploy-yandex-object-storage-prod.yml). This workflow still publishes
-# legacy GitHub Pages + timeweb-static on push to main. Do not treat those as
-# BotFather production. Gating/disabling requires a separate owner OK.
-name: Deploy to GitHub Pages
+# LEGACY static publishers (GitHub Pages + timeweb-static).
+#
+# 2026-12-10: Production Mini App is on Yandex Object Storage
+# (deploy-yandex-object-storage-prod.yml). Auto push→main deploys here would
+# republish non-production channels and confuse operators / Timeweb static hooks.
+#
+# SAFETY: workflow_dispatch ONLY. Requires typing legacy-publish.
+# Does NOT upload to Yandex. Keep a2cc/Timeweb apps untouched unless Timeweb
+# is separately configured to pull the timeweb-static branch.
+
+name: Deploy legacy gh-pages / timeweb-static
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirm_legacy_publish:
+        description: 'Type legacy-publish to update gh-pages and/or timeweb-static'
+        required: true
+        type: string
+      target:
+        description: 'Which legacy channel to publish'
+        required: true
+        type: choice
+        options:
+          - gh-pages-only
+          - timeweb-static-only
+          - both
 
 permissions:
   contents: write
 
 concurrency:
-  group: gh-pages
+  group: legacy-static-publish
   cancel-in-progress: false
 
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm intentional legacy publish
+        env:
+          CONFIRM: ${{ inputs.confirm_legacy_publish }}
+        run: |
+          if [ "$CONFIRM" != "legacy-publish" ]; then
+            echo "Refusing: confirm_legacy_publish must be exactly legacy-publish"
+            exit 1
+          fi
+
   deploy:
+    needs: guard
+    if: ${{ inputs.target == 'gh-pages-only' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +59,6 @@ jobs:
       - run: npm ci
       - name: Build frontend with production API URL
         env:
-          # The API origin is public (not a credential). The repository secret can
-          # override the known production Timeweb hostname on a future migration.
           VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
           VITE_API_BASE: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
         run: |
@@ -43,13 +72,11 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
-          # Preserve previous hashed JS chunks for clients still running an older WebView bundle.
           keep_files: true
 
-  # Skip on workflow_dispatch so a manual run from a hotfix branch can
-  # publish only GitHub Pages (Telegram Mini App) without touching Timeweb.
   deploy-timeweb-static:
-    if: github.event_name == 'push'
+    needs: guard
+    if: ${{ inputs.target == 'timeweb-static-only' || inputs.target == 'both' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +104,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: timeweb-static
           publish_dir: ./dist
-          # Preserve previous hashed JS chunks for clients still running an older WebView bundle.
           keep_files: true
           commit_message: "Deploy Timeweb static from ${{ github.sha }}"

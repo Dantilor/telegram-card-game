@@ -3,72 +3,70 @@
 ## Preconditions
 
 - Секреты GitHub: `YC_S3_ACCESS_KEY_ID`, `YC_S3_SECRET_ACCESS_KEY`.  
-- BotFather уже на `https://gamenight-miniapp-test.website.yandexcloud.net/`.  
-- API 3706 доступен; CORS содержит Yandex origin.  
-- **Не запускать** параллельно авто-деплой `deploy.yml` → `timeweb-static` / gh-pages как «боевой» Mini App.
+- BotFather: `https://gamenight-miniapp-test.website.yandexcloud.net/`.  
+- API 3706 + CORS Yandex.  
+- Source SHA ∈ `MINIAPP_PROD_ALLOWED_SOURCE_SHAS` (`scripts/miniapp-production-config.mjs`).  
+- Legacy `deploy.yml` **не** на `push` (только `legacy-publish`).
 
-## Dry-run (обязателен перед первым prod upload из Actions)
+Текущий разрешённый frontend SHA: **`03f691b62b005d0c9a0d7c3e145f275f2a544cc7`**.
+
+## Dry-run (первый запуск — обязательно)
 
 Actions → **Deploy Mini App prod → Yandex Object Storage**
 
 | Input | Value |
 |---|---|
+| source_sha | `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` |
 | confirm_bucket | `gamenight-miniapp-test` |
-| confirm_deploy | `dry-run` (или любое ≠ `deploy`) |
+| confirm_deploy | `dry-run` |
 | dry_run | `true` |
 
-Ожидание: tests + build + audit OK, upload skipped.
+Ожидание: allow-list OK → `npm test` → `build:miniapp:production` → audit → snapshot live shell → dry upload plan → **без записи в bucket**.
 
-## Production publish
+## Production publish (только после OK)
 
 | Input | Value |
 |---|---|
+| source_sha | allow-listed SHA |
 | confirm_bucket | `gamenight-miniapp-test` |
 | confirm_deploy | `deploy` |
 | dry_run | `false` |
-| ref_note | краткое описание релиза |
 
-Порядок job’ов:
-1. `npm test`  
-2. `build:miniapp:production` + `check:miniapp:dist`  
-3. artifact  
-4. audit (secrets / no Selectel / API 3706 / CSS in head)  
-5. upload **без delete**, порядок **assets → other → deployment-info → index.html**  
-6. live `verify-live-miniapp.mjs`
+Порядок:
+1. Assert allow-list (отказ на произвольный `main` / games WIP)  
+2. `npm test`  
+3. `build:miniapp:production` + `check:miniapp:dist` + audit  
+4. Snapshot live `index.html` + `deployment-info.json` → Actions artifact  
+5. Upload **без delete**, **assets → … → index.html**  
+6. `verify-live-miniapp.mjs` (HTML/JS/CSS + source_commit)
+
+Concurrency: `yandex-os-miniapp-prod` (`cancel-in-progress: false`).
 
 ## Cache / MIME
 
-| Object | Cache-Control | Notes |
-|---|---|---|
-| `index.html`, `deployment-info.json` | `no-cache, no-store, must-revalidate` | Быстрый rollback entry |
-| `assets/*` (hashed) | `max-age=31536000, immutable` | Старые сессии продолжают грузить предыдущие chunk’и |
-| прочее | короткое публичное кэширование | см. upload script |
+| Object | Cache-Control |
+|---|---|
+| `index.html`, `deployment-info.json` | `no-cache, no-store, must-revalidate` |
+| `assets/*` | `max-age=31536000, immutable` |
+| прочее | см. `upload-miniapp-dist.mjs` |
 
 ## Rollback
 
-### Быстрый (пользовательский вход)
-BotFather → a2cc URL (пока Timeweb static жив).
+1. **Предпочтительный:** workflow на предыдущий allow-listed SHA (старые hashed assets остаются).  
+2. **Из artifact:** `rollback-shell-before-<sha>` — прежние `index.html` / `deployment-info.json` (ручной upload только с OK).  
+3. **Emergency BotFather:** `https://dantilor-telegram-card-game-a2cc.twc1.net/`
 
-### Предпочтительный (остаться на Yandex)
-1. Найти last known-good `source_commit` из предыдущего `deployment-info.json` / CI run.  
-2. Запустить workflow на этом SHA (`use workflow from` → tag/commit).  
-3. `dry_run=false`, confirms как выше.  
-4. Verify live entry JS/CSS + телефонный smoke.
+## Порядок публикации новых игр
 
-Старые `assets/index-*.js` **не удаляются** upload’ом — это защита от mid-session поломки.
+1. Разработка в feature-ветке (`feature/new-games-integration` и т.п.) — **не** в infra PR.  
+2. Локальный smoke + API уже на prod при необходимости.  
+3. Отдельный PR: добавить новый SHA в `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`.  
+4. Dry-run Yandex workflow на новый SHA → OK → deploy.  
+5. Не включать Selectel CDN; не публиковать через legacy `deploy.yml` как prod Mini App.
 
-## Конфликт с `deploy.yml`
+## Legacy gh-pages / timeweb-static
 
-Текущий `.github/workflows/deploy.yml` на `push` в `main`:
-- публикует **GitHub Pages**;
-- публикует ветку **`timeweb-static`**.
+Workflow **Deploy legacy gh-pages / timeweb-static**: только `workflow_dispatch` + `confirm_legacy_publish=legacy-publish`.  
+Не использовать для боевого BotFather Mini App.
 
-Это **не** Yandex production. После cutover авто-push может запутать операторов и обновить legacy каналы.  
-Рекомендация (отдельный OK на merge): перевести оба job’а на `workflow_dispatch` + confirm или отключить.
-
-## Запреты
-
-- `aws s3 sync --delete` / очистка bucket «для порядка».  
-- Деплой WEB-shell (`VITE_GNH_SHELL=web`) в Mini App bucket.  
-- Подмешивание Selectel CDN в HTML.  
-- Смена API/PG/Premium/Bot token этим workflow.
+См. также `WORKFLOW_ACTIVATION_PLAN.md`.

@@ -8,10 +8,12 @@
 
 | Файл | Содержание |
 |---|---|
+| `WORKFLOW_ACTIVATION_PLAN.md` | GO/NO-GO активации Actions + список файлов PR |
 | `PROD_FRONTEND_ARCHITECTURE.md` | Актуальная схема, source of truth, игры/релизы, аварии |
 | `URL_AUDIT_AFTER_BOTFATHER_CUTOVER.md` | Аудит a2cc / GH / Render / Selectel / env |
-| `MINIAPP_RELEASE_AND_ROLLBACK.md` | Actions runbook + rollback |
+| `MINIAPP_RELEASE_AND_ROLLBACK.md` | Actions runbook + rollback + порядок игр |
 | `DECOMMISSION_LEGACY_STATIC.md` | Когда можно гасить a2cc / Selectel / TW S3 |
+| `SESSION_HANDOFF_20261210.md` | Заморозка cutover |
 
 ## Scripts
 

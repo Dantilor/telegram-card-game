@@ -9,27 +9,33 @@ alwaysApply: true
 
 - **Production Mini App URL:** `https://gamenight-miniapp-test.website.yandexcloud.net/`
 - **Bucket:** Yandex Object Storage `gamenight-miniapp-test`
+- **Разрешённый frontend SHA (allow-list):** `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` — см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`
 - **Связь:** live `deployment-info.json` → `source_commit`
-- **API:** Timeweb `3706` (`dantilor-telegram-card-game-3706.twc1.net`) — не путать со static
+- **API:** Timeweb `3706` / tip `f52796ee` — не путать со static
 - **Rollback host:** `https://dantilor-telegram-card-game-a2cc.twc1.net/` (держать до soak)
-- **Не считать** `main` / GitHub Pages / `timeweb-static` production Mini App без сверки live Yandex
-- Одинаковый CSS hash ≠ идентичный интерфейс; сверять HTML (CSS в `<head>`), JS mount, экраны
+- **Не считать** `main` / GitHub Pages / `timeweb-static` / games WIP production Mini App
 
 Активная локальная база разработки: `dev/miniapp-active-base`  
-Безопасный cold-start без UI-сессии: `fix/miniapp-cold-start-safe-on-aae12ac`  
-Подробности: `docs/MINIAPP_BRANCHES_AND_RELEASE.md` и `docs/ops/yandex-object-storage/`
+Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR  
+Подробности: `docs/ops/yandex-object-storage/`
+
+## Публикация Mini App (Yandex)
+
+1. Только workflow **Deploy Mini App prod → Yandex Object Storage** (`workflow_dispatch`).
+2. Первый прогон после активации — **dry_run=true** (без записи в bucket).
+3. `source_sha` обязан быть в allow-list; произвольный `main` / незавершённые игры — отказ.
+4. Upload: без `sync --delete`; assets до `index.html`; MIME/Cache-Control; snapshot rollback shell.
+5. Legacy `deploy.yml` (gh-pages / timeweb-static) — только ручной `legacy-publish`, не BotFather prod.
 
 ## Обязательно
 
-1. Перед работой определить актуальную production-базу (Yandex website + `source_commit`).
-2. Не использовать устаревшие ветки (`main` cold-start PR, сломанные `9723085` / `30d339cc`) без явной проверки.
-3. Сначала локальная сборка и визуальная проверка; эталон — live Yandex / скриншоты стабильной static.
-4. Сохранять точку отката (теги `backup/*`, копии WIP). Без `reset --hard` / `clean` / force push.
-5. **Не публиковать** Yandex bucket / Timeweb / WEB / API / бота / БД / iOS без явного разрешения владельца.
-6. Не мержить скомпилированную статику prepare-веток в исходники.
-7. Cold-start: CSS entry остаётся в `<head>`; не слать ранний `web_app_ready` через TelegramWebviewProxy; сохранять `whenTelegramSdkReady(3500)`.
-8. Yandex upload: без `sync --delete`; assets до `index.html`; не внедрять Selectel CDN.
+1. Перед работой сверить live Yandex + `source_commit`.
+2. Сначала локальная сборка/проверка; эталон — live Yandex.
+3. Точка отката: tags/backup, rollback artifact, a2cc BotFather.
+4. **Не публиковать** Yandex/Timeweb/WEB/API/бота/БД без явного OK владельца.
+5. Не мержить скомпилированную статику prepare-веток в исходники.
+6. Cold-start: CSS в `<head>`; без раннего `web_app_ready`; `whenTelegramSdkReady(3500)`.
 
 ## Не трогать без отдельной задачи
 
-WEB-сайт, API, бот, БД, Premium/платежи/подписки, iOS-приложение, отключение a2cc/Selectel, боевые ветки Timeweb, дизайн «заодно».
+WEB-сайт, API, бот, БД, Premium/платежи, iOS, отключение a2cc/Selectel, DNS, дизайн «заодно».

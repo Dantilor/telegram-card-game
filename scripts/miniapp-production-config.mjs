@@ -17,6 +17,23 @@ export const MINIAPP_PROD_STATIC_URL = `${MINIAPP_PROD_STATIC_ORIGIN}/`
 export const MINIAPP_PROD_S3_BUCKET = 'gamenight-miniapp-test'
 
 /**
+ * Only these source commits may be built/published by the Yandex prod workflow
+ * until the allow-list is updated in an explicit release PR.
+ * Live production frontend (2026-12-10): cold-start opt on acbbee08 tip.
+ */
+export const MINIAPP_PROD_ALLOWED_SOURCE_SHAS = [
+  '03f691b62b005d0c9a0d7c3e145f275f2a544cc7',
+]
+
+export function isAllowedMiniappSourceSha(value) {
+  const raw = String(value ?? '').trim().toLowerCase()
+  if (!/^[0-9a-f]{7,40}$/.test(raw)) return false
+  return MINIAPP_PROD_ALLOWED_SOURCE_SHAS.some(
+    (allowed) => allowed === raw || allowed.startsWith(raw) || raw.startsWith(allowed)
+  )
+}
+
+/**
  * Legacy Timeweb Mini App host (rollback target). Keep reachable until soak + env cutover done.
  * Must not appear as the active VITE/API target in new Yandex builds.
  */

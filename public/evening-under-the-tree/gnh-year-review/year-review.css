@@ -125,12 +125,14 @@
   .yr-play-head{align-items:center;margin:6px 0 8px}
   .yr-position{font-size:.8rem;white-space:nowrap}
   .yr-play-title{font-size:1.5rem}
-  .yr-question{min-height:min(250px,40vh);padding:20px 16px;gap:12px;margin-top:14px}
-  .yr-next{margin-top:14px}
-  .yr-actions{gap:8px;margin-top:10px;padding-bottom:2px}
+  .yr-question{min-height:0;padding:22px 16px;gap:12px;margin-top:12px}
+  .yr-play{display:flex;flex-direction:column;min-height:0}
+  .yr-next{margin-top:18px;margin-bottom:0;width:100%;max-width:100%;box-sizing:border-box}
+  .yr-actions{gap:8px;margin-top:10px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
   .yr-actions .yr-button{font-size:.88rem;padding-inline:12px}
   .yr-count{font-size:.75rem}
-  .yr-favorites-link{margin:18px auto 4px}
+  .yr-favorites-link{margin:18px auto max(12px,env(safe-area-inset-bottom,0px))}
+  .yr-play,.yr-next,.yr-actions{max-width:100%}
 }
 @media(max-width:355px){.yr-play-head{flex-wrap:wrap}.yr-deck{padding-inline:11px}.yr-shell{margin-inline:14px}}
 @media(prefers-reduced-motion:reduce){.yr-deck{transition:none}}

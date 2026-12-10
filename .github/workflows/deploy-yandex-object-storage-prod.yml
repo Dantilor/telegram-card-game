@@ -1,0 +1,308 @@
+# PRODUCTION Mini App static → Yandex Object Storage (bucket gamenight-miniapp-test).
+#
+# SAFETY:
+# - Auto-deploy ONLY on push to protected branch prod/miniapp (not main/feature).
+# - workflow_dispatch kept for dry-run / manual allow-listed SHA publishes.
+# - Push uploads only when repository variable MINIAPP_PROD_AUTO_UPLOAD=enable
+#   (otherwise push runs build+audit+dry-run plan — no bucket writes).
+# - Dispatch real upload requires confirm_bucket + confirm_deploy=deploy + dry_run=false.
+# - concurrency group blocks overlapping prod publishes (cancel-in-progress: false).
+# - Uploads via AWS CLI recursive MIME batches (never sync --delete).
+# - Assets before index.html; MIME + Cache-Control set explicitly.
+# - Immutable asset keys: refuse overwrite when content differs.
+# - Snapshots live index.html + deployment-info.json before overwrite (rollback artifact).
+# - Does not touch Timeweb API/PG, WEB, Selectel, BotFather, or legacy branches.
+#
+# Required repository secrets:
+#   YC_S3_ACCESS_KEY_ID
+#   YC_S3_SECRET_ACCESS_KEY
+#
+# Optional repository variable:
+#   MINIAPP_PROD_AUTO_UPLOAD=enable  → allow real S3 writes on push to prod/miniapp
+
+name: Deploy Mini App prod → Yandex Object Storage
+
+on:
+  push:
+    branches:
+      - prod/miniapp
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 'Allow-listed Mini App source commit (dispatch). Ignored on push (uses github.sha).'
+        required: true
+        type: string
+      confirm_bucket:
+        description: 'Type gamenight-miniapp-test to confirm the production bucket'
+        required: true
+        type: string
+      confirm_deploy:
+        description: 'Type deploy to publish (use dry-run for first activation)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Build + audit only (skip S3 upload). Keep true for first run.'
+        required: false
+        type: boolean
+        default: true
+      ref_note:
+        description: 'Optional release note'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yandex-os-miniapp-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Test, build, publish (or dry-run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Resolve mode (push vs dispatch)
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTO_UPLOAD: ${{ vars.MINIAPP_PROD_AUTO_UPLOAD }}
+          INPUT_DRY: ${{ inputs.dry_run }}
+          INPUT_BUCKET: ${{ inputs.confirm_bucket }}
+          INPUT_DEPLOY: ${{ inputs.confirm_deploy }}
+          INPUT_SHA: ${{ inputs.source_sha }}
+          PUSH_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            if [ "$REF_NAME" != "prod/miniapp" ]; then
+              echo "Refusing push from unexpected branch $REF_NAME"
+              exit 1
+            fi
+            echo "gate=branch" >> "$GITHUB_OUTPUT"
+            echo "source_sha=$PUSH_SHA" >> "$GITHUB_OUTPUT"
+            echo "requested=$PUSH_SHA" >> "$GITHUB_OUTPUT"
+            if [ "$AUTO_UPLOAD" = "enable" ]; then
+              echo "dry_run=false" >> "$GITHUB_OUTPUT"
+              echo "do_upload=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "dry_run=true" >> "$GITHUB_OUTPUT"
+              echo "do_upload=false" >> "$GITHUB_OUTPUT"
+              echo "Push auto-upload disabled (set MINIAPP_PROD_AUTO_UPLOAD=enable to publish)."
+            fi
+            exit 0
+          fi
+
+          # workflow_dispatch
+          if [ "$INPUT_BUCKET" != "gamenight-miniapp-test" ]; then
+            echo "Refusing: confirm_bucket must be exactly gamenight-miniapp-test"
+            exit 1
+          fi
+          echo "gate=allow-list" >> "$GITHUB_OUTPUT"
+          echo "requested=$INPUT_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$INPUT_DRY" = "true" ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+            echo "do_upload=false" >> "$GITHUB_OUTPUT"
+          else
+            if [ "$INPUT_DEPLOY" != "deploy" ]; then
+              echo "Refusing upload: confirm_deploy must be exactly deploy when dry_run=false"
+              exit 1
+            fi
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+            echo "do_upload=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve source SHA + gate
+        id: resolve
+        env:
+          GATE: ${{ steps.mode.outputs.gate }}
+          REQUESTED: ${{ steps.mode.outputs.requested }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$GATE" = "branch" ]; then
+            FULL=$(git rev-parse --verify HEAD^{commit})
+            echo "source_sha=$FULL" >> "$GITHUB_OUTPUT"
+            DEPLOY_GATE=branch DEPLOY_BRANCH="$REF_NAME" SOURCE_COMMIT="$FULL" \
+              node scripts/yandex-object-storage/assert-allowed-source.mjs
+            echo "Building prod/miniapp tip $FULL"
+            exit 0
+          fi
+
+          if ! git cat-file -e "${REQUESTED}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$REQUESTED" \
+              || git fetch --no-tags --depth=1 origin "refs/tags/$REQUESTED" \
+              || {
+                echo "Cannot fetch source '$REQUESTED' from origin."
+                exit 1
+              }
+          fi
+          FULL=$(git rev-parse --verify "${REQUESTED}^{commit}" 2>/dev/null || git rev-parse --verify FETCH_HEAD^{commit})
+          echo "source_sha=$FULL" >> "$GITHUB_OUTPUT"
+          SOURCE_COMMIT="$FULL" node scripts/yandex-object-storage/assert-allowed-source.mjs
+          echo "Building allow-listed commit $FULL"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.source_sha }}
+          fetch-depth: 1
+          path: srcbuild
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: srcbuild/package-lock.json
+
+      - name: Install + test + production build
+        id: build
+        working-directory: srcbuild
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
+          VITE_API_BASE: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_sha }}
+          GATE: ${{ steps.mode.outputs.gate }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          START=$(date +%s)
+          npm ci
+          CI_DONE=$(date +%s)
+          echo "timing_npm_ci_s=$((CI_DONE-START))" >> "$GITHUB_OUTPUT"
+
+          T0=$(date +%s)
+          npm test
+          T1=$(date +%s)
+          echo "timing_test_s=$((T1-T0))" >> "$GITHUB_OUTPUT"
+
+          if [ "$GATE" = "branch" ]; then
+            DEPLOY_GATE=branch DEPLOY_BRANCH="$REF_NAME" SOURCE_COMMIT="$SOURCE_COMMIT" \
+              node ../scripts/yandex-object-storage/assert-allowed-source.mjs
+          else
+            SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/assert-allowed-source.mjs
+          fi
+
+          T0=$(date +%s)
+          npm run build:miniapp:production
+          if npm run check:miniapp:dist; then
+            true
+          elif [ -f ../scripts/check-miniapp-dist.mjs ]; then
+            node ../scripts/check-miniapp-dist.mjs dist
+          else
+            echo "No check:miniapp:dist helper available"
+            exit 1
+          fi
+          T1=$(date +%s)
+          echo "timing_build_s=$((T1-T0))" >> "$GITHUB_OUTPUT"
+
+          DIST_ABS="$(pwd)/dist"
+          SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_ABS"
+          test -f "$DIST_ABS/index.html"
+          test -f "$DIST_ABS/deployment-info.json"
+          echo "dist_abs=$DIST_ABS" >> "$GITHUB_OUTPUT"
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: miniapp-dist-${{ steps.resolve.outputs.source_sha }}
+          path: srcbuild/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Snapshot live shell for rollback
+        run: node scripts/yandex-object-storage/snapshot-live-shell.mjs "${GITHUB_WORKSPACE}/rollback-shell"
+
+      - name: Upload rollback snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-shell-before-${{ steps.resolve.outputs.source_sha }}
+          path: rollback-shell/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Setup AWS CLI (S3-compatible)
+        if: ${{ steps.mode.outputs.do_upload == 'true' || steps.mode.outputs.dry_run == 'true' }}
+        run: |
+          if ! command -v aws >/dev/null 2>&1; then
+            pip install --user awscli
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          aws --version
+
+      - name: Dry-run upload plan (AWS CLI batches)
+        if: ${{ steps.mode.outputs.dry_run == 'true' }}
+        id: dry
+        env:
+          DIST_DIR: ${{ github.workspace }}/srcbuild/dist
+        run: |
+          set -euo pipefail
+          T0=$(date +%s)
+          DRY_RUN=1 node scripts/yandex-object-storage/upload-miniapp-dist.mjs
+          T1=$(date +%s)
+          echo "timing_upload_plan_s=$((T1-T0))" >> "$GITHUB_OUTPUT"
+          echo "dry_run=true — no objects written to gamenight-miniapp-test"
+
+      - name: Upload to Yandex Object Storage (no delete)
+        if: ${{ steps.mode.outputs.do_upload == 'true' }}
+        id: upload
+        env:
+          YC_S3_ACCESS_KEY_ID: ${{ secrets.YC_S3_ACCESS_KEY_ID }}
+          YC_S3_SECRET_ACCESS_KEY: ${{ secrets.YC_S3_SECRET_ACCESS_KEY }}
+          YC_S3_BUCKET: gamenight-miniapp-test
+          YC_S3_ENDPOINT: https://storage.yandexcloud.net
+          YC_S3_REGION: ru-central1
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_sha }}
+          DIST_DIR: ${{ github.workspace }}/srcbuild/dist
+          AWS_S3_MAX_CONCURRENT_REQUESTS: '20'
+        run: |
+          set -euo pipefail
+          if [ -z "$YC_S3_ACCESS_KEY_ID" ] || [ -z "$YC_S3_SECRET_ACCESS_KEY" ]; then
+            echo "Missing YC S3 secrets"
+            exit 1
+          fi
+          echo "credentials_present=yes bucket=$YC_S3_BUCKET"
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_DIR"
+          T0=$(date +%s)
+          # Script also appends timing_guard_s / timing_put_s to GITHUB_OUTPUT.
+          node scripts/yandex-object-storage/upload-miniapp-dist.mjs
+          T1=$(date +%s)
+          echo "timing_upload_s=$((T1-T0))" >> "$GITHUB_OUTPUT"
+
+      - name: Live integrity check
+        if: ${{ steps.mode.outputs.do_upload == 'true' }}
+        env:
+          EXPECT_SOURCE_COMMIT: ${{ steps.resolve.outputs.source_sha }}
+          MINIAPP_WEBSITE_URL: https://gamenight-miniapp-test.website.yandexcloud.net/
+        run: node scripts/yandex-object-storage/verify-live-miniapp.mjs
+
+      - name: Summary
+        env:
+          NOTE: ${{ inputs.ref_note }}
+        run: |
+          echo "source_sha=${{ steps.resolve.outputs.source_sha }}"
+          echo "requested=${{ steps.mode.outputs.requested }}"
+          echo "gate=${{ steps.mode.outputs.gate }}"
+          echo "event=${{ github.event_name }}"
+          echo "dry_run=${{ steps.mode.outputs.dry_run }}"
+          echo "do_upload=${{ steps.mode.outputs.do_upload }}"
+          echo "note=${NOTE}"
+          echo "timing_npm_ci_s=${{ steps.build.outputs.timing_npm_ci_s }}"
+          echo "timing_test_s=${{ steps.build.outputs.timing_test_s }}"
+          echo "timing_build_s=${{ steps.build.outputs.timing_build_s }}"
+          echo "timing_upload_plan_s=${{ steps.dry.outputs.timing_upload_plan_s }}"
+          echo "timing_guard_s=${{ steps.upload.outputs.timing_guard_s }}"
+          echo "timing_put_s=${{ steps.upload.outputs.timing_put_s }}"
+          echo "timing_upload_s=${{ steps.upload.outputs.timing_upload_s }}"
+          echo "website=https://gamenight-miniapp-test.website.yandexcloud.net/"
+          echo "api=https://dantilor-telegram-card-game-3706.twc1.net"
+          echo "rollback_artifact=rollback-shell-before-${{ steps.resolve.outputs.source_sha }}"
+          echo "emergency_botfather=https://dantilor-telegram-card-game-a2cc.twc1.net/"
+          echo "owner_protect_branch=enable GitHub ruleset on prod/miniapp"
+          echo "owner_auto_upload=set MINIAPP_PROD_AUTO_UPLOAD=enable for push publishes"

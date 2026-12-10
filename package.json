@@ -21,7 +21,13 @@
     "build:miniapp:cdn-assets": "node scripts/build-miniapp-cdn-assets.mjs",
     "check:miniapp:env": "node scripts/check-miniapp-build-env.mjs --require-prod",
     "check:miniapp:dist": "node scripts/check-miniapp-dist.mjs dist",
-    "smoke:miniapp:api": "node scripts/smoke-miniapp-api-readonly.mjs"
+    "smoke:miniapp:api": "node scripts/smoke-miniapp-api-readonly.mjs",
+    "audit:miniapp:yandex": "node scripts/yandex-object-storage/audit-miniapp-dist.mjs dist",
+    "upload:miniapp:yandex:dry": "DRY_RUN=1 node scripts/yandex-object-storage/upload-miniapp-dist.mjs",
+    "upload:miniapp:yandex": "node scripts/yandex-object-storage/upload-miniapp-dist.mjs",
+    "verify:miniapp:yandex": "node scripts/yandex-object-storage/verify-live-miniapp.mjs",
+    "assert:miniapp:source": "node scripts/yandex-object-storage/assert-allowed-source.mjs",
+    "snapshot:miniapp:yandex": "node scripts/yandex-object-storage/snapshot-live-shell.mjs rollback-shell"
   },
   "dependencies": {
     "@fontsource/manrope": "^5.3.0",

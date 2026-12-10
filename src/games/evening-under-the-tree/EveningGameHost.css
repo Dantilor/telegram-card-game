@@ -110,10 +110,34 @@ body.lsf-miniapp:has(.evening-host) {
   }
 }
 
-/* Full-bleed night behind mystery lobby — image lives in game style.css (::before fixed).
-   Host only sets a matching dark fallback so nav area isn't white before mount paints. */
+/*
+ * Mystery: paint the full host (safe-area + Home/Back) with lobby night so light
+ * app themes cannot leave a white strip above the game scene.
+ */
+html:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
+  --app-page-bg-color: #12151f;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Кто украл Новый год?'])::before {
+  background-color: #12151f !important;
+  background-image:
+    linear-gradient(180deg, #0e121acc 0%, #12151f55 34%, #12151fcc 100%),
+    url('/evening-under-the-tree/gnh-new-year-mystery/assets/lobby-night.webp') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
 .evening-host[data-evening-game='Кто украл Новый год?'] {
   background-color: #12151f;
+  background-image:
+    linear-gradient(180deg, #0e121acc 0%, #12151f40 28%, #12151fd0 100%),
+    url('/evening-under-the-tree/gnh-new-year-mystery/assets/lobby-night.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
 }
 
 .evening-host__mount {

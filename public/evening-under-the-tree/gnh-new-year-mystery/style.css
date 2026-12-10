@@ -185,15 +185,20 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   .nym .nym-chat { grid-template-columns: 1fr }
 }
 
-/* Lobby invitation — full-page 1080×1920 night scene (no 512px stretch grain) */
-.nym:has(.invitation-head) {
+/* Full-bleed night for entry / lobby / results (host also paints the same scene). */
+.nym:has(.invitation-head),
+.nym:has([data-screen="entry"]),
+.nym:has([data-screen="lobby"]),
+.nym:has([data-screen="results"]) {
   position: relative;
   isolation: isolate;
-  /* Top-align in Telegram host: 100vh + center left a huge empty band under Домой/Назад. */
   min-height: 0;
   background: transparent;
 }
-.nym:has(.invitation-head)::before {
+.nym:has(.invitation-head)::before,
+.nym:has([data-screen="entry"])::before,
+.nym:has([data-screen="lobby"])::before,
+.nym:has([data-screen="results"])::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -201,10 +206,13 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   pointer-events: none;
   background:
     linear-gradient(180deg, #0e121acc 0%, #12151f55 32%, #12151fa6 100%),
-    url('assets/lobby-night.webp') center center / cover no-repeat;
+    url('assets/lobby-night.webp') center top / cover no-repeat;
   background-color: #12151f;
 }
-.nym:has(.invitation-head)::after {
+.nym:has(.invitation-head)::after,
+.nym:has([data-screen="entry"])::after,
+.nym:has([data-screen="lobby"])::after,
+.nym:has([data-screen="results"])::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -388,11 +396,15 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   .nym .nym-choices fieldset { grid-template-columns: 1fr }
   .nym [data-screen="game"] .hero-copy { max-width: 89% }
   .nym .key-tag { right: 9%; width: 44px; height: 74px }
-  .nym .hero.final { min-height: 235px; padding: 23px }
-  .nym .hero.final::before {
-    background: linear-gradient(90deg,#153734 3%,#153734e8 27%,#1537349c 45%,transparent 75%),
-      url('assets/final.webp') right top / auto 100% no-repeat;
+  .nym .hero.final {
+    min-height: 168px; max-height: 200px; aspect-ratio: 16 / 9;
+    padding: 18px 18px 16px; align-content: end;
   }
+  .nym .hero.final::before {
+    background: linear-gradient(90deg,#153734 8%,#153734e8 32%,#1537349c 48%,transparent 78%),
+      url('assets/final.webp') right center / cover no-repeat;
+  }
+  .nym .final-copy h1 { font-size: clamp(28px,7.2vw,40px); max-width: 12ch; }
   .nym .final-copy h1 { font-size: clamp(38px,9vw,47px) }
 }
 

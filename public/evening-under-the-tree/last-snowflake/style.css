@@ -222,17 +222,22 @@ body.lsf-miniapp { padding: var(--lsf-safe-top,env(safe-area-inset-top,0px)) env
 .lsf .roster { margin-top:12px; gap:7px; }
 .lsf .roster li { grid-template-columns:43px minmax(0,1fr) auto; gap:9px; min-height:56px; padding:5px 11px 5px 6px; border-radius:19px; }
 .lsf .roster .portrait { width:43px; }
-.lsf .roster-name { font-weight:650; line-height:1.2; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
-.lsf .roster-name small { display:block; font-size:11px; color:#dfd7b6; font-weight:400; margin-top:2px; }
-.lsf .scoreboard .roster li { grid-template-columns:44px minmax(0,1fr) minmax(0,auto); }
-.lsf .scoreboard .roster .personal-score,
-.lsf .scoreboard .roster .out-tag,
-.lsf .scoreboard .roster .winner-tag { flex:none; max-width:42%; }
+.lsf .roster-name {
+  font-weight:650; line-height:1.2; min-width:0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lsf .roster-name small { display:block; font-size:11px; color:#dfd7b6; font-weight:400; margin-top:2px; white-space: nowrap; }
+.lsf .scoreboard .roster li { grid-template-columns:44px minmax(0,1fr) max-content; }
 .lsf .roster .is-out .portrait { opacity:.48; filter:grayscale(.8); }
 .lsf .roster .is-out { background:#1b3c35; }
 .lsf .roster .is-winner { border-color:#f1ce86; }
-.lsf .out-tag,.lsf .winner-tag { font-size:11px; padding:4px 7px; border-radius:999px; background:#ffffff13; color:#e4ddc9; }
-.lsf .winner-tag { background:#f5d28a; color:#234138; font-weight:800; }
+.lsf .out-tag,.lsf .winner-tag {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size:11px; line-height:1; padding:5px 10px; border-radius:999px;
+  background:#ffffff13; color:#e4ddc9; white-space: nowrap; writing-mode: horizontal-tb;
+  max-width: none; width: max-content;
+}
+.lsf .winner-tag { background:#f5d28a; color:#234138; font-weight:800; letter-spacing:.01em; }
 .lsf .personal-score { gap:5px; line-height:1; }
 .lsf .personal-score .game-mark { width:21px; height:21px; }
 .lsf .timer { padding-top:10px; }

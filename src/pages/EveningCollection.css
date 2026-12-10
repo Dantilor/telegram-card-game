@@ -16,6 +16,26 @@
   font-style: italic;
 }
 
+/*
+ * Collection hub: winter-header paints through safe-area + Telegram chrome
+ * (same full-bleed idea as Mystery). Cards stay on the lavender lower field.
+ */
+html:has(.evening-collection) {
+  --app-page-bg-color: #2a2148;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-collection)::before {
+  background-color: #2a2148 !important;
+  background-image:
+    linear-gradient(180deg, #1a153855 0%, transparent 26%, #eee5fae6 58%, #eee5fa 78%),
+    url('/evening-under-the-tree/catalog/art/winter-header.webp') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
 .evening-collection.evening-host.game-page {
   --ec-page: #eee5fa;
   --ec-ink: #2a2438;
@@ -34,7 +54,13 @@
   max-height: 100dvh !important;
   min-height: 0 !important;
   padding-bottom: 0 !important;
-  background: var(--ec-page) !important;
+  background-color: #2a2148 !important;
+  background-image:
+    linear-gradient(180deg, #1a153855 0%, transparent 22%, #eee5faee 48%, var(--ec-page) 62%),
+    url('/evening-under-the-tree/catalog/art/winter-header.webp') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
   color: var(--ec-ink);
   overflow: hidden !important;
   box-sizing: border-box;
@@ -135,13 +161,14 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  /* Pull under host safe-area so the art meets the phone top edge (no light strip). */
+  top: calc(-1 * max(10px, env(safe-area-inset-top, 0px)));
   z-index: 0;
   width: 100%;
   /* Compact header — leaves room for 3 cards without a large empty bottom */
   aspect-ratio: 2 / 1;
-  min-height: 150px;
-  max-height: min(32vh, 260px);
+  min-height: calc(150px + max(10px, env(safe-area-inset-top, 0px)));
+  max-height: calc(min(32vh, 260px) + max(10px, env(safe-area-inset-top, 0px)));
   pointer-events: none;
   background:
     radial-gradient(ellipse at 70% 18%, #5b4a8a 0%, transparent 55%),

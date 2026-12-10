@@ -71,8 +71,8 @@ export function loadNewYearMysteryAssets() {
 }
 
 export function loadLastSnowflakeAssets() {
-  return loadBundle('last-snowflake', [`${BASE}/last-snowflake/style.css?v=host-back-1`], [
+  return loadBundle('last-snowflake', [`${BASE}/last-snowflake/style.css?v=fullbleed-1`], [
     `${BASE}/last-snowflake/config.js`,
-    `${BASE}/last-snowflake/app.js?v=host-back-1`,
+    `${BASE}/last-snowflake/app.js?v=fullbleed-1`,
   ])
 }

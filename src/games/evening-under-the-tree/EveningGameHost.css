@@ -143,6 +143,44 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
   background-repeat: no-repeat;
 }
 
+/*
+ * Last Snowflake: same full-bleed pattern as Mystery — original winter.webp tree
+ * covers safe-area + Home/Back so light app themes cannot leave a white strip.
+ */
+html:has(.evening-host[data-evening-game='Последняя снежинка']) {
+  --app-page-bg-color: #102e2a;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
+  background-color: #102e2a !important;
+  background-image:
+    linear-gradient(180deg, #0a2420cc 0%, #102e2a44 34%, #102e2acc 100%),
+    url('/evening-under-the-tree/last-snowflake/winter.webp') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+.evening-host[data-evening-game='Последняя снежинка'] {
+  background-color: #102e2a;
+  background-image:
+    linear-gradient(180deg, #0a2420cc 0%, #102e2a40 28%, #102e2ad0 100%),
+    url('/evening-under-the-tree/last-snowflake/winter.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* Nested forest layer stays aligned to the same tree art (no second safe-area pad). */
+.evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
+  background:
+    linear-gradient(90deg, #092d2940, transparent 58%),
+    url('/evening-under-the-tree/last-snowflake/winter.webp') center top / cover no-repeat,
+    #143930;
+}
+
 .evening-host__mount {
   position: relative;
   flex: 1 1 0;

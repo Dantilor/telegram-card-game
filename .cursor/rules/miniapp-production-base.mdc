@@ -1,0 +1,41 @@
+---
+description: Правила Mini App GameNight Host — production-база, ветки, запрет деплоя без разрешения
+alwaysApply: true
+---
+
+# Telegram Mini App — production-база и процесс
+
+## Актуальная база (проверять заново перед задачей)
+
+- **Production Mini App URL:** `https://gamenight-miniapp-test.website.yandexcloud.net/`
+- **Bucket:** Yandex Object Storage `gamenight-miniapp-test`
+- **Разрешённый frontend SHA (allow-list):** `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` — см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`
+- **Связь:** live `deployment-info.json` → `source_commit`
+- **API:** Timeweb `3706` / tip `f52796ee` — не путать со static
+- **Rollback host:** `https://dantilor-telegram-card-game-a2cc.twc1.net/` (держать до soak)
+- **Не считать** `main` / GitHub Pages / `timeweb-static` / games WIP production Mini App
+
+Активная локальная база разработки: `dev/miniapp-active-base`  
+Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR  
+Подробности: `docs/ops/yandex-object-storage/`
+
+## Публикация Mini App (Yandex)
+
+1. Только workflow **Deploy Mini App prod → Yandex Object Storage** (`workflow_dispatch`).
+2. Первый прогон после активации — **dry_run=true** (без записи в bucket).
+3. `source_sha` обязан быть в allow-list; произвольный `main` / незавершённые игры — отказ.
+4. Upload: без `sync --delete`; assets до `index.html`; MIME/Cache-Control; snapshot rollback shell.
+5. Legacy `deploy.yml` (gh-pages / timeweb-static) — только ручной `legacy-publish`, не BotFather prod.
+
+## Обязательно
+
+1. Перед работой сверить live Yandex + `source_commit`.
+2. Сначала локальная сборка/проверка; эталон — live Yandex.
+3. Точка отката: tags/backup, rollback artifact, a2cc BotFather.
+4. **Не публиковать** Yandex/Timeweb/WEB/API/бота/БД без явного OK владельца.
+5. Не мержить скомпилированную статику prepare-веток в исходники.
+6. Cold-start: CSS в `<head>`; без раннего `web_app_ready`; `whenTelegramSdkReady(3500)`.
+
+## Не трогать без отдельной задачи
+
+WEB-сайт, API, бот, БД, Premium/платежи, iOS, отключение a2cc/Selectel, DNS, дизайн «заодно».

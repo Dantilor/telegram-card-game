@@ -62,13 +62,21 @@ Concurrency: `yandex-os-miniapp-prod` (`cancel-in-progress: false`).
 2. **Из artifact:** `rollback-shell-before-<sha>` — прежние `index.html` / `deployment-info.json` (ручной upload только с OK).  
 3. **Emergency BotFather:** `https://dantilor-telegram-card-game-a2cc.twc1.net/`
 
-## Порядок публикации новых игр
+## Порядок публикации новых игр (окончательный)
 
-1. Разработка в feature-ветке (`feature/new-games-integration` и т.п.) — **не** в infra PR.  
-2. Локальный smoke + API уже на prod при необходимости.  
-3. Отдельный PR: добавить новый SHA в `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`.  
-4. Dry-run Yandex workflow на новый SHA → OK → deploy.  
-5. Не включать Selectel CDN; не публиковать через legacy `deploy.yml` как prod Mini App.
+`MINIAPP_PROD_AUTO_UPLOAD=enable` — merge в `prod/miniapp` публикует tip автоматически.  
+**Production-релиз всё равно только после явного OK владельца.**
+
+1. Разработка в feature-ветке (`feature/new-games-integration` и т.п.) — **не** в infra/Yandex PR и **не** напрямую в `prod/miniapp`.  
+2. Локальный smoke; не трогать API / WEB / бота / БД / Premium без отдельной задачи.  
+3. Явный OK владельца на выпуск.  
+4. PR production Mini App source → **`prod/miniapp`** (required checks + review).  
+5. Merge → workflow upload (no-delete, ListObjectsV2 immutable-guard, index last) → live verify.  
+6. Проверить `deployment-info.json`, Mini App URL, API, WEB.  
+7. Критический сбой: снять `MINIAPP_PROD_AUTO_UPLOAD=enable`, сохранить live shell, rollback artifact / a2cc.
+
+Опциональный ручной путь: `workflow_dispatch` + SHA ∈ `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`.  
+Не публиковать prod Mini App через legacy `deploy.yml` / Selectel CDN.
 
 ## Legacy gh-pages / timeweb-static
 

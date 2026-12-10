@@ -247,11 +247,19 @@
       const deck = decks.find(item => item.id === id);
       const number = Number(step);
       const validNumber = Number.isInteger(number) && number >= 1 && number <= (deck?.questions.length ?? 0);
+      const viewKey = id === 'favorites' ? 'favorites' : !deck ? 'decks' : step === 'done' ? `${id}/done` : `${id}/${validNumber ? number : 1}`;
       if (id === 'favorites') renderFavorites();
       else if (!deck) renderDecks();
       else if (deck.id === 'adult' && !adultConfirmed) renderAgeCheck(deck, validNumber ? number : 1);
       else if (step === 'done') renderDone(deck);
       else renderQuestion(deck, validNumber ? number : 1);
+
+      if (root.dataset.view !== viewKey) {
+        root.dataset.view = viewKey;
+        root.classList.remove('yr-view-enter');
+        void root.offsetWidth;
+        root.classList.add('yr-view-enter');
+      }
 
       if (moveFocus) {
         window.scrollTo(0, 0);

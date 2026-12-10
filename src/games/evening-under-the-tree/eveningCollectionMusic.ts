@@ -52,6 +52,7 @@ function fadeTo(target: number, onDone?: () => void) {
 
 export function readMusicPreference(): boolean {
   try {
+    // Default ON — only explicit '0' means user muted.
     return localStorage.getItem(STORAGE_KEY) !== '0'
   } catch {
     return true
@@ -66,15 +67,30 @@ export function writeMusicPreference(on: boolean) {
   }
 }
 
-/** Start only after an explicit user gesture (Telegram WebView autoplay-safe). */
-export async function playEveningCollectionMusic(): Promise<boolean> {
-  wantPlaying = true
-  writeMusicPreference(true)
+/**
+ * Call inside the click handler on the collection card (Games catalog).
+ * Satisfies WebView autoplay gesture requirements and starts music if preferred.
+ */
+export function unlockEveningCollectionMusicFromGesture(): void {
   const el = ensureAudio()
+  el.preload = 'auto'
+  if (!readMusicPreference()) return
+  void playEveningCollectionMusic({ persistPreference: false })
+}
+
+/** Start playback. Default persists “on”; resume passes persistPreference: false. */
+export async function playEveningCollectionMusic(opts?: {
+  persistPreference?: boolean
+}): Promise<boolean> {
+  wantPlaying = true
+  if (opts?.persistPreference !== false) writeMusicPreference(true)
+  const el = ensureAudio()
+  el.preload = 'auto'
   try {
-    el.currentTime = el.currentTime || 0
-    const playPromise = el.play()
-    if (playPromise) await playPromise
+    if (el.paused) {
+      const playPromise = el.play()
+      if (playPromise) await playPromise
+    }
     if (!wantPlaying) {
       el.pause()
       return false
@@ -85,6 +101,12 @@ export async function playEveningCollectionMusic(): Promise<boolean> {
     wantPlaying = false
     return false
   }
+}
+
+/** Resume on hub remount when the user has not muted manually. */
+export async function tryResumeEveningCollectionMusic(): Promise<boolean> {
+  if (!readMusicPreference()) return false
+  return playEveningCollectionMusic({ persistPreference: false })
 }
 
 export function stopEveningCollectionMusic(opts?: { rememberOff?: boolean }) {
@@ -105,6 +127,7 @@ export function isEveningCollectionMusicPlaying(): boolean {
   return Boolean(audio && !audio.paused && wantPlaying)
 }
 
+/** Tear down the singleton (pagehide / Mini App close). */
 export function disposeEveningCollectionMusic() {
   wantPlaying = false
   clearFade()

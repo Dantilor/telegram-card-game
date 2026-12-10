@@ -33,7 +33,9 @@ function walk(dir, acc = []) {
 }
 
 function resolveSourceCommit() {
-  const fromEnv = String(process.env.GITHUB_SHA || process.env.SOURCE_COMMIT || '').trim()
+  // Prefer SOURCE_COMMIT (allow-listed Mini App tip). GITHUB_SHA in Actions is the
+  // workflow-branch commit and must not overwrite production source metadata.
+  const fromEnv = String(process.env.SOURCE_COMMIT || process.env.GITHUB_SHA || '').trim()
   if (/^[0-9a-f]{7,40}$/i.test(fromEnv)) return fromEnv
   const res = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' })
   if (res.status === 0) return res.stdout.trim()

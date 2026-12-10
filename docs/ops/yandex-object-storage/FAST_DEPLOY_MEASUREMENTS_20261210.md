@@ -37,11 +37,19 @@ Real upload speed-up is expected from native `max_concurrent_requests=20` recurs
 - `DEPLOY_GATE=branch` + `prod/miniapp` → OK  
 - `DEPLOY_GATE=branch` + `main` → REFUSED  
 
-## CI dry-run
+## CI dry-run (PR branch, no bucket write)
 
-After merge of infra PR: dispatch workflow with `dry_run=true` and record Summary outputs:
+Run: https://github.com/Dantilor/telegram-card-game/actions/runs/48633059216  
+(`ops/yandex-fast-deploy-and-152fz-20261210`, `dry_run=true`, source `03f691b6…`)
 
-- `timing_npm_ci_s`
-- `timing_test_s`
-- `timing_build_s`
-- `timing_upload_plan_s`
+| Phase | Seconds (Summary) |
+|---|---|
+| `timing_npm_ci_s` | 4 |
+| `timing_test_s` | 11 |
+| `timing_build_s` | 17 |
+| `timing_upload_plan_s` | 0 (<1s) |
+| `timing_upload_s` | n/a (dry-run) |
+| files in plan | 589 |
+| job wall-clock | ~50 s (queued→done) |
+
+Compared to baseline sequential **~16.5 min upload**, the new path keeps test/build (~32 s here with cache) and replaces the long sequential upload with AWS CLI recursive batches (real upload TBD after owner OK).

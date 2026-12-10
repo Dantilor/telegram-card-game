@@ -84,3 +84,22 @@ Preserved: no-delete, index-last, MIME/Cache-Control, rollback snapshot, live ve
 |---|---|
 | Speed target 1–3 min full deploy | **GO** (~1.7 min achieved without weakening integrity) |
 | Enable `MINIAPP_PROD_AUTO_UPLOAD` | **NO-GO** until explicit owner OK after soak |
+
+## Auto-upload activation (push → prod/miniapp)
+
+Variable: `MINIAPP_PROD_AUTO_UPLOAD=enable`  
+Run: https://github.com/Dantilor/telegram-card-game/actions/runs/48644620221  
+Trigger: merge #19 (docs) → push event · tip `91b07989…`
+
+| Phase | Value |
+|---|---|
+| event / gate | push / branch |
+| do_upload | true |
+| timing_guard | ~1.8 s (379 skip) |
+| timing_put | ~17 s |
+| timing_upload_total | ~19 s |
+| workflow wall | ~77 s (20:50:55 → 20:52:12 UTC) |
+| live entry | `index-Ck3X_wGm.js` / `index-B-kQwxMO.css` (unchanged hashed shell) |
+| live verify | OK |
+
+Infra/deploy setup: **complete**. Further prod publishes only after explicit owner release OK.

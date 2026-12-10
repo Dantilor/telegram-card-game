@@ -9,24 +9,28 @@ alwaysApply: true
 
 - **Production Mini App URL:** `https://gamenight-miniapp-test.website.yandexcloud.net/`
 - **Bucket:** Yandex Object Storage `gamenight-miniapp-test`
-- **Разрешённый frontend SHA (dispatch allow-list):** `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` — см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`
 - **Автодеплой-ветка:** `prod/miniapp` (`MINIAPP_PROD_DEPLOY_BRANCH`); не `main` / feature / games WIP
+- **Auto-upload:** `MINIAPP_PROD_AUTO_UPLOAD=enable` (push/merge в `prod/miniapp` → реальный upload)
+- **Dispatch allow-list (ручной SHA):** см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS` в `scripts/miniapp-production-config.mjs`
 - **Связь:** live `deployment-info.json` → `source_commit`
-- **API:** Timeweb `3706` / tip `f52796ee` — не путать со static
+- **API:** Timeweb `3706` — не путать со static
+- **WEB:** `https://play.gamenighthost.ru/` — отдельный контур
 - **Rollback host:** `https://dantilor-telegram-card-game-a2cc.twc1.net/` (держать до soak)
 - **Не считать** `main` / GitHub Pages / `timeweb-static` / games WIP production Mini App
 
-Активная локальная база разработки: `dev/miniapp-active-base` 
-Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR 
-Подробности: `docs/ops/yandex-object-storage/`
+Активная локальная база разработки: `dev/miniapp-active-base`  
+Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR  
+Подробности: `docs/ops/yandex-object-storage/` (`FAST_DEPLOY.md`, `MINIAPP_RELEASE_AND_ROLLBACK.md`)
 
-## Публикация Mini App (Yandex)
+## Публикация Mini App (Yandex) — окончательный порядок
 
-1. Workflow **Deploy Mini App prod → Yandex Object Storage**: push → только `prod/miniapp`, иначе `workflow_dispatch`.
-2. Реальный auto-upload на push — только при `MINIAPP_PROD_AUTO_UPLOAD=enable`; иначе dry-run plan.
-3. Dispatch: `source_sha` в allow-list; произвольный `main` / незавершённые игры — отказ.
-4. Upload: AWS CLI recursive batches; без `sync --delete`; assets до `index.html`; immutable-guard; MIME/Cache-Control; snapshot rollback.
-5. Legacy `deploy.yml` (gh-pages / timeweb-static) — только ручной `legacy-publish`, не BotFather prod.
+1. Разработка игр только в feature-ветке; infra/деплой — отдельно.
+2. **Каждый production-релиз — только после явного OK владельца.** Без OK не мержить в `prod/miniapp` и не запускать real dispatch.
+3. После OK: PR → **`prod/miniapp`** (checks + review) → merge → автодеплой workflow **Deploy Mini App prod → Yandex Object Storage**.
+4. Upload: AWS CLI recursive batches; без `sync --delete`; assets → index last; ListObjectsV2 immutable-guard; MIME/Cache-Control; snapshot rollback; live verify.
+5. После публикации сверить live Mini App + API + WEB.
+6. Критический сбой: немедленно снять `MINIAPP_PROD_AUTO_UPLOAD=enable`, не ломать immutable assets, откат shell / a2cc.
+7. Legacy `deploy.yml` (gh-pages / timeweb-static) — только ручной `legacy-publish`, не BotFather prod.
 
 ## Обязательно
 

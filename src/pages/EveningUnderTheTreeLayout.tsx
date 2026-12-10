@@ -13,6 +13,10 @@ import {
   stopEveningCollectionMusic,
   writeMusicPreference,
 } from '../games/evening-under-the-tree/eveningCollectionMusic'
+import {
+  applyEveningTelegramChrome,
+  EVENING_TG_CHROME,
+} from '../games/evening-under-the-tree/eveningTelegramChrome'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
 import './EveningCollection.css'
@@ -61,6 +65,7 @@ export default function EveningUnderTheTreeLayout() {
   useEffect(() => {
     // Never auto-resume after hub remount / leave — user enables via the button.
     setMusicOn(false)
+    const releaseChrome = applyEveningTelegramChrome(EVENING_TG_CHROME.collection)
     const onHide = () => stopEveningCollectionMusic()
     const onVis = () => {
       if (document.visibilityState === 'hidden') stopEveningCollectionMusic()
@@ -71,6 +76,7 @@ export default function EveningUnderTheTreeLayout() {
       window.removeEventListener('pagehide', onHide)
       document.removeEventListener('visibilitychange', onVis)
       disposeEveningCollectionMusic()
+      releaseChrome()
     }
   }, [])
 

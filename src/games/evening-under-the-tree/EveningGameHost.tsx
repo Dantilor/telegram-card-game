@@ -5,6 +5,10 @@ import BackButton from '../../components/BackButton'
 import { haptic } from '../../utils/telegram'
 import { tryEveningInGameBack } from './eveningInGameBack'
 import { stopEveningCollectionMusic } from './eveningCollectionMusic'
+import {
+  applyEveningTelegramChrome,
+  EVENING_TG_CHROME,
+} from './eveningTelegramChrome'
 import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
 
@@ -32,6 +36,13 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
     // Entering any game stops collection ambient music immediately.
     stopEveningCollectionMusic()
   }, [])
+
+  useEffect(() => {
+    // Snowflake: dark Telegram chrome immediately (CSS covers the strip; colors for icons).
+    // Mystery already paints its own chrome in game JS — leave it alone.
+    if (title !== 'Последняя снежинка') return
+    return applyEveningTelegramChrome(EVENING_TG_CHROME.snowflake)
+  }, [title])
 
   useEffect(() => {
     let cancelled = false

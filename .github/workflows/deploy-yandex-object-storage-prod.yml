@@ -1,0 +1,237 @@
+# PRODUCTION Mini App static → Yandex Object Storage (bucket gamenight-miniapp-test).
+#
+# SAFETY:
+# - workflow_dispatch ONLY (no push/PR auto-deploy).
+# - Builds ONLY allow-listed source SHAs (see scripts/miniapp-production-config.mjs).
+# - Requires typing the exact bucket name; real upload also requires confirm_deploy=deploy
+#   and dry_run=false (dry_run defaults to true).
+# - concurrency group blocks overlapping prod publishes (cancel-in-progress: false).
+# - Uploads with per-file `aws s3 cp` (never `sync --delete`).
+# - Assets before index.html; MIME + Cache-Control set explicitly.
+# - Snapshots live index.html + deployment-info.json before overwrite (rollback artifact).
+# - Does not touch Timeweb API/PG, WEB, Selectel, BotFather, or legacy branches unless
+#   those are changed in a separate PR (see gated deploy.yml).
+#
+# Required repository secrets:
+#   YC_S3_ACCESS_KEY_ID
+#   YC_S3_SECRET_ACCESS_KEY
+
+name: Deploy Mini App prod → Yandex Object Storage
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 'Exact allow-listed Mini App source commit (full or unique prefix). Current prod: 03f691b62b005d0c9a0d7c3e145f275f2a544cc7'
+        required: true
+        type: string
+      confirm_bucket:
+        description: 'Type gamenight-miniapp-test to confirm the production bucket'
+        required: true
+        type: string
+      confirm_deploy:
+        description: 'Type deploy to publish (use dry-run for first activation)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Build + audit only (skip S3 upload). Keep true for first run.'
+        required: false
+        type: boolean
+        default: true
+      ref_note:
+        description: 'Optional release note'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yandex-os-miniapp-prod
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Allow-list, tests, production build
+    runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.resolve.outputs.source_sha }}
+    steps:
+      - name: Confirm bucket input
+        env:
+          BUCKET: ${{ inputs.confirm_bucket }}
+        run: |
+          if [ "$BUCKET" != "gamenight-miniapp-test" ]; then
+            echo "Refusing: confirm_bucket must be exactly gamenight-miniapp-test"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          # Workflow file comes from the branch selected in the Actions UI
+          # ("Use workflow from"). Source code for the Mini App build is fetched next.
+          fetch-depth: 0
+
+      - name: Resolve and assert allow-listed source SHA
+        id: resolve
+        env:
+          REQUESTED: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          # Allow-listed tips (e.g. 03f691b6) may not be ancestors of main — fetch by SHA/ref.
+          if ! git cat-file -e "${REQUESTED}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$REQUESTED" \
+              || git fetch --no-tags --depth=1 origin "refs/tags/$REQUESTED" \
+              || {
+                echo "Cannot fetch source '$REQUESTED' from origin."
+                echo "Push the allow-listed commit/tag to GitHub before running this workflow."
+                exit 1
+              }
+          fi
+          FULL=$(git rev-parse --verify "${REQUESTED}^{commit}" 2>/dev/null || git rev-parse --verify FETCH_HEAD^{commit})
+          echo "source_sha=$FULL" >> "$GITHUB_OUTPUT"
+          SOURCE_COMMIT="$FULL" node scripts/yandex-object-storage/assert-allowed-source.mjs
+          echo "Building allow-listed commit $FULL"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.source_sha }}
+          fetch-depth: 1
+          path: srcbuild
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: srcbuild/package-lock.json
+
+      - name: Install + test + production build (pinned source)
+        working-directory: srcbuild
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
+          VITE_API_BASE: ${{ secrets.VITE_API_URL || 'https://dantilor-telegram-card-game-3706.twc1.net' }}
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          npm ci
+          npm test
+          # Prefer pinned-tree scripts; fall back if older tree lacks helpers.
+          if [ -f ../scripts/yandex-object-storage/assert-allowed-source.mjs ]; then
+            SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/assert-allowed-source.mjs
+          fi
+          npm run build:miniapp:production
+          npm run check:miniapp:dist
+          # Audit/upload helpers always come from the workflow branch (may be newer than source).
+          SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
+          test -f dist/index.html
+          test -f dist/deployment-info.json
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: miniapp-dist-${{ steps.resolve.outputs.source_sha }}
+          path: srcbuild/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Snapshot, audit, upload (or dry-run)
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm deploy intent
+        env:
+          INTENT: ${{ inputs.confirm_deploy }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry_run=true — S3 upload will be skipped"
+            exit 0
+          fi
+          if [ "$INTENT" != "deploy" ]; then
+            echo "Refusing upload: confirm_deploy must be exactly deploy when dry_run=false"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: miniapp-dist-${{ needs.quality.outputs.source_sha }}
+          path: dist
+
+      - name: Re-assert allow-list + audit dist
+        env:
+          SOURCE_COMMIT: ${{ needs.quality.outputs.source_sha }}
+        run: |
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/assert-allowed-source.mjs
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
+
+      - name: Snapshot live shell for rollback
+        run: node scripts/yandex-object-storage/snapshot-live-shell.mjs rollback-shell
+
+      - name: Upload rollback snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-shell-before-${{ needs.quality.outputs.source_sha }}
+          path: rollback-shell/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Dry-run upload plan
+        if: ${{ inputs.dry_run }}
+        run: |
+          DRY_RUN=1 node scripts/yandex-object-storage/upload-miniapp-dist.mjs
+          echo "dry_run=true — no objects written to gamenight-miniapp-test"
+
+      - name: Setup AWS CLI (S3-compatible)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if ! command -v aws >/dev/null 2>&1; then
+            pip install --user awscli
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          aws --version
+
+      - name: Upload to Yandex Object Storage (no delete)
+        if: ${{ !inputs.dry_run }}
+        env:
+          YC_S3_ACCESS_KEY_ID: ${{ secrets.YC_S3_ACCESS_KEY_ID }}
+          YC_S3_SECRET_ACCESS_KEY: ${{ secrets.YC_S3_SECRET_ACCESS_KEY }}
+          YC_S3_BUCKET: gamenight-miniapp-test
+          YC_S3_ENDPOINT: https://storage.yandexcloud.net
+          YC_S3_REGION: ru-central1
+          SOURCE_COMMIT: ${{ needs.quality.outputs.source_sha }}
+        run: |
+          if [ -z "$YC_S3_ACCESS_KEY_ID" ] || [ -z "$YC_S3_SECRET_ACCESS_KEY" ]; then
+            echo "Missing YC S3 secrets"
+            exit 1
+          fi
+          echo "credentials_present=yes bucket=$YC_S3_BUCKET"
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
+          node scripts/yandex-object-storage/upload-miniapp-dist.mjs
+
+      - name: Live integrity check
+        if: ${{ !inputs.dry_run }}
+        env:
+          EXPECT_SOURCE_COMMIT: ${{ needs.quality.outputs.source_sha }}
+          MINIAPP_WEBSITE_URL: https://gamenight-miniapp-test.website.yandexcloud.net/
+        run: node scripts/yandex-object-storage/verify-live-miniapp.mjs
+
+      - name: Summary
+        run: |
+          echo "source_sha=${{ needs.quality.outputs.source_sha }}"
+          echo "requested=${{ inputs.source_sha }}"
+          echo "note=${{ inputs.ref_note }}"
+          echo "dry_run=${{ inputs.dry_run }}"
+          echo "website=https://gamenight-miniapp-test.website.yandexcloud.net/"
+          echo "api=https://dantilor-telegram-card-game-3706.twc1.net"
+          echo "rollback_artifact=rollback-shell-before-${{ needs.quality.outputs.source_sha }}"
+          echo "rollback_reupload=re-run workflow with previous allow-listed SHA after restoring allow-list if needed"
+          echo "emergency_botfather=https://dantilor-telegram-card-game-a2cc.twc1.net/"

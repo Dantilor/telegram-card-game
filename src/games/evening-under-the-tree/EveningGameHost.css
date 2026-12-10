@@ -1,6 +1,6 @@
 /* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
 .evening-host {
-  --evening-gutter: 16px;
+  --evening-gutter: clamp(16px, 4.5vw, 22px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,6 +19,9 @@
   padding-left: max(0px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   overflow: hidden;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
   /* Nested games: host owns safe-area — zero game-level inset vars so CSS that reads them does not double-pad. */
   --nym-safe-top: 0px;
   --nym-safe-bottom: 0px;
@@ -144,11 +147,14 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
   position: relative;
   flex: 1 1 0;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  box-sizing: border-box;
 }
 
 .evening-host__mount[hidden] {
@@ -166,21 +172,50 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
   color: #ffd0c8;
 }
 
-/* Nested Year Review: consistent gutters + bottom breathing room (host already pads safe-area). */
-.evening-host .yr-shell {
-  margin-inline: var(--evening-gutter) !important;
-  padding-top: 6px !important;
-  padding-bottom: 20px !important;
-  box-sizing: border-box;
-}
-
+/*
+ * Nested Year Review: game JS does not wrap content in .yr-shell, so gutters
+ * must live on .yr itself (host owns safe-area; no double inset).
+ */
 .evening-host .yr {
-  /* Fill the mount, do not force taller than the visible host (avoids clipped CTAs). */
   min-height: 100%;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding-bottom: 8px;
+  padding-inline: var(--evening-gutter);
+  padding-top: 6px;
+  padding-bottom: 16px;
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.evening-host .yr-shell {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 12px !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.evening-host .yr-play-head {
+  min-width: 0;
+  gap: 10px;
+}
+
+.evening-host .yr-play-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: clamp(1.25rem, 5.2vw, 1.55rem) !important;
+}
+
+.evening-host .yr-position {
+  flex: 0 0 auto;
+  max-width: 46%;
 }
 
 .evening-host .yr:has(.yr-play) .yr-next {
@@ -195,6 +230,14 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
   margin-top: 10px;
   margin-bottom: 4px;
   padding-bottom: 4px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.evening-host .yr:has(.yr-play) .yr-actions .yr-button {
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .evening-host .nym-shell,
@@ -208,18 +251,27 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
 .evening-host .yr-next,
 .evening-host .yr-actions,
 .evening-host .yr-play,
-.evening-host .yr-heading {
+.evening-host .yr-heading,
+.evening-host .yr-decks,
+.evening-host .yr-section {
   max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 @media (max-width: 540px) {
   .evening-host {
-    --evening-gutter: 16px;
+    --evening-gutter: clamp(16px, 4.8vw, 20px);
   }
 
   .evening-host .yr-question {
     min-height: 0 !important;
-    padding: 22px 16px !important;
+    padding: 20px 14px !important;
+  }
+
+  .evening-host .yr-next,
+  .evening-host .yr-actions {
+    margin-inline: 0 !important;
   }
 
   /* Nested Mystery / Snowflake shells: match collection gutter density. */
@@ -228,5 +280,28 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
     width: min(560px, calc(100% - (var(--evening-gutter) * 2))) !important;
     margin-inline: auto;
     box-sizing: border-box;
+  }
+}
+
+@media (max-width: 360px) {
+  .evening-host {
+    --evening-gutter: 14px;
+  }
+
+  .evening-host .yr-play-head {
+    flex-wrap: wrap;
+  }
+
+  .evening-host .yr-position {
+    max-width: 100%;
+  }
+
+  .evening-host .yr-actions {
+    flex-direction: column;
+  }
+
+  .evening-host .yr-actions .yr-button {
+    width: 100%;
+    flex: 1 1 auto;
   }
 }

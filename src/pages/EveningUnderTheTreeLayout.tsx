@@ -1,8 +1,18 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
+import { Icon } from '../ui/icons'
 import { useBack } from '../hooks/useBack'
 import { hapticSelection } from '../utils/haptics'
+import { haptic } from '../utils/telegram'
+import {
+  disposeEveningCollectionMusic,
+  isEveningCollectionMusicPlaying,
+  playEveningCollectionMusic,
+  stopEveningCollectionMusic,
+  writeMusicPreference,
+} from '../games/evening-under-the-tree/eveningCollectionMusic'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
 import './EveningCollection.css'
@@ -46,6 +56,36 @@ const GAMES = [
  */
 export default function EveningUnderTheTreeLayout() {
   const handleBack = useBack('/games')
+  const [musicOn, setMusicOn] = useState(false)
+
+  useEffect(() => {
+    // Never auto-resume after hub remount / leave — user enables via the button.
+    setMusicOn(false)
+    const onHide = () => stopEveningCollectionMusic()
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') stopEveningCollectionMusic()
+    }
+    window.addEventListener('pagehide', onHide)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      window.removeEventListener('pagehide', onHide)
+      document.removeEventListener('visibilitychange', onVis)
+      disposeEveningCollectionMusic()
+    }
+  }, [])
+
+  const toggleMusic = useCallback(async () => {
+    haptic('light')
+    if (isEveningCollectionMusicPlaying() || musicOn) {
+      stopEveningCollectionMusic({ rememberOff: true })
+      setMusicOn(false)
+      return
+    }
+    writeMusicPreference(true)
+    const ok = await playEveningCollectionMusic()
+    setMusicOn(ok)
+    // If WebView blocks play(), keep icon muted so the next tap retries cleanly.
+  }, [musicOn])
 
   return (
     <div
@@ -65,8 +105,17 @@ export default function EveningUnderTheTreeLayout() {
         <div className="evening-collection__hero-fade" />
       </div>
 
-      <div className="game-page__top">
-        <HomeButton className="game-page__nav-btn" />
+      <div className="game-page__top evening-collection__top">
+        <HomeButton className="game-page__nav-btn" to="/games" />
+        <button
+          type="button"
+          className="btn btn--ghost home-btn game-page__nav-btn evening-collection__sound"
+          aria-label={musicOn ? 'Выключить музыку' : 'Включить музыку'}
+          aria-pressed={musicOn}
+          onClick={() => void toggleMusic()}
+        >
+          <Icon name={musicOn ? 'volume' : 'volume-off'} size="sm" />
+        </button>
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
       </div>
 
@@ -87,7 +136,10 @@ export default function EveningUnderTheTreeLayout() {
             className={`evening-collection__card evening-collection__card--${game.tone}`}
             to={game.to}
             aria-labelledby={`ec-${game.id}`}
-            onClick={() => hapticSelection()}
+            onClick={() => {
+              stopEveningCollectionMusic()
+              hapticSelection()
+            }}
           >
             <div
               className="evening-collection__art"

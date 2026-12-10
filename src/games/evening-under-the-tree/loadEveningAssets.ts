@@ -58,21 +58,21 @@ async function loadBundle(key: string, css: string[], scripts: string[]): Promis
 const BASE = '/evening-under-the-tree'
 
 export function loadYearReviewAssets() {
-  return loadBundle('year-review', [`${BASE}/gnh-year-review/year-review.css?v=yr-form-1`], [
+  return loadBundle('year-review', [`${BASE}/gnh-year-review/year-review.css?v=yr-gutter-2`], [
     `${BASE}/gnh-year-review/questions.js`,
-    `${BASE}/gnh-year-review/year-review.js`,
+    `${BASE}/gnh-year-review/year-review.js?v=yr-gutter-2`,
   ])
 }
 
 export function loadNewYearMysteryAssets() {
-  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css?v=lobby-restore-1`], [
-    `${BASE}/gnh-new-year-mystery/app.js?v=lobby-restore-1`,
+  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css?v=host-back-1`], [
+    `${BASE}/gnh-new-year-mystery/app.js?v=host-back-1`,
   ])
 }
 
 export function loadLastSnowflakeAssets() {
-  return loadBundle('last-snowflake', [`${BASE}/last-snowflake/style.css`], [
+  return loadBundle('last-snowflake', [`${BASE}/last-snowflake/style.css?v=host-back-1`], [
     `${BASE}/last-snowflake/config.js`,
-    `${BASE}/last-snowflake/app.js`,
+    `${BASE}/last-snowflake/app.js?v=host-back-1`,
   ])
 }

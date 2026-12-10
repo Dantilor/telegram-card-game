@@ -23,7 +23,8 @@
   --ec-muted: #f0e4ffd9;
   --ec-card-radius: 18px;
   --ec-gap: 10px;
-  --ec-pad: 16px;
+  --ec-pad: clamp(16px, 4.5vw, 22px);
+  --evening-gutter: var(--ec-pad);
   position: relative;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
@@ -93,13 +94,41 @@
   }
 }
 
-.evening-collection .game-page__top {
+.evening-collection .game-page__top,
+.evening-collection__top {
   position: relative;
   z-index: 3;
   flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.45rem;
   margin-inline: var(--ec-pad);
   margin-top: 2px;
   margin-bottom: 0.35rem;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.evening-collection__top > :first-child {
+  justify-self: start;
+}
+
+.evening-collection__top > .evening-collection__sound {
+  justify-self: center;
+}
+
+.evening-collection__top > .game-page__back {
+  justify-self: end;
+}
+
+#root .evening-collection.evening-host.game-page .evening-collection__sound {
+  min-width: 2.7rem !important;
+  width: 2.7rem !important;
+  height: 2.7rem !important;
+  min-height: 2.7rem !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
 }
 
 .evening-collection__hero {

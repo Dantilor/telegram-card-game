@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import HomeButton from '../../components/HomeButton'
 import BackButton from '../../components/BackButton'
-import { useBack } from '../../hooks/useBack'
+import { haptic } from '../../utils/telegram'
+import { tryEveningInGameBack } from './eveningInGameBack'
+import { stopEveningCollectionMusic } from './eveningCollectionMusic'
 import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
 
@@ -14,10 +17,21 @@ type Props = {
 }
 
 export default function EveningGameHost({ title, load, mount, backTo = '/evening-under-the-tree' }: Props) {
-  const handleBack = useBack(backTo)
+  const navigate = useNavigate()
   const mountRef = useRef<HTMLDivElement | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
+
+  const handleBack = useCallback(() => {
+    haptic('light')
+    if (tryEveningInGameBack()) return
+    navigate(backTo)
+  }, [navigate, backTo])
+
+  useEffect(() => {
+    // Entering any game stops collection ambient music immediately.
+    stopEveningCollectionMusic()
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -50,7 +64,7 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
   return (
     <div className="evening-host game-page game-page--enter" data-evening-game={title}>
       <div className="game-page__top">
-        <HomeButton className="game-page__nav-btn" />
+        <HomeButton className="game-page__nav-btn" to="/games" />
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
       </div>
       {status === 'loading' ? (

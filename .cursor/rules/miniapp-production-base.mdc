@@ -9,22 +9,23 @@ alwaysApply: true
 
 - **Production Mini App URL:** `https://gamenight-miniapp-test.website.yandexcloud.net/`
 - **Bucket:** Yandex Object Storage `gamenight-miniapp-test`
-- **Разрешённый frontend SHA (allow-list):** `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` — см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`
+- **Разрешённый frontend SHA (dispatch allow-list):** `03f691b62b005d0c9a0d7c3e145f275f2a544cc7` — см. `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`
+- **Автодеплой-ветка:** `prod/miniapp` (`MINIAPP_PROD_DEPLOY_BRANCH`); не `main` / feature / games WIP
 - **Связь:** live `deployment-info.json` → `source_commit`
 - **API:** Timeweb `3706` / tip `f52796ee` — не путать со static
 - **Rollback host:** `https://dantilor-telegram-card-game-a2cc.twc1.net/` (держать до soak)
 - **Не считать** `main` / GitHub Pages / `timeweb-static` / games WIP production Mini App
 
-Активная локальная база разработки: `dev/miniapp-active-base`  
-Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR  
+Активная локальная база разработки: `dev/miniapp-active-base` 
+Новые игры: `feature/new-games-integration` — **не смешивать** с infra/Yandex workflow PR 
 Подробности: `docs/ops/yandex-object-storage/`
 
 ## Публикация Mini App (Yandex)
 
-1. Только workflow **Deploy Mini App prod → Yandex Object Storage** (`workflow_dispatch`).
-2. Первый прогон после активации — **dry_run=true** (без записи в bucket).
-3. `source_sha` обязан быть в allow-list; произвольный `main` / незавершённые игры — отказ.
-4. Upload: без `sync --delete`; assets до `index.html`; MIME/Cache-Control; snapshot rollback shell.
+1. Workflow **Deploy Mini App prod → Yandex Object Storage**: push → только `prod/miniapp`, иначе `workflow_dispatch`.
+2. Реальный auto-upload на push — только при `MINIAPP_PROD_AUTO_UPLOAD=enable`; иначе dry-run plan.
+3. Dispatch: `source_sha` в allow-list; произвольный `main` / незавершённые игры — отказ.
+4. Upload: AWS CLI recursive batches; без `sync --delete`; assets до `index.html`; immutable-guard; MIME/Cache-Control; snapshot rollback.
 5. Legacy `deploy.yml` (gh-pages / timeweb-static) — только ручной `legacy-publish`, не BotFather prod.
 
 ## Обязательно

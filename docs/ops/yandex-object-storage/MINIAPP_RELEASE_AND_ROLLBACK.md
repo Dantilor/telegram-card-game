@@ -5,12 +5,14 @@
 - Секреты GitHub: `YC_S3_ACCESS_KEY_ID`, `YC_S3_SECRET_ACCESS_KEY`.  
 - BotFather: `https://gamenight-miniapp-test.website.yandexcloud.net/`.  
 - API 3706 + CORS Yandex.  
-- Source SHA ∈ `MINIAPP_PROD_ALLOWED_SOURCE_SHAS` (`scripts/miniapp-production-config.mjs`).  
+- Автодеплой: ветка **`prod/miniapp`** (+ GitHub ruleset).  
+- Ручной dispatch: Source SHA ∈ `MINIAPP_PROD_ALLOWED_SOURCE_SHAS`.  
 - Legacy `deploy.yml` **не** на `push` (только `legacy-publish`).
 
-Текущий разрешённый frontend SHA: **`03f691b62b005d0c9a0d7c3e145f275f2a544cc7`**.
+Текущий разрешённый frontend SHA (dispatch): **`03f691b62b005d0c9a0d7c3e145f275f2a544cc7`**.  
+Подробности автодеплоя: `FAST_DEPLOY.md`.
 
-## Dry-run (первый запуск — обязательно)
+## Dry-run (dispatch)
 
 Actions → **Deploy Mini App prod → Yandex Object Storage**
 
@@ -21,9 +23,13 @@ Actions → **Deploy Mini App prod → Yandex Object Storage**
 | confirm_deploy | `dry-run` |
 | dry_run | `true` |
 
-Ожидание: allow-list OK → `npm test` → `build:miniapp:production` → audit → snapshot live shell → dry upload plan → **без записи в bucket**.
+Ожидание: gate OK → `npm test` → `build:miniapp:production` → audit → snapshot → dry upload plan → **без записи в bucket**.
 
-## Production publish (только после OK)
+## Production publish
+
+**A. Push в `prod/miniapp`** (после ruleset + `MINIAPP_PROD_AUTO_UPLOAD=enable`): авто upload tip ветки.
+
+**B. workflow_dispatch** (только после OK):
 
 | Input | Value |
 |---|---|
@@ -33,12 +39,12 @@ Actions → **Deploy Mini App prod → Yandex Object Storage**
 | dry_run | `false` |
 
 Порядок:
-1. Assert allow-list (отказ на произвольный `main` / games WIP)  
+1. Branch gate (`prod/miniapp`) или allow-list  
 2. `npm test`  
 3. `build:miniapp:production` + `check:miniapp:dist` + audit  
-4. Snapshot live `index.html` + `deployment-info.json` → Actions artifact  
-5. Upload **без delete**, **assets → … → index.html**  
-6. `verify-live-miniapp.mjs` (HTML/JS/CSS + source_commit)
+4. Snapshot live shell → Actions artifact  
+5. Upload **без delete**, AWS CLI recursive batches, **index.html last**, immutable-guard на `assets/*`  
+6. `verify-live-miniapp.mjs`
 
 Concurrency: `yandex-os-miniapp-prod` (`cancel-in-progress: false`).
 

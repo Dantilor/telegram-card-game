@@ -23,9 +23,9 @@ Owner проверил на реальном телефоне: скорость 
 
 | Что | Значение |
 |---|---|
-| Workspace branch (до commit handoff) | `main` @ `4c1845e11bba5aac7f754cfa2833bf4ba0574823` |
-| Handoff / prep branch | `docs/yandex-miniapp-prod-cutover-20261210` (этот коммит — tip) |
-| origin/main | отстаёт: local `main` was **ahead 20** (не пушить) |
+| Parent / local `main` tip | `4c1845e11bba5aac7f754cfa2833bf4ba0574823` (ahead origin/main by 20 — не пушить) |
+| Handoff / prep branch | `docs/yandex-miniapp-prod-cutover-20261210` |
+| Handoff commit | `9bbdd6bc01d15889552d18c36b8718e21f31b586` |
 | Active Mini App URL | Yandex website выше |
 | API production | `f52796ee` on Timeweb 3706 (`release/api-evening-on-aac5860-20261209`) |
 | API host | `https://dantilor-telegram-card-game-3706.twc1.net` |

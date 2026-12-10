@@ -18,8 +18,14 @@ import './Games.css'
 const HERO_GAME_ID = 'card'
 const BOTTOM_HERO_GAME_ID = 'russia-travel'
 const FEATURED_HERO_GAME_ID = 'who-is-who'
+const EVENING_HERO_GAME_ID = 'evening-under-the-tree'
 
-const GRID_EXCLUDED_GAME_IDS = new Set([HERO_GAME_ID, BOTTOM_HERO_GAME_ID, FEATURED_HERO_GAME_ID])
+const GRID_EXCLUDED_GAME_IDS = new Set([
+  HERO_GAME_ID,
+  BOTTOM_HERO_GAME_ID,
+  FEATURED_HERO_GAME_ID,
+  EVENING_HERO_GAME_ID,
+])
 
 const READY_GAME_ROUTES: Record<string, string> = {
   alias: '/alias',
@@ -36,6 +42,7 @@ const READY_GAME_ROUTES: Record<string, string> = {
   'mafia-shadows': '/mafia-shadows',
   doubles: '/doubles',
   infected: '/infected',
+  'evening-under-the-tree': '/evening-under-the-tree',
 }
 
 function Games() {
@@ -47,6 +54,7 @@ function Games() {
   // Eager prefetch of every game used to saturate slow VPN connections.
 
   const heroGame = GAMES.find((g) => g.id === HERO_GAME_ID)
+  const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
   const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
   const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
   const otherGames = GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
@@ -74,6 +82,9 @@ function Games() {
               aspectRatio=""
               objectFit="cover"
             />
+            {game.catalogBadge === 'hit' && !isLocked ? (
+              <span className="games-card-badge games-card-badge--hit">ХИТ</span>
+            ) : null}
             {game.catalogBadge === 'new' && !isLocked ? (
               <span className="games-card-badge games-card-badge--new">NEW</span>
             ) : null}
@@ -133,6 +144,16 @@ function Games() {
       </div>
       <GamesPageHeader tagline="что запускаем сегодня?" />
       <CatalogTabs active="games" />
+      {eveningHeroGame && (
+        <HeroGameCard
+          game={eveningHeroGame}
+          isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
+          to="/evening-under-the-tree"
+          badge="3 ИГРЫ"
+          badgeVariant="season"
+          showChevron
+        />
+      )}
       {heroGame && (
         <HeroGameCard
           game={heroGame}

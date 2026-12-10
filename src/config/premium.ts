@@ -28,6 +28,13 @@ export const FREE_GAMES = [
   'mafia-shadows',
   'doubles',
   'infected',
+  // Сезонный хаб и «Итоги года» — полностью бесплатны.
+  'evening-under-the-tree',
+  'year-review',
+  // Каталог открыт, чтобы гость мог войти по коду / приглашению.
+  // Создать комнату может только ведущий с Premium (сервер + клиент).
+  'new-year-mystery',
+  'last-snowflake',
 ] as const
 
 /** Комиксы, доступные без подписки (отдельно от FREE_GAMES). */

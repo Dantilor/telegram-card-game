@@ -1,0 +1,107 @@
+/* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
+.evening-host {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+  /* Drive GamePageShell nav vars — festive New Year pills */
+  --games-nav-btn-bg: linear-gradient(180deg, #214038 0%, #16332d 100%);
+  --games-nav-btn-border: #e4c59b;
+  --games-nav-btn-text: #fff3dc;
+  --games-nav-btn-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 6px 16px #0c1a1638,
+    inset 0 1px 0 #ffe9c233;
+  --games-nav-btn-hover-border: #f5cf98;
+  --games-nav-btn-hover-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 8px 20px #0c1a1645,
+    0 0 18px #e4c59b33,
+    inset 0 1px 0 #ffe9c244;
+}
+
+.evening-host .game-page__top {
+  margin-inline: 12px;
+  margin-top: 4px;
+  position: relative;
+  z-index: 5;
+}
+
+/* New Year nav — forest night + gold cream, scoped to evening pack only */
+#root .evening-host.game-page .game-page__top .game-page__nav-btn {
+  min-height: 2.7rem !important;
+  min-width: 6.8rem !important;
+  padding: 0.55rem 1.15rem !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #e4c59b !important;
+  background:
+    radial-gradient(ellipse at 20% 0%, #4a6b5233 0%, transparent 55%),
+    linear-gradient(180deg, #214038 0%, #16332d 100%) !important;
+  color: #fff3dc !important;
+  box-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 6px 16px #0c1a1638,
+    inset 0 1px 0 #ffe9c233 !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 #0c1a1640;
+}
+
+#root .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon-with-text,
+#root .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon {
+  color: #ffe0a2 !important;
+}
+
+#root .evening-host.game-page .game-page__top .game-page__nav-btn:active {
+  transform: scale(0.97);
+  box-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 3px 8px #0c1a1628,
+    inset 0 1px 0 #ffe9c222 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover {
+    border-color: #f5cf98 !important;
+    background:
+      radial-gradient(ellipse at 20% 0%, #5d846333 0%, transparent 55%),
+      linear-gradient(180deg, #2a5348 0%, #1a3d35 100%) !important;
+    color: #fff8e8 !important;
+    box-shadow:
+      0 0 0 1px #0c1f1a80,
+      0 8px 20px #0c1a1645,
+      0 0 18px #e4c59b33,
+      inset 0 1px 0 #ffe9c244 !important;
+  }
+
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover .ui-icon-with-text,
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover .ui-icon {
+    color: #ffe9c2 !important;
+  }
+}
+
+/* Full-bleed night behind mystery lobby — image lives in game style.css (::before fixed).
+   Host only sets a matching dark fallback so nav area isn't white before mount paints. */
+.evening-host[data-evening-game='Кто украл Новый год?'] {
+  background-color: #12151f;
+}
+
+.evening-host__mount {
+  min-height: calc(100vh - 56px);
+  min-height: calc(100dvh - 56px);
+}
+
+.evening-host__status {
+  margin: 24px 16px;
+  text-align: center;
+  color: #efe7d8;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.evening-host__status--error {
+  color: #ffd0c8;
+}

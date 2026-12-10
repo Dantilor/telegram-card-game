@@ -17,7 +17,8 @@ describe('cold-start fonts', () => {
     const entry = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8')
     expect(entry).toMatch(/Boolean\(parseAndCacheFromHash\(\)\)/)
     expect(entry).toMatch(/if \(launchCaptured\)/)
-    // Preserve the SDK-first fallback if Telegram WebView storage is disabled.
+    // Prefer SDK-ready subscription; keep the 3500ms timeout as a safety net.
+    expect(entry).toMatch(/subscribeTelegramSdkReady/)
     expect(entry).toMatch(/whenTelegramSdkReady\(3500\)/)
     const sdk = readFileSync(resolve(process.cwd(), 'public/telegram-web-app.js'), 'utf8')
     const cache = readFileSync(resolve(process.cwd(), 'src/utils/telegramInitCache.ts'), 'utf8')

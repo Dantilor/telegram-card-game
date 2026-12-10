@@ -103,7 +103,7 @@ export function normalizeHash(): void {
  * Call once at boot before mounting React. Returns cached InitData or null.
  */
 export function parseAndCacheFromHash(): CachedInitData | null {
-  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return null
+  if (typeof window === 'undefined') return null
   const hash = window.location.hash
   const hasTgData = hash.startsWith('#tgWebAppData=') || hash.includes('tgWebAppData=')
   if (!hasTgData) return null
@@ -140,6 +140,41 @@ export function parseAndCacheFromHash(): CachedInitData | null {
     // Both caches must be committed before HashRouter removes the launch hash.
     if (!primeTelegramSdkInitParams(params)) return null
     sessionStorage.setItem(TG_INIT_CACHE, JSON.stringify(cached))
+    // Preserve startapp across hash normalization (tgWebAppStartParam lives outside tgWebAppData).
+    // Skip tokens already finished by WEB Premium restore so /link-web is not reopened.
+    try {
+      const launchStart =
+        params.get('tgWebAppStartParam')?.trim() ||
+        new URLSearchParams(parsed.initDataRaw ?? tgWebAppData).get('start_param')?.trim() ||
+        ''
+      if (launchStart) {
+        // Fresh cold launch with startapp=devices must work after an earlier in-app dismiss.
+        if (launchStart === 'devices' || launchStart.startsWith('devices')) {
+          try {
+            const raw = sessionStorage.getItem('gnh_tg_consumed_start_params')
+            const list: unknown = raw ? JSON.parse(raw) : []
+            if (Array.isArray(list) && list.includes(launchStart)) {
+              const next = list.filter((item) => item !== launchStart)
+              if (next.length) sessionStorage.setItem('gnh_tg_consumed_start_params', JSON.stringify(next))
+              else sessionStorage.removeItem('gnh_tg_consumed_start_params')
+            }
+          } catch {
+            /* ignore */
+          }
+        }
+        let consumed = false
+        try {
+          const raw = sessionStorage.getItem('gnh_tg_consumed_start_params')
+          const list: unknown = raw ? JSON.parse(raw) : []
+          consumed = Array.isArray(list) && list.includes(launchStart)
+        } catch {
+          consumed = false
+        }
+        if (!consumed) sessionStorage.setItem('gnh_tg_launch_start_param', launchStart)
+      }
+    } catch {
+      /* ignore */
+    }
     normalizeHash()
     return cached
   } catch {
@@ -149,7 +184,7 @@ export function parseAndCacheFromHash(): CachedInitData | null {
 
 /** Read initData from sessionStorage. Returns null if not cached. */
 export function getCachedInitData(): CachedInitData | null {
-  if (typeof window === 'undefined' || typeof sessionStorage === 'undefined') return null
+  if (typeof window === 'undefined') return null
   try {
     const raw = sessionStorage.getItem(TG_INIT_CACHE)
     if (!raw) return null

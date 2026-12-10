@@ -22,9 +22,14 @@ const ME_CACHE_TTL_MS = 5000
 let meCache: { data: MeResponse; ts: number } | null = null
 let mePromise: Promise<MeResponse> | null = null
 
+/** Drop in-memory /me result so the next cold-start revalidation hits the network. */
+export function invalidateMeCache(): void {
+  meCache = null
+}
+
 /** Кэш на 5 с и дедупликация запросов: prefetch и usePremiumStatus не дергают API дважды. */
-export async function getMe(): Promise<MeResponse> {
-  if (meCache && Date.now() - meCache.ts < ME_CACHE_TTL_MS) {
+export async function getMe(options?: { bypassCache?: boolean }): Promise<MeResponse> {
+  if (!options?.bypassCache && meCache && Date.now() - meCache.ts < ME_CACHE_TTL_MS) {
     return meCache.data
   }
   if (mePromise) {

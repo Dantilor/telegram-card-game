@@ -3,39 +3,83 @@ import { ensureTelegramSdkLoaded, isTelegramSdkReady, TELEGRAM_SDK_READY_EVENT }
 
 /**
  * Telegram WebApp script may finish after first paint on slow links.
- * Wait for SDK + initData without blocking the Home shell forever.
+ * Concurrent callers (Premium, Legal, apiGet, WEB link restore) share one waiter.
+ * Joiners with a longer budget extend the shared deadline — Premium's 3s must not
+ * cut off WEB restore's 4s / apiGet's 3.5s.
  */
-export async function waitForInitData(timeoutMs = 2500, intervalMs = 50): Promise<string> {
+type SharedWait = {
+  promise: Promise<string>
+  deadline: number
+  timer: number
+  interval: number
+  resolve: (value: string) => void
+  settled: boolean
+  onReady: () => void
+}
+
+let shared: SharedWait | null = null
+
+function clearSharedTimers(current: SharedWait): void {
+  window.clearInterval(current.interval)
+  window.clearTimeout(current.timer)
+  window.removeEventListener(TELEGRAM_SDK_READY_EVENT, current.onReady)
+}
+
+function finishShared(value: string): void {
+  const current = shared
+  if (!current || current.settled) return
+  current.settled = true
+  clearSharedTimers(current)
+  shared = null
+  current.resolve(value)
+}
+
+export function waitForInitData(timeoutMs = 2500, intervalMs = 50): Promise<string> {
   const existing = getInitData()
-  if (existing) return existing
+  if (existing) return Promise.resolve(existing)
 
   ensureTelegramSdkLoaded().catch(() => undefined)
 
-  return new Promise((resolve) => {
-    let settled = false
-    const finish = (value: string) => {
-      if (settled) return
-      settled = true
-      cleanup()
-      resolve(value)
+  const now = Date.now()
+  const wantDeadline = now + Math.max(0, timeoutMs)
+
+  if (shared && !shared.settled) {
+    if (wantDeadline > shared.deadline) {
+      shared.deadline = wantDeadline
+      window.clearTimeout(shared.timer)
+      shared.timer = window.setTimeout(
+        () => finishShared(getInitData()),
+        Math.max(0, shared.deadline - Date.now()),
+      )
     }
+    return shared.promise
+  }
 
-    const tick = () => {
-      const value = getInitData()
-      if (value) finish(value)
-    }
-
-    const onReady = () => tick()
-    const interval = window.setInterval(tick, intervalMs)
-    const timer = window.setTimeout(() => finish(getInitData()), timeoutMs)
-
-    const cleanup = () => {
-      window.clearInterval(interval)
-      window.clearTimeout(timer)
-      window.removeEventListener(TELEGRAM_SDK_READY_EVENT, onReady)
-    }
-
-    window.addEventListener(TELEGRAM_SDK_READY_EVENT, onReady)
-    if (isTelegramSdkReady()) tick()
+  let resolve!: (value: string) => void
+  const promise = new Promise<string>((r) => {
+    resolve = r
   })
+
+  const onReady = () => {
+    const value = getInitData()
+    if (value) finishShared(value)
+  }
+
+  const interval = window.setInterval(onReady, intervalMs)
+  const timer = window.setTimeout(() => finishShared(getInitData()), Math.max(0, wantDeadline - now))
+
+  shared = {
+    promise,
+    deadline: wantDeadline,
+    timer,
+    interval,
+    resolve,
+    settled: false,
+    onReady,
+  }
+
+  window.addEventListener(TELEGRAM_SDK_READY_EVENT, onReady)
+  if (isTelegramSdkReady()) onReady()
+
+  return promise
 }

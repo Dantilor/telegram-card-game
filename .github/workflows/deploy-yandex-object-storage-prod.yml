@@ -270,6 +270,7 @@ jobs:
           echo "credentials_present=yes bucket=$YC_S3_BUCKET"
           SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_DIR"
           T0=$(date +%s)
+          # Script also appends timing_guard_s / timing_put_s to GITHUB_OUTPUT.
           node scripts/yandex-object-storage/upload-miniapp-dist.mjs
           T1=$(date +%s)
           echo "timing_upload_s=$((T1-T0))" >> "$GITHUB_OUTPUT"
@@ -296,6 +297,8 @@ jobs:
           echo "timing_test_s=${{ steps.build.outputs.timing_test_s }}"
           echo "timing_build_s=${{ steps.build.outputs.timing_build_s }}"
           echo "timing_upload_plan_s=${{ steps.dry.outputs.timing_upload_plan_s }}"
+          echo "timing_guard_s=${{ steps.upload.outputs.timing_guard_s }}"
+          echo "timing_put_s=${{ steps.upload.outputs.timing_put_s }}"
           echo "timing_upload_s=${{ steps.upload.outputs.timing_upload_s }}"
           echo "website=https://gamenight-miniapp-test.website.yandexcloud.net/"
           echo "api=https://dantilor-telegram-card-game-3706.twc1.net"

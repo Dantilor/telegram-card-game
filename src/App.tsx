@@ -1,5 +1,7 @@
 import { useEffect, lazy, Suspense, useState, type ReactNode } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useNavigate } from 'react-router-dom'
+import { waitForTelegramStartParam } from './lib/telegram'
+import { resolveTelegramStartRedirectPath } from './lib/telegramStartRedirect'
 import { useAppHeight } from './hooks/useAppHeight'
 import { useTelegramThemeSync } from './hooks/useTelegramThemeSync'
 import { PremiumProvider } from './contexts/PremiumContext'
@@ -69,6 +71,31 @@ const TruthDareResult = lazy(() => import('./pages/TruthDareResult'))
 const Profile = lazy(() => import('./pages/Profile'))
 const PremiumPage = lazy(() => import('./pages/PremiumPage'))
 const LegalDocumentPage = lazy(() => import('./pages/LegalDocumentPage'))
+const WebTelegramLink = lazy(() => import('./pages/WebTelegramLink'))
+
+/** Survives Suspense remounts when lazy routes suspend. */
+let telegramStartRedirectHandled = false
+
+function TelegramLinkStartRedirect() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (telegramStartRedirectHandled) return
+    let cancelled = false
+    void (async () => {
+      const param = await waitForTelegramStartParam(4000)
+      if (cancelled) return
+      const hash = window.location.hash || ''
+      const target = resolveTelegramStartRedirectPath(param, hash)
+      telegramStartRedirectHandled = true
+      if (!target) return
+      navigate(target, { replace: true })
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
+  return null
+}
 
 function DelayedFallback({ delayMs, children }: { delayMs: number; children: ReactNode }) {
   const [show, setShow] = useState(false)
@@ -126,6 +153,7 @@ function App() {
     <PremiumProvider>
       <LegalProvider>
       <div className={`app${isReady ? ' is-ready' : ''}`}>
+        <TelegramLinkStartRedirect />
         <PlayErrorBoundary>
         <Suspense
           fallback={
@@ -211,6 +239,8 @@ function App() {
         />
         <Route path="/profile" element={<Profile />} />
         <Route path="/premium" element={<PremiumPage />} />
+        <Route path="/devices" element={<WebTelegramLink />} />
+        <Route path="/link-web" element={<WebTelegramLink />} />
         <Route path="/legal/documents/:documentId/versions/:version" element={<LegalDocumentPage />} />
         <Route path="/legal/documents/:documentId" element={<LegalDocumentPage />} />
         <Route path="/legal/privacy" element={<LegalDocumentPage documentId="privacy" />} />

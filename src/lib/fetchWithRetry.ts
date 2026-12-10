@@ -26,10 +26,11 @@ const PROFILES: Record<
   GetRetryProfile,
   { maxAttempts: number; attemptTimeoutMs: number; retryDelayMs: number[] }
 > = {
-  // Auth /me and legal/me: fail fast so Home is not held by a dead VPN path.
-  critical: { maxAttempts: 2, attemptTimeoutMs: 4_000, retryDelayMs: [400] },
-  // Plans / public docs: can retry a bit longer in the background after paint.
-  background: { maxAttempts: 3, attemptTimeoutMs: 5_000, retryDelayMs: [450, 1_100] },
+  // Auth /me and legal/me: fail fast on a dead path (worst ~5.9s vs prior ~8.4s).
+  critical: { maxAttempts: 2, attemptTimeoutMs: 2_800, retryDelayMs: [300] },
+  // Plans / public docs after paint: fewer attempts so cold start does not stack
+  // ~16s of background GETs on flaky mobile links (worst ~7.4s).
+  background: { maxAttempts: 2, attemptTimeoutMs: 3_500, retryDelayMs: [400] },
 }
 
 function pause(ms: number): Promise<void> {

@@ -6,8 +6,7 @@ import {
 } from 'lucide-react'
 import { useBack } from '../../hooks/useBack'
 import { usePremium } from '../../contexts/PremiumContext'
-import HomeButton from '../../components/HomeButton'
-import BackButton from '../../components/BackButton'
+import OnlineGameNavBar from '../../components/OnlineGameNavBar'
 import PremiumOverlay from '../../components/PremiumOverlay'
 import { getApiBaseUrl } from '../../api/client'
 import { trackEvent } from '../../lib/analytics'
@@ -253,12 +252,7 @@ function Landing({
       <div className="hero" />
       <div className="shade" />
       <div className="landing-inner">
-        <div className="game-page ms-nav">
-          <div className="game-page__top">
-            <HomeButton className="game-page__nav-btn" />
-            <BackButton className="game-page__nav-btn" onClick={handleBack} />
-          </div>
-        </div>
+        <OnlineGameNavBar className="ms-nav" onBack={handleBack} />
         <header className="top">
           <span className="brand"><Sparkles size={16} />GameNight Host</span>
           <label className="sound">{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}<Switch checked={sound} onCheckedChange={setSound} /></label>
@@ -323,7 +317,7 @@ function Header({ state, sound, setSound, leave }: { state: State; sound: boolea
   return (
     <>
       <header className="room-header">
-        <div className="game-page ms-nav"><div className="game-page__top"><HomeButton className="game-page__nav-btn" /><BackButton className="game-page__nav-btn" onClick={handleBack} /></div></div>
+        <OnlineGameNavBar className="ms-nav" onBack={handleBack} />
         <div className="room-header-row">
           <button className="icon-button" aria-label="Выйти" onClick={() => setExitOpen(true)}><LogOut /></button>
           <button className="room-code" onClick={() => void copy()}><span>КОМНАТА</span><strong>{state.room.code}</strong><Copy /></button>

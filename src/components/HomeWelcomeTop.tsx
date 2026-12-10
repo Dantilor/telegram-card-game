@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getTgUser } from '../utils/telegram'
 import { useTheme } from '../hooks/useTheme'
-import { apiGet } from '../lib/api'
+import { fetchPublicUserCount } from '../lib/publicStatsCatalog'
 import { readPublicSnapshot, writePublicSnapshot, isPublicUserCount } from '../lib/publicSnapshot'
 import iconHostCrown from '../assets/icons/gnh/host-crown.svg'
 import iconLightHostCrown from '../assets/icons/gnh-light-pro/light-host-crown-pro.svg'
@@ -41,14 +41,11 @@ function HomeWelcomeTop() {
     let cancelled = false
     const controller = new AbortController()
     const loadStats = () => {
-      apiGet<{ usersCount: number }>('/api/public-stats', {
-        signal: controller.signal,
-        retry: { profile: 'background' },
-      })
-        .then((data) => {
-          if (!cancelled && Number.isSafeInteger(data.usersCount) && data.usersCount >= 0) {
-            setUsersCount(data.usersCount)
-            writePublicSnapshot('user-count', data.usersCount)
+      void fetchPublicUserCount(controller.signal)
+        .then((usersCount) => {
+          if (!cancelled) {
+            setUsersCount(usersCount)
+            writePublicSnapshot('user-count', usersCount)
           }
         })
         .catch(() => {

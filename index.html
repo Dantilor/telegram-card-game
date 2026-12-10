@@ -10,14 +10,64 @@
     <meta name="theme-color" content="#e8e6f5" />
     <!-- Fonts: self-hosted @fontsource (latin + cyrillic only). No Google Fonts. -->
     <!-- Telegram launch params are preserved by main.tsx before hash normalization.
-         The self-hosted SDK loads asynchronously, without delaying the first React paint. -->
+         The self-hosted SDK loads asynchronously after mount (ensureTelegramSdkLoaded).
+         Do not preload telegram-web-app.js here: on slow links it steals ~125KB from
+         entry CSS/JS and delayed homeReady by ~2s in our throttle measurements. -->
     <title>GameNight Host</title>
+    <style>
+      #gnh-start { min-height: 95vh; display: grid; align-content: center; justify-items: center;
+        padding: 0 20px; text-align: center; font: 16px/1.4 system-ui, sans-serif; color: #242233; }
+      #gnh-start strong { font-size: 24px; }
+      #gnh-start p { margin: 8px 0 16px; }
+      #gnh-start button { font: inherit; border-radius: 10px; border: 1px solid currentColor;
+        padding: 10px 18px; background: transparent; color: inherit; cursor: pointer; }
+      html[data-theme]:not([data-theme="neon-light"]) #gnh-start { color: #f5f2ff; }
+    </style>
+    <!-- Asset CDN helper (filled at CDN build). TTL fallback → re-probe Selectel. -->
+    <script>
+      window.__GNH_ASSET_CDN = window.__GNH_ASSET_CDN || '';
+      window.__GNH_CDN_DOWN_TTL_MS = 25000;
+      window.__gnhMarkCdnDown = function () {
+        try {
+          sessionStorage.setItem('gnh_cdn_down', '1');
+          sessionStorage.setItem('gnh_cdn_down_at', String(Date.now()));
+        } catch (e) {}
+      };
+      window.__gnhCdnDownActive = function () {
+        try {
+          if (sessionStorage.getItem('gnh_cdn_down') !== '1') return false;
+          var at = Number(sessionStorage.getItem('gnh_cdn_down_at') || 0);
+          var ttl = window.__GNH_CDN_DOWN_TTL_MS || 25000;
+          if (!at || Date.now() - at > ttl) {
+            sessionStorage.removeItem('gnh_cdn_down');
+            sessionStorage.removeItem('gnh_cdn_down_at');
+            return false;
+          }
+          return true;
+        } catch (e) { return false; }
+      };
+      window.__gnhAssetUrl = function (file) {
+        var f = String(file || '').replace(/^\//, '');
+        if (window.__gnhCdnDownActive()) return '/' + f;
+        var cdn = window.__GNH_ASSET_CDN;
+        if (cdn) return String(cdn).replace(/\/$/, '') + '/' + f;
+        return '/' + f;
+      };
+    </script>
   </head>
   <body>
+    <div id="root">
+      <main id="gnh-start">
+        <strong>GameNight Host</strong>
+        <p id="gnh-start-status" role="status">Открываем игры…</p>
+        <button type="button" id="gnh-start-retry" hidden>Повторить загрузку</button>
+      </main>
+    </div>
     <!-- Theme paint before React. Telegram colors applied again when SDK becomes ready. -->
     <script>
       (function() {
-        var theme = localStorage.getItem('tcg_theme');
+        var theme;
+        try { theme = localStorage.getItem('tcg_theme'); } catch (e) {}
         var colors = {
           'neon-dark': '#070814',
           'neon-light': '#e8e6f5',
@@ -33,20 +83,55 @@
         function applyTelegramChrome() {
           var tg = window.Telegram && window.Telegram.WebApp;
           if (!tg) return;
-          try { tg.ready(); tg.expand(); } catch (e) {}
+          // Main Mini App + BotFather Fullscreen already opens immersive on phones.
+          // ready() must fire early; expand() on an already-fullscreen WebView is skipped.
+          try { tg.ready(); } catch (e) {}
+          try {
+            if (!tg.isFullscreen) tg.expand();
+          } catch (e) {}
           var v = parseFloat(tg.version || '0');
           if (v > 6) {
             try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
           }
         }
 
+        // Same as production: only touch Telegram chrome when WebApp exists.
+        // Do not emit early web_app_ready via TelegramWebviewProxy — that path
+        // in 9723085 raced with theme/header colors and broke the UI chrome.
         applyTelegramChrome();
+
+        var retry = document.getElementById('gnh-start-retry');
+        var statusEl = document.getElementById('gnh-start-status');
+        function showRetry(message) {
+          if (!document.getElementById('gnh-start')) return;
+          if (statusEl) statusEl.textContent = message;
+          retry.hidden = false;
+        }
+        retry.onclick = function () {
+          try {
+            if (window.__gnhMarkCdnDown) window.__gnhMarkCdnDown();
+          } catch (e) {}
+          window.location.reload();
+        };
+        // Soft prompt earlier on weak links; keep shell painted (no white screen).
+        setTimeout(function () {
+          showRetry('Загрузка занимает больше времени. Можно подождать или попробовать снова.');
+        }, 6000);
+        // Entry CSS/JS/module failures: offer recovery without waiting for the soft timer.
+        window.addEventListener('error', function (event) {
+          var t = event && event.target;
+          var tag = t && t.tagName;
+          if (tag !== 'SCRIPT' && tag !== 'LINK') return;
+          try {
+            if (window.__gnhMarkCdnDown) window.__gnhMarkCdnDown();
+          } catch (e) {}
+          showRetry('Не удалось загрузить файлы приложения. Проверьте сеть и нажмите «Повторить загрузку».');
+        }, true);
         document.addEventListener('DOMContentLoaded', applyTelegramChrome);
         window.addEventListener('gnh:telegram-sdk-ready', applyTelegramChrome);
         setTimeout(applyTelegramChrome, 300);
       })();
     </script>
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

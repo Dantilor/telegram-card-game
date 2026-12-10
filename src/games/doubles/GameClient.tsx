@@ -28,8 +28,7 @@ import {
 } from "lucide-react";
 import { useBack } from "../../hooks/useBack";
 import { usePremium } from "../../contexts/PremiumContext";
-import HomeButton from "../../components/HomeButton";
-import BackButton from "../../components/BackButton";
+import OnlineGameNavBar from "../../components/OnlineGameNavBar";
 import PremiumOverlay from "../../components/PremiumOverlay";
 import { getApiBaseUrl } from "../../api/client";
 import { trackEvent } from "../../lib/analytics";
@@ -300,13 +299,8 @@ function Landing({ initialCode, sound, setSound, onJoin, unlock }: { initialCode
     <div className="landing-art" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}games/doubles/dvoiniki-keyart.webp`} alt="" fetchPriority="high" /></div>
     <div className="landing-shade" />
     <div className="landing-inner">
-      <div className="game-page dv-nav">
-        <div className="game-page__top">
-          <HomeButton className="game-page__nav-btn" />
-          <BackButton className="game-page__nav-btn" onClick={handleBack} />
-        </div>
-      </div>
-      <header className="landing-top"><span className="brand"><Sparkles />GameNight Host</span><SoundToggle sound={sound} setSound={setSound} /></header>
+      <OnlineGameNavBar className="dv-nav" onBack={handleBack} />
+      <header className="landing-top"><SoundToggle sound={sound} setSound={setSound} /></header>
       <section className="game-title">
         <span className="case-chip"><Fingerprint />СОЦИАЛЬНАЯ ИГРА · 4–12 ИГРОКОВ</span>
         <h1>ДВОЙНИКИ</h1>
@@ -339,7 +333,7 @@ function RoomHeader({ state, sound, setSound, leave }: { state: State; sound: bo
   const handleBack = useBack("/games");
   return <>
     <header className="room-header">
-      <div className="game-page dv-nav"><div className="game-page__top"><HomeButton className="game-page__nav-btn" /><BackButton className="game-page__nav-btn" onClick={handleBack} /></div></div>
+      <OnlineGameNavBar className="dv-nav" onBack={handleBack} />
       <div className="room-header-row">
       <button className="icon-button" aria-label="Выйти из комнаты" onClick={() => setExitOpen(true)}><LogOut /></button>
       <button className="room-code" onClick={() => void copyCode()}><span>КОМНАТА</span><strong>{state.room.code}</strong><Copy /></button>

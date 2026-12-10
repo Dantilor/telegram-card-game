@@ -7,12 +7,18 @@
   min-height: 100vh;
   min-height: 100dvh;
   min-height: 100svh;
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  max-height: 100svh;
   padding-top: max(10px, env(safe-area-inset-top, 0px));
   padding-right: max(0px, env(safe-area-inset-right, 0px));
   padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
   padding-left: max(0px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow: hidden;
   /* Nested games: host owns safe-area — zero game-level inset vars so CSS that reads them does not double-pad. */
   --nym-safe-top: 0px;
   --nym-safe-bottom: 0px;
@@ -41,7 +47,7 @@
   margin-top: 2px;
   margin-bottom: 0.45rem;
   position: relative;
-  z-index: 5;
+  z-index: 20;
   flex: 0 0 auto;
 }
 
@@ -112,10 +118,13 @@ body.lsf-miniapp:has(.evening-host) {
 
 .evening-host__mount {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: 100%;
   min-width: 0;
   min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .evening-host__mount[hidden] {
@@ -141,6 +150,34 @@ body.lsf-miniapp:has(.evening-host) {
   box-sizing: border-box;
 }
 
+.evening-host .yr {
+  /* Fill the mount, do not force taller than the visible host (avoids clipped CTAs). */
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: 8px;
+}
+
+.evening-host .yr:has(.yr-play) .yr-next {
+  margin-top: 16px;
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+.evening-host .yr:has(.yr-play) .yr-actions {
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+}
+
+.evening-host .nym-shell,
+.evening-host .lsf-shell {
+  padding-top: 4px;
+}
+
 .evening-host .yr-cover,
 .evening-host .yr-deck,
 .evening-host .yr-question,
@@ -157,17 +194,8 @@ body.lsf-miniapp:has(.evening-host) {
   }
 
   .evening-host .yr-question {
-    min-height: min(260px, 38vh) !important;
-    padding: 20px 16px !important;
-  }
-
-  .evening-host .yr-next {
-    margin-top: 14px !important;
-  }
-
-  .evening-host .yr-actions {
-    margin-top: 10px !important;
-    padding-bottom: 4px;
+    min-height: 0 !important;
+    padding: 22px 16px !important;
   }
 
   /* Nested Mystery / Snowflake shells: match collection gutter density. */

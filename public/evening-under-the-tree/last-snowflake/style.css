@@ -222,8 +222,12 @@ body.lsf-miniapp { padding: var(--lsf-safe-top,env(safe-area-inset-top,0px)) env
 .lsf .roster { margin-top:12px; gap:7px; }
 .lsf .roster li { grid-template-columns:43px minmax(0,1fr) auto; gap:9px; min-height:56px; padding:5px 11px 5px 6px; border-radius:19px; }
 .lsf .roster .portrait { width:43px; }
-.lsf .roster-name { font-weight:650; line-height:1.2; }
+.lsf .roster-name { font-weight:650; line-height:1.2; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
 .lsf .roster-name small { display:block; font-size:11px; color:#dfd7b6; font-weight:400; margin-top:2px; }
+.lsf .scoreboard .roster li { grid-template-columns:44px minmax(0,1fr) minmax(0,auto); }
+.lsf .scoreboard .roster .personal-score,
+.lsf .scoreboard .roster .out-tag,
+.lsf .scoreboard .roster .winner-tag { flex:none; max-width:42%; }
 .lsf .roster .is-out .portrait { opacity:.48; filter:grayscale(.8); }
 .lsf .roster .is-out { background:#1b3c35; }
 .lsf .roster .is-winner { border-color:#f1ce86; }

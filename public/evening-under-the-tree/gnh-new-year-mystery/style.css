@@ -155,7 +155,13 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
 .nym .nym-detail-body > small { display: inline-block; margin-bottom: 6px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; }
 .nym .nym-detail-body .transcript { font-size: 17px; line-height: 1.68; }
 .nym .nym-detail h2 { margin-top: 8px; font-size: clamp(32px,3vw,40px); line-height: 1.08 }
-.nym .nym-notice:not(:empty) { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(20px + var(--nym-safe-bottom,env(safe-area-inset-bottom,0px))); width: max-content; max-width: calc(100% - 28px); padding: 12px 16px; border: 1px solid #b89485; border-radius: 8px; background: #342735; color: #fff4e4; box-shadow: 0 8px 24px #100d1740 }
+.nym .nym-notice:not(:empty) {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+  bottom: calc(72px + var(--nym-safe-bottom,env(safe-area-inset-bottom,0px)));
+  width: max-content; max-width: calc(100% - 28px); padding: 12px 16px;
+  border: 1px solid #b89485; border-radius: 8px; background: #342735; color: #fff4e4;
+  box-shadow: 0 8px 24px #100d1740; pointer-events: none;
+}
 .nym [data-screen="results"] { max-width: 880px; margin: auto }
 .nym-feature { display: flex; align-items: end; min-height: 168px; padding: 24px; text-decoration: none }
 .nym-feature strong,.nym-feature span { display: block }

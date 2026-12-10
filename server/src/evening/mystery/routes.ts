@@ -40,7 +40,16 @@ function telegramIdFrom(req: Request): number | null {
   }
 }
 
+function eveningQaBypass(req: Request) {
+  // Local/test Playwright only: hybrid proxy hits API on loopback with QA header.
+  // Never treat this as a production Premium grant.
+  if (req.headers['x-gnh-evening-qa'] !== '1') return false
+  const ip = String(req.socket.remoteAddress || '')
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
+}
+
 async function callerIsPremium(req: Request) {
+  if (eveningQaBypass(req)) return true
   const raw = req.headers['x-telegram-init-data']
   const initData = typeof raw === 'string' ? raw.trim() : ''
   if (!initData) return false

@@ -38,3 +38,6 @@ incoming/*.zip
 incoming/comics-source/
 incoming/comics-extra/
 incoming/.comics-tmp/
+
+# Local evening visual QA artifacts (large screenshots)
+qa-artifacts/

@@ -122,10 +122,13 @@ jobs:
           fi
           npm run build:miniapp:production
           npm run check:miniapp:dist
-          # Audit/upload helpers always come from the workflow branch (may be newer than source).
-          SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
-          test -f dist/index.html
-          test -f dist/deployment-info.json
+          # Audit helpers come from the workflow branch (may be newer than source).
+          # Pass absolute dist path: scripts resolve relative args against cwd, but the
+          # helper lives outside srcbuild/ — absolute path keeps Actions layout unambiguous.
+          DIST_ABS="$(pwd)/dist"
+          SOURCE_COMMIT="$SOURCE_COMMIT" node ../scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_ABS"
+          test -f "$DIST_ABS/index.html"
+          test -f "$DIST_ABS/deployment-info.json"
 
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
@@ -170,11 +173,12 @@ jobs:
         env:
           SOURCE_COMMIT: ${{ needs.quality.outputs.source_sha }}
         run: |
+          DIST_ABS="${GITHUB_WORKSPACE}/dist"
           SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/assert-allowed-source.mjs
-          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_ABS"
 
       - name: Snapshot live shell for rollback
-        run: node scripts/yandex-object-storage/snapshot-live-shell.mjs rollback-shell
+        run: node scripts/yandex-object-storage/snapshot-live-shell.mjs "${GITHUB_WORKSPACE}/rollback-shell"
 
       - name: Upload rollback snapshot artifact
         uses: actions/upload-artifact@v4
@@ -186,6 +190,8 @@ jobs:
 
       - name: Dry-run upload plan
         if: ${{ inputs.dry_run }}
+        env:
+          DIST_DIR: ${{ github.workspace }}/dist
         run: |
           DRY_RUN=1 node scripts/yandex-object-storage/upload-miniapp-dist.mjs
           echo "dry_run=true — no objects written to gamenight-miniapp-test"
@@ -208,13 +214,14 @@ jobs:
           YC_S3_ENDPOINT: https://storage.yandexcloud.net
           YC_S3_REGION: ru-central1
           SOURCE_COMMIT: ${{ needs.quality.outputs.source_sha }}
+          DIST_DIR: ${{ github.workspace }}/dist
         run: |
           if [ -z "$YC_S3_ACCESS_KEY_ID" ] || [ -z "$YC_S3_SECRET_ACCESS_KEY" ]; then
             echo "Missing YC S3 secrets"
             exit 1
           fi
           echo "credentials_present=yes bucket=$YC_S3_BUCKET"
-          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs dist
+          SOURCE_COMMIT="$SOURCE_COMMIT" node scripts/yandex-object-storage/audit-miniapp-dist.mjs "$DIST_DIR"
           node scripts/yandex-object-storage/upload-miniapp-dist.mjs
 
       - name: Live integrity check

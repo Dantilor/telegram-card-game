@@ -53,3 +53,34 @@ Run: https://github.com/Dantilor/telegram-card-game/actions/runs/48633059216
 | job wall-clock | ~50 s (queued→done) |
 
 Compared to baseline sequential **~16.5 min upload**, the new path keeps test/build (~32 s here with cache) and replaces the long sequential upload with AWS CLI recursive batches (real upload TBD after owner OK).
+
+## Control real deploy — ListObjectsV2 immutable-guard (post-#15)
+
+Run: https://github.com/Dantilor/telegram-card-game/actions/runs/48642681340  
+Branch workflow tip: `prod/miniapp` · Source: allow-listed `03f691b6…` · `dry_run=false`
+
+| Phase | Seconds |
+|---|---|
+| `timing_npm_ci_s` | 8 |
+| `timing_test_s` | 15 |
+| `timing_build_s` | 26 |
+| `timing_guard_s` (ListObjectsV2 assets/) | **2** (was ~8 min HeadObject) |
+| `timing_put_s` (MIME batches; 379 assets skipped) | 25 |
+| `timing_upload_s` | 27 |
+| Job wall-clock | **~1m40s** |
+| Workflow wall-clock | **~104 s** (~1.7 min) |
+
+Previous batch deploy with sequential HeadObject guard: run `48635628162` (~9.6 min, upload ~502 s).
+
+Guard: `list-objects-v2` pages=1, remoteAssets=379, skip identical=379, conflicts=0.  
+Preserved: no-delete, index-last, MIME/Cache-Control, rollback snapshot, live verify OK.
+
+`prod/miniapp` tip `117b68ba` = production source `03f691b6` tree + current deploy workflow (PR #17).  
+`MINIAPP_PROD_AUTO_UPLOAD` still unset (push = dry-run only).
+
+### GO / NO-GO
+
+| Gate | Verdict |
+|---|---|
+| Speed target 1–3 min full deploy | **GO** (~1.7 min achieved without weakening integrity) |
+| Enable `MINIAPP_PROD_AUTO_UPLOAD` | **NO-GO** until explicit owner OK after soak |

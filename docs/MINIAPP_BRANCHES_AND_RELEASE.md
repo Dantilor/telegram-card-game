@@ -1,19 +1,14 @@
 # Mini App — ветки, production-база и безопасный релиз
 
-## Актуальная production-база (обновлено 2026-12-10)
+## Актуальная production-база (подтверждено 2026-12-07)
 
-| Слой | Где | Назначение |
+| Слой | Ветка / коммит | Назначение |
 |---|---|---|
-| **Static (боевой Mini App)** | Yandex Object Storage `gamenight-miniapp-test` → `https://gamenight-miniapp-test.website.yandexcloud.net/` | BotFather Menu Button (owner cutover 2026-12-10) |
-| **Связь static↔source** | `deployment-info.json` на website root → `source_commit` | Одинаковый CSS hash **недостаточен** без проверки HTML/JS/экранов |
-| **API** | Timeweb `3706` (`dantilor-telegram-card-game-3706.twc1.net`) | Без изменений при релизе static |
-| **Rollback static host** | `https://dantilor-telegram-card-game-a2cc.twc1.net/` | Legacy Timeweb Mini App + Selectel; держать до soak |
+| **Source (исходники)** | `aae12ac6356b1f1d89725e2cc7c5cd811f7e7a19` (`stable/miniapp-source-aae12ac`) | Воспроизводимая исходная база текущего рабочего Mini App |
+| **Static (Timeweb)** | `prepare/timeweb-static-miniapp-prod-mode-20261127` @ `01d3a93c` | Фактический production на Timeweb |
+| **Связь** | `deployment-info.json` → `source_commit: aae12ac…` | Static собран из source; одинаковый CSS hash **недостаточен** без проверки HTML/JS/экранов |
 
-Подробности: `docs/ops/yandex-object-storage/`.
-
-Историческая source-метка `aae12ac` / ветки `stable/miniapp-source-*` остаются ориентиром для cold-start дисциплины, но **live production URL больше не Timeweb a2cc**.
-
-Не считать `main` / GitHub Pages / `timeweb-static` production Mini App без сверки live Yandex `deployment-info.json`.
+Не считать `main` production-базой Mini App: `main` отстаёт и содержит устаревший cold-start (PR #10 / `d3dca097`).
 
 ## Локальные рабочие ветки (после восстановления)
 
@@ -29,7 +24,7 @@
 
 ## Правила для агентов и разработчиков
 
-1. **Всегда определять актуальную production-базу** через Yandex website + `deployment-info.json.source_commit` (и при необходимости сверять rollback-хост a2cc), затем HTML/экраны локально.
+1. **Всегда определять актуальную production-базу** через Timeweb tip + `deployment-info.json.source_commit`, затем сверять HTML/экраны локально.
 2. **Не брать устаревшие ветки** (`main`, старые `prepare/*`, WIP без проверки) как базу для Mini App.
 3. **Любые изменения сначала локально**: `npm run build:miniapp:production` + визуальная проверка ключевых экранов.
 4. **Визуальные регрессии**: после исчезновения `#gnh-start` интерфейс должен совпадать с production; непредвиденные отличия — блокер.

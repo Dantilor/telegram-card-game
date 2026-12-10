@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import LazyLegalDocumentModal from '../components/LazyLegalDocumentModal'
 import { blockAnalyticsTransport } from './analyticsGate'
 import { LegalClientError, legalApiBase } from './client'
@@ -7,6 +7,7 @@ import { PROFILE_DOCUMENTS } from './catalog'
 import { getInitData } from '../lib/telegram'
 import { waitForInitData } from '../lib/waitForInitData'
 import { subscribeTelegramSdkReady } from '../lib/telegramSdk'
+import { fetchGetWithRetry } from '../lib/fetchWithRetry'
 import { afterCriticalImages, scheduleWhenIdle } from '../utils/scheduleWhenIdle'
 import type { OwnLegalRecords } from './types'
 
@@ -22,6 +23,8 @@ type LegalContextValue = {
 }
 
 const LegalContext = createContext<LegalContextValue | null>(null)
+
+const LEGAL_POST_TIMEOUT_MS = 7_000
 
 async function requestLegal(
   path: string,
@@ -40,12 +43,29 @@ async function requestLegal(
   if (body) headers['Content-Type'] = 'application/json'
   let response: Response
   try {
-    response = await fetch(`${base}${path}`, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'omit',
-    })
+    if (method === 'GET') {
+      // Bounded critical budget — bare fetch previously could hang forever on a dead path.
+      response = await fetchGetWithRetry(
+        `${base}${path}`,
+        { method: 'GET', headers, credentials: 'omit' },
+        fetch,
+        { profile: 'critical' }
+      )
+    } else {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), LEGAL_POST_TIMEOUT_MS)
+      try {
+        response = await fetch(`${base}${path}`, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : undefined,
+          credentials: 'omit',
+          signal: controller.signal,
+        })
+      } finally {
+        clearTimeout(timeoutId)
+      }
+    }
   } catch {
     throw new LegalClientError('network', 0, 'Нет соединения. Подтверждение не сохранено.')
   }
@@ -73,45 +93,61 @@ export function LegalProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<LegalContextValue['status']>('loading')
   const [error, setError] = useState<string | null>(null)
   const [viewer, setViewer] = useState<Viewer | null>(null)
+  const inFlightRef = useRef<Promise<void> | null>(null)
 
   const refreshRecords = useCallback(async () => {
+    if (inFlightRef.current) return inFlightRef.current
     // Collection is disabled in this product flow, including older grants.
     blockAnalyticsTransport()
-    // Wait briefly for async SDK; never invent a Telegram identity.
-    const initData = (await waitForInitData(3000)) || getInitData()
-    if (!initData) {
-      blockAnalyticsTransport()
-      setRecords(null)
-      setStatus('anonymous')
-      setError(null)
-      return
-    }
-    try {
-      const data = (await requestLegal('/api/legal/me', 'GET')) as OwnLegalRecords
-      setRecords(data)
-      setStatus('ready')
-      setError(null)
-    } catch (reason) {
-      blockAnalyticsTransport()
-      setStatus('error')
-      setError(reason instanceof LegalClientError ? reason.message : 'Не удалось проверить согласия.')
-    }
+    const run = (async () => {
+      // Wait briefly for async SDK; never invent a Telegram identity.
+      const initData = (await waitForInitData(2500)) || getInitData()
+      if (!initData) {
+        blockAnalyticsTransport()
+        setRecords(null)
+        setStatus('anonymous')
+        setError(null)
+        return
+      }
+      try {
+        const data = (await requestLegal('/api/legal/me', 'GET')) as OwnLegalRecords
+        setRecords(data)
+        setStatus('ready')
+        setError(null)
+      } catch (reason) {
+        blockAnalyticsTransport()
+        setStatus('error')
+        setError(reason instanceof LegalClientError ? reason.message : 'Не удалось проверить согласия.')
+      }
+    })()
+    inFlightRef.current = run.finally(() => {
+      inFlightRef.current = null
+    })
+    return inFlightRef.current
   }, [])
 
   useEffect(() => {
-    void refreshRecords()
+    // Defer /api/legal/me until after first paint so it does not race entry assets
+    // and /api/me on weak mobile links. Consent sheet still gates on status === 'ready'.
+    let cancelled = false
+    const start = () => {
+      if (!cancelled) void refreshRecords()
+    }
+    const cancelIdle = scheduleWhenIdle(start, 900)
     const unsubscribeSdk = subscribeTelegramSdkReady(() => {
-      void refreshRecords()
+      if (!cancelled) void refreshRecords()
     })
     // Тексты документов не нужны для первого кадра Home: сначала hero, затем idle.
-    let cancelIdle: (() => void) | null = null
+    let cancelDocIdle: (() => void) | null = null
     const cancelWait = afterCriticalImages(() => {
-      cancelIdle = scheduleWhenIdle(() => preloadDocuments(PROFILE_DOCUMENTS.map((document) => document.id)), 5000)
+      cancelDocIdle = scheduleWhenIdle(() => preloadDocuments(PROFILE_DOCUMENTS.map((document) => document.id)), 5000)
     })
     return () => {
+      cancelled = true
+      cancelIdle()
       unsubscribeSdk()
       cancelWait()
-      cancelIdle?.()
+      cancelDocIdle?.()
     }
   }, [refreshRecords])
 

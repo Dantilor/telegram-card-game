@@ -26,6 +26,7 @@ interface TgWebApp {
   ready?: () => void
   expand?: () => void
   requestFullscreen?: () => void
+  isFullscreen?: boolean
   setHeaderColor?: (color: string) => void
   setBackgroundColor?: (color: string) => void
   setBottomBarColor?: (color: string) => void
@@ -61,8 +62,9 @@ export function initTelegramUI(): void {
   if (!tg) return
   const doExpand = () => {
     try {
+      // Fullscreen Main Mini App (chat-list Open on phones) is already immersive.
       tg.ready?.()
-      tg.expand?.()
+      if (!tg.isFullscreen) tg.expand?.()
       applyDisableVerticalSwipes()
     } catch {
       // вне Telegram / браузер — игнорируем

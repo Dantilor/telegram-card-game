@@ -1,0 +1,132 @@
+/*
+ * Hero content is a flex column (gap 0.5rem) whose CTA uses align-self: flex-start.
+ * Same alignment here => the link's clickable pill shares the CTA's left edge, with
+ * the hero's own gap (8px) as the vertical spacing. No margin patches.
+ */
+.home-web-site-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(8, 10, 24, 0.28);
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  font: inherit;
+  font-size: clamp(0.8125rem, 2.4vw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.home-web-site-link__icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.home-web-site-link__label {
+  white-space: nowrap;
+}
+
+.home-web-site-link__arrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95em;
+  opacity: 0.75;
+  line-height: 1;
+}
+
+/* Legacy fallback hero centres its stacked buttons. */
+.home-hero__actions .home-web-site-link {
+  align-self: center;
+}
+
+.home-web-site-link:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-web-site-link:hover {
+    color: #fff;
+    background: rgba(8, 10, 24, 0.42);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.home-web-site-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #a78bfa) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Neon */
+[data-theme='neon-dark'] .home-web-site-link {
+  color: #eef2ff;
+  background: rgba(20, 16, 48, 0.42);
+  /* visible left edge so the pill reads as aligned with the CTA */
+  box-shadow: inset 0 0 0 1px rgba(160, 140, 255, 0.32);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme='neon-dark'] .home-web-site-link:hover {
+    color: #fff;
+    background: rgba(110, 90, 220, 0.34);
+    box-shadow: inset 0 0 0 1px rgba(180, 160, 255, 0.5), 0 0 18px rgba(140, 110, 255, 0.28);
+  }
+}
+
+/* Light */
+[data-theme='neon-light'] .home-web-site-link {
+  color: #2a1a6e;
+  background: rgba(255, 255, 255, 0.55);
+  text-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme='neon-light'] .home-web-site-link:hover {
+    color: #1d1250;
+    background: rgba(255, 255, 255, 0.78);
+  }
+}
+
+/* Sunset */
+[data-theme='sunset'] .home-web-site-link {
+  color: #4a1e1a;
+  background: rgba(255, 245, 238, 0.72);
+  text-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme='sunset'] .home-web-site-link:hover {
+    color: #3a1210;
+    background: rgba(255, 248, 242, 0.9);
+  }
+}
+
+/* Calm */
+[data-theme='minimal-calm'] .home-web-site-link {
+  color: #16324a;
+  background: rgba(255, 255, 255, 0.62);
+  text-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme='minimal-calm'] .home-web-site-link:hover {
+    color: #0f2436;
+    background: rgba(255, 255, 255, 0.84);
+  }
+}
+
+@media (max-width: 380px) {
+  .home-web-site-link {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+  }
+}

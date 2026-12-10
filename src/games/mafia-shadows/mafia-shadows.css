@@ -262,6 +262,13 @@ html[data-theme] .app .mafia-shadows .game-title > strong { color: var(--red); }
 .app .mafia-shadows .landing-inner {
   padding-top: calc(var(--app-inset-top) + 6px);
 }
+/* Space below Home/Back so brand + sound sit lower and don’t crowd the nav */
+.mafia-shadows .landing-inner > .online-game-nav {
+  margin-bottom: 0;
+}
+.mafia-shadows .landing-inner > .top {
+  margin-top: 18px;
+}
 @media (max-width: 520px) {
   .mafia-shadows .phase {
     display: flex;

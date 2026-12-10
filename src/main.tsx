@@ -57,16 +57,16 @@ function applyTelegramWhenReady(): void {
 let mounted = false
 function mountApp(): void {
   if (mounted) return
+  // Guard against a CDN→origin entry retry that somehow evaluates twice.
+  const bootFlag = window as Window & { __GNH_APP_MOUNTED__?: boolean }
+  if (bootFlag.__GNH_APP_MOUNTED__) return
   mounted = true
+  bootFlag.__GNH_APP_MOUNTED__ = true
   // Preserve Telegram's launch parameters before starting the async SDK.
   // If the SDK has already executed but storage was unavailable, it is now
   // safe to normalize the original hash for HashRouter.
   const captured = parseAndCacheFromHash()
   if (!captured && isTelegramSdkReady()) normalizeHash()
-  ensureTelegramSdkLoaded().catch(() => undefined)
-
-  applyTelegramWhenReady()
-  subscribeTelegramSdkReady(applyTelegramWhenReady)
 
   const rootEl = document.getElementById('root')!
   createRoot(rootEl).render(
@@ -76,6 +76,13 @@ function mountApp(): void {
       </HashRouter>
     </StrictMode>,
   )
+
+  // Start Telegram SDK after scheduling the first React commit so its ~125KB
+  // fetch does not contend with remaining critical work on slow links.
+  // Auth still uses primed launch cache / hash; SDK is never required to invent identity.
+  ensureTelegramSdkLoaded().catch(() => undefined)
+  applyTelegramWhenReady()
+  subscribeTelegramSdkReady(applyTelegramWhenReady)
 
   // Opt-in VPN/cold-start report. Does not include Telegram identity.
   publishLoadTimingReport()
@@ -91,5 +98,12 @@ const launchCaptured = !hasTelegramLaunchHash || isTelegramSdkReady() || Boolean
 if (launchCaptured) {
   mountApp()
 } else {
+  // Storage-restricted launch: keep Telegram hash until SDK reads it.
+  // Prefer SDK-ready subscription for speed; keep 3500ms timeout as safety net
+  // (removed timeout in 9723085 left the shell stuck when ready never fired).
+  const unsubscribe = subscribeTelegramSdkReady(() => {
+    unsubscribe()
+    mountApp()
+  })
   void whenTelegramSdkReady(3500).then(mountApp, mountApp)
 }

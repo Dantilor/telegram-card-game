@@ -8,6 +8,7 @@ import type { PublicDocument } from '../legal/types'
 import { invalidateDocument, loadDocument } from '../legal/documentCache'
 import { trackEvent } from '../lib/analytics'
 import { apiGet } from '../lib/api'
+import { fetchPlansCatalog } from '../lib/plansCatalog'
 import { usePremium } from '../contexts/PremiumContext'
 import { useTheme } from '../hooks/useTheme'
 import { useRecoveringResource } from '../hooks/useRecoveringResource'
@@ -96,10 +97,8 @@ function pollPremiumStatus(
 }
 
 async function loadPlans(signal: AbortSignal): Promise<PlanOption[]> {
-  const res = await apiGet<{ ok?: boolean; plans?: PlanOption[] }>('/api/plans', { signal })
-  if (res.ok && Array.isArray(res.plans) && res.plans.length > 0) return res.plans
-  // An empty catalog is a server-side condition; keep recovering instead of inventing plans.
-  throw Object.assign(new Error('plans_unavailable'), { status: 503 })
+  // Shared with Home: one in-flight /api/plans + short memory cache.
+  return fetchPlansCatalog(signal)
 }
 
 function loadOffer(): Promise<PublicDocument> {

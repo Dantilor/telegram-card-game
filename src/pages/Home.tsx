@@ -5,12 +5,14 @@ import { hapticImpact } from '../utils/haptics'
 import { requestFullscreenOnUserGesture } from '../lib/telegramTheme'
 import { usePremium } from '../contexts/PremiumContext'
 import { isFavoritesLocked } from '../utils/access'
-import { apiGet } from '../lib/api'
-import { formatPlansFromPrice, type PlanOption } from '../utils/planLabel'
+import { fetchPlansCatalog } from '../lib/plansCatalog'
+import { formatPlansFromPrice } from '../utils/planLabel'
 import { useTheme } from '../hooks/useTheme'
 import ThemeToggle from '../components/ThemeToggle'
 import HomeWelcomeTop from '../components/HomeWelcomeTop'
 import HomePremiumBanner from '../components/HomePremiumBanner'
+import HomeWebPromoCard from '../components/HomeWebPromoCard'
+import HomeWebSiteLink from '../components/HomeWebSiteLink'
 import LazyPremiumOverlay, { prefetchPremiumOverlay } from '../components/LazyPremiumOverlay'
 import { HOME_PICK_THUMBS } from '../assets/images'
 import { HIGH_FETCH_PRIORITY } from '../utils/scheduleWhenIdle'
@@ -84,45 +86,37 @@ function Home() {
   const [plansPriceLabel, setPlansPriceLabel] = useState(() =>
     readPublicSnapshot('plans-label', 5 * 60_000, isPublicPlansLabel) ?? 'Тарифы'
   )
-  const favoritesLocked = isFavoritesLocked(isPremium)
+  // While Premium is still verifying, do not treat the user as free.
+  const favoritesLocked = loading || isFavoritesLocked(isPremium)
 
   useEffect(() => {
     markLoadTiming('home-visible')
   }, [])
 
   useEffect(() => {
-    // Цена планов не блокирует первый экран: background retry, abort on leave.
+    // After first paint: shared plans GET (no idle 1500ms). Abort on leave.
     let cancelled = false
     const controller = new AbortController()
+    let raf1 = 0
+    let raf2 = 0
     const loadPlans = () => {
-      apiGet<{ ok?: boolean; plans?: PlanOption[] }>('/api/plans', {
-        signal: controller.signal,
-        retry: { profile: 'background' },
-      })
-        .then((res) => {
+      void fetchPlansCatalog(controller.signal)
+        .then((plans) => {
           if (cancelled) return
-          if (res.ok && Array.isArray(res.plans)) {
-            const label = formatPlansFromPrice(res.plans)
-            setPlansPriceLabel(label)
-            if (isPublicPlansLabel(label)) writePublicSnapshot('plans-label', label)
-          }
+          const label = formatPlansFromPrice(plans)
+          setPlansPriceLabel(label)
+          if (isPublicPlansLabel(label)) writePublicSnapshot('plans-label', label)
         })
         .catch(() => {})
     }
-    let idleId: number | undefined
-    let timeoutId: number | undefined
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(loadPlans, { timeout: 1500 })
-    } else {
-      timeoutId = window.setTimeout(loadPlans, 300)
-    }
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(loadPlans)
+    })
     return () => {
       cancelled = true
       controller.abort()
-      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId)
-      }
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
     }
   }, [])
 
@@ -195,7 +189,9 @@ function Home() {
           <ThemeToggle onPremiumRequired={openPremiumOverlay} />
         </div>
 
-        <section className="home-calm-hero" aria-labelledby="home-calm-hero-title">
+                <HomeWebPromoCard />
+
+<section className="home-calm-hero" aria-labelledby="home-calm-hero-title">
           <div className="home-calm-hero__card">
             <img
               src={heroCalm}
@@ -224,6 +220,7 @@ function Home() {
                 <HomePlayIcon size="cta" />
                 Начать игру
               </Link>
+              <HomeWebSiteLink />
             </div>
           </div>
         </section>
@@ -298,7 +295,9 @@ function Home() {
           <ThemeToggle onPremiumRequired={openPremiumOverlay} />
         </div>
 
-        <section className="home-sunset-hero" aria-labelledby="home-sunset-hero-title">
+                <HomeWebPromoCard />
+
+<section className="home-sunset-hero" aria-labelledby="home-sunset-hero-title">
           <div className="home-sunset-hero__card">
             <img
               src={heroSunset}
@@ -327,6 +326,7 @@ function Home() {
                 <HomePlayIcon size="cta" />
                 Начать игру
               </Link>
+              <HomeWebSiteLink />
             </div>
           </div>
         </section>
@@ -401,7 +401,9 @@ function Home() {
           <ThemeToggle onPremiumRequired={openPremiumOverlay} />
         </div>
 
-        <section className="home-light-hero" aria-labelledby="home-light-hero-title">
+                <HomeWebPromoCard />
+
+<section className="home-light-hero" aria-labelledby="home-light-hero-title">
           <div className="home-light-hero__card">
             <img
               src={lightHeroExact}
@@ -430,6 +432,7 @@ function Home() {
                 <HomePlayIcon size="cta" />
                 Начать игру
               </Link>
+              <HomeWebSiteLink />
             </div>
           </div>
         </section>
@@ -504,7 +507,9 @@ function Home() {
           <ThemeToggle onPremiumRequired={openPremiumOverlay} />
         </div>
 
-        <section className="home-neon-hero" aria-labelledby="home-neon-hero-title">
+                <HomeWebPromoCard />
+
+<section className="home-neon-hero" aria-labelledby="home-neon-hero-title">
           <div className="home-neon-hero__card">
             <img
               src={heroPortal}
@@ -533,6 +538,7 @@ function Home() {
                 <HomePlayIcon size="cta" />
                 Начать игру
               </Link>
+              <HomeWebSiteLink />
             </div>
           </div>
         </section>
@@ -604,7 +610,9 @@ function Home() {
         <ThemeToggle onPremiumRequired={openPremiumOverlay} />
       </div>
 
-      <section className="home-hero">
+              <HomeWebPromoCard />
+
+<section className="home-hero">
         <div className="home-hero__orb" aria-hidden />
         <div className="home-hero__content">
           <h1 className="home-hero__title">GameNight Host</h1>
@@ -620,6 +628,7 @@ function Home() {
             >
               Начать игру
             </Link>
+            <HomeWebSiteLink />
             <button
               type="button"
               className="btn btn--secondary home-hero__btn"

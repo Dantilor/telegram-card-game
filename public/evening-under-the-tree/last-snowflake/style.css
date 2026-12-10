@@ -143,7 +143,7 @@ body.lsf-miniapp { padding: var(--lsf-safe-top,env(safe-area-inset-top,0px)) env
  .lsf .primary:active:enabled { transform:translateY(1px) }
 }
 @media (max-width:760px) {
- .lsf-shell { width:min(560px,calc(100% - 26px)); padding-top:8px }
+ .lsf-shell { width:min(560px,calc(100% - 28px)); padding:8px 0 24px }
  .lsf .forest-setting { background-position:88% center }
  .lsf .snow-hero { min-height:220px; padding:22px 4px }
  .lsf .lobby-grid,.lsf .match-grid { grid-template-columns:minmax(0,1fr); gap:12px }
@@ -271,7 +271,7 @@ body.lsf-miniapp { padding: var(--lsf-safe-top,env(safe-area-inset-top,0px)) env
  @keyframes lsf-glow { from { box-shadow:0 0 20px #ffda7d35; } to { box-shadow:0 0 46px #ffda7d88; } }
 }
 @media (max-width:760px) {
- .lsf-shell { width:min(560px,calc(100% - 24px)); padding:10px 0 24px; }
+ .lsf-shell { width:min(560px,calc(100% - 28px)); padding:8px 0 24px; }
  .lsf .lobby-grid,.lsf .match-grid { gap:10px; }
  .lsf .waiting,.lsf .match-grid { margin-top:6px; }
  .lsf .panel { padding:17px; border-radius:25px; }

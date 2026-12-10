@@ -1,13 +1,25 @@
 /* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
 .evening-host {
+  --evening-gutter: 16px;
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  padding-top: max(12px, env(safe-area-inset-top, 0px));
-  padding-right: env(safe-area-inset-right, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
+  min-height: 100svh;
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
+  overflow-x: hidden;
+  /* Nested games: host owns safe-area — zero game-level inset vars so CSS that reads them does not double-pad. */
+  --nym-safe-top: 0px;
+  --nym-safe-bottom: 0px;
+  --lsf-safe-top: 0px;
+  --lsf-safe-bottom: 0px;
+  --yr-safe-top: 0px;
+  --yr-safe-bottom: 0px;
   /* Drive GamePageShell nav vars — festive New Year pills */
   --games-nav-btn-bg: linear-gradient(180deg, #214038 0%, #16332d 100%);
   --games-nav-btn-border: #e4c59b;
@@ -25,10 +37,18 @@
 }
 
 .evening-host .game-page__top {
-  margin-inline: 12px;
-  margin-top: 4px;
+  margin-inline: var(--evening-gutter);
+  margin-top: 2px;
+  margin-bottom: 0.45rem;
   position: relative;
   z-index: 5;
+  flex: 0 0 auto;
+}
+
+/* Kill body-level miniapp padding if a game ever adds those classes while nested in the host. */
+body.nym-miniapp:has(.evening-host),
+body.lsf-miniapp:has(.evening-host) {
+  padding: 0 !important;
 }
 
 /* New Year nav — forest night + gold cream, scoped to evening pack only */
@@ -91,12 +111,19 @@
 }
 
 .evening-host__mount {
-  min-height: calc(100vh - 56px);
-  min-height: calc(100dvh - 56px);
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.evening-host__mount[hidden] {
+  display: none !important;
 }
 
 .evening-host__status {
-  margin: 24px 16px;
+  margin: 28px var(--evening-gutter);
   text-align: center;
   color: #efe7d8;
   font: 15px/1.45 system-ui, sans-serif;
@@ -104,4 +131,50 @@
 
 .evening-host__status--error {
   color: #ffd0c8;
+}
+
+/* Nested Year Review: consistent gutters + bottom breathing room (host already pads safe-area). */
+.evening-host .yr-shell {
+  margin-inline: var(--evening-gutter) !important;
+  padding-top: 6px !important;
+  padding-bottom: 20px !important;
+  box-sizing: border-box;
+}
+
+.evening-host .yr-cover,
+.evening-host .yr-deck,
+.evening-host .yr-question,
+.evening-host .yr-next,
+.evening-host .yr-actions,
+.evening-host .yr-play,
+.evening-host .yr-heading {
+  max-width: 100%;
+}
+
+@media (max-width: 540px) {
+  .evening-host {
+    --evening-gutter: 16px;
+  }
+
+  .evening-host .yr-question {
+    min-height: min(260px, 38vh) !important;
+    padding: 20px 16px !important;
+  }
+
+  .evening-host .yr-next {
+    margin-top: 14px !important;
+  }
+
+  .evening-host .yr-actions {
+    margin-top: 10px !important;
+    padding-bottom: 4px;
+  }
+
+  /* Nested Mystery / Snowflake shells: match collection gutter density. */
+  .evening-host .nym-shell,
+  .evening-host .lsf-shell {
+    width: min(560px, calc(100% - (var(--evening-gutter) * 2))) !important;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
 }

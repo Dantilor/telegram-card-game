@@ -19,6 +19,7 @@ import sledCover from './optimized/catalog-sled.webp'
 import mafiaShadowsHero from './optimized/catalog-mafia-shadows.webp'
 import doublesKeyart from './optimized/catalog-doubles.webp'
 import infectedCover from './optimized/catalog-infected.webp'
+import eveningUnderTheTreeCover from './optimized/catalog-evening-under-the-tree.webp'
 import homePickMafiaShadows from './optimized/home-pick-mafia-shadows.webp'
 import homePickDoubles from './optimized/home-pick-doubles.webp'
 import homePickInfected from './optimized/home-pick-infected.webp'
@@ -56,6 +57,7 @@ export const IMAGES: Record<string, ImageAsset> = {
   mafiaShadows: { png: mafiaShadowsHero },
   doubles: { png: doublesKeyart },
   infected: { png: infectedCover },
+  eveningUnderTheTree: { png: eveningUnderTheTreeCover },
   fireplaceScene: { png: fireplaceScene },
   adultMode: { png: adultMode },
   partyMode: { png: partyMode },

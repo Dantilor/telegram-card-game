@@ -18,6 +18,20 @@ function poolConfig(): pg.PoolConfig {
       ssl: { rejectUnauthorized: true, minVersion: 'TLSv1.2' },
     }
   }
+  // Local evening/dev only: allow plaintext Postgres on loopback when explicitly opted in.
+  // Production Timeweb paths still go through resolvePgPoolConfig (TLS required).
+  if ((process.env.GNH_LOCAL_DB || '').trim() === '1') {
+    try {
+      const parsed = new URL(connectionString)
+      const host = parsed.hostname
+      if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+        console.log('[DB] local plaintext mode', { host, database: parsed.pathname })
+        return { ...limits, connectionString, ssl: false }
+      }
+    } catch {
+      // fall through to secure resolver
+    }
+  }
   const resolved = resolvePgPoolConfig(process.env)
   console.log('[DB] config', {
     host: resolved.summary.host,

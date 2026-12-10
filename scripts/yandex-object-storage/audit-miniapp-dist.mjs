@@ -15,7 +15,8 @@ import {
 } from '../miniapp-production-config.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const distDir = path.resolve(root, process.argv[2] || 'dist')
+// Resolve relative paths against cwd (Actions quality job runs under srcbuild/).
+const distDir = path.resolve(process.argv[2] || 'dist')
 
 function fail(msg) {
   console.error('[yc-os-audit] FAIL:', msg)

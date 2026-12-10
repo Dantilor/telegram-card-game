@@ -17,10 +17,9 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const distDir = path.resolve(root, process.env.DIST_DIR || 'dist')
+// Resolve relative DIST_DIR against cwd so srcbuild/ and artifact layouts both work.
+const distDir = path.resolve(process.env.DIST_DIR || 'dist')
 const bucket = String(process.env.YC_S3_BUCKET || 'gamenight-miniapp-test').trim()
 const endpoint = String(process.env.YC_S3_ENDPOINT || 'https://storage.yandexcloud.net').replace(/\/$/, '')
 const region = String(process.env.YC_S3_REGION || 'ru-central1').trim()

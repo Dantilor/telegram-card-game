@@ -318,6 +318,13 @@
         ${final ? '' : state.host ? '<button class="primary" data-op="next">Следующий раунд</button>' : '<p class="spectator-note">Ждём ведущего</p>'}
       </section>${scoreboard()}</div>`;
     }
+    function bumpScreenEnter(id) {
+      if (screen.dataset.screen === id) return;
+      screen.dataset.screen = id;
+      screen.classList.remove('evening-screen-enter');
+      void screen.offsetWidth;
+      screen.classList.add('evening-screen-enter');
+    }
     function render() {
       if (!onGameRoute()) {
         root.hidden = !showCatalog;
@@ -325,8 +332,15 @@
         return;
       }
       root.hidden = false;
-      if (!state) return entry();
+      if (!state) {
+        const id = `entry:${gate}`;
+        entry();
+        bumpScreenEnter(id);
+        return;
+      }
+      const id = state.stage === 'lobby' ? 'lobby' : state.stage === 'round' ? `round:${state.round}` : 'results';
       screen.innerHTML = state.stage === 'lobby' ? roomLobby() : state.stage === 'round' ? round() : results();
+      bumpScreenEnter(id);
       updateClock();
     }
     function updateClock() {

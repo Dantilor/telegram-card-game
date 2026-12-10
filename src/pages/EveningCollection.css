@@ -410,7 +410,7 @@ html:has(.evening-collection)::before {
 @media (prefers-reduced-motion: no-preference) {
   .evening-collection.game-page--enter .evening-collection__intro,
   .evening-collection.game-page--enter .evening-collection__card {
-    animation: evening-collection-in 0.28s ease both;
+    animation: evening-collection-in 0.22s ease both;
   }
 
   .evening-collection.game-page--enter .evening-collection__card:nth-child(1) {
@@ -429,7 +429,7 @@ html:has(.evening-collection)::before {
 @keyframes evening-collection-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

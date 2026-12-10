@@ -10,15 +10,19 @@ import {
   disposeEveningCollectionMusic,
   isEveningCollectionMusicPlaying,
   playEveningCollectionMusic,
+  readMusicPreference,
   stopEveningCollectionMusic,
+  tryResumeEveningCollectionMusic,
   writeMusicPreference,
 } from '../games/evening-under-the-tree/eveningCollectionMusic'
 import {
   applyEveningTelegramChrome,
   EVENING_TG_CHROME,
 } from '../games/evening-under-the-tree/eveningTelegramChrome'
+import { preloadEveningKeyArt } from '../games/evening-under-the-tree/preloadEveningArt'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
+import '../games/evening-under-the-tree/eveningMotion.css'
 import './EveningCollection.css'
 
 const ART = '/evening-under-the-tree/catalog/art'
@@ -60,22 +64,41 @@ const GAMES = [
  */
 export default function EveningUnderTheTreeLayout() {
   const handleBack = useBack('/games')
-  const [musicOn, setMusicOn] = useState(false)
+  const [musicOn, setMusicOn] = useState(() => isEveningCollectionMusicPlaying())
+  const [heroLoaded, setHeroLoaded] = useState(false)
+  const [artLoaded, setArtLoaded] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
-    // Never auto-resume after hub remount / leave — user enables via the button.
-    setMusicOn(false)
+    preloadEveningKeyArt()
     const releaseChrome = applyEveningTelegramChrome(EVENING_TG_CHROME.collection)
-    const onHide = () => stopEveningCollectionMusic()
+
+    const syncPlaying = () => setMusicOn(isEveningCollectionMusicPlaying())
+
+    // Resume if preferred (gesture may already have started play from catalog card).
+    if (readMusicPreference()) {
+      void tryResumeEveningCollectionMusic().then(syncPlaying)
+    } else {
+      setMusicOn(false)
+    }
+
+    const onHide = () => {
+      stopEveningCollectionMusic()
+      disposeEveningCollectionMusic()
+      setMusicOn(false)
+    }
     const onVis = () => {
-      if (document.visibilityState === 'hidden') stopEveningCollectionMusic()
+      if (document.visibilityState === 'hidden') {
+        stopEveningCollectionMusic()
+        setMusicOn(false)
+      }
     }
     window.addEventListener('pagehide', onHide)
     document.addEventListener('visibilitychange', onVis)
     return () => {
       window.removeEventListener('pagehide', onHide)
       document.removeEventListener('visibilitychange', onVis)
-      disposeEveningCollectionMusic()
+      // Leaving hub → stop playback but keep preference (resume on return).
+      stopEveningCollectionMusic()
       releaseChrome()
     }
   }, [])
@@ -90,8 +113,11 @@ export default function EveningUnderTheTreeLayout() {
     writeMusicPreference(true)
     const ok = await playEveningCollectionMusic()
     setMusicOn(ok)
-    // If WebView blocks play(), keep icon muted so the next tap retries cleanly.
   }, [musicOn])
+
+  const markArt = useCallback((id: string) => {
+    setArtLoaded((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+  }, [])
 
   return (
     <div
@@ -100,19 +126,30 @@ export default function EveningUnderTheTreeLayout() {
     >
       <div className="evening-collection__hero" aria-hidden>
         <img
-          className="evening-collection__hero-img"
+          className={`evening-collection__hero-img${heroLoaded ? ' is-loaded' : ''}`}
           src={HEADER}
           alt=""
           width={1586}
           height={992}
           decoding="async"
           fetchPriority="high"
+          onLoad={() => setHeroLoaded(true)}
+          ref={(img) => {
+            if (img?.complete) setHeroLoaded(true)
+          }}
         />
         <div className="evening-collection__hero-fade" />
       </div>
 
       <div className="game-page__top evening-collection__top">
-        <HomeButton className="game-page__nav-btn" to="/games" />
+        <HomeButton
+          className="game-page__nav-btn"
+          to="/games"
+          onBeforeNavigate={() => {
+            stopEveningCollectionMusic()
+            return false
+          }}
+        />
         <button
           type="button"
           className="btn btn--ghost home-btn game-page__nav-btn evening-collection__sound"
@@ -122,7 +159,13 @@ export default function EveningUnderTheTreeLayout() {
         >
           <Icon name={musicOn ? 'volume' : 'volume-off'} size="sm" />
         </button>
-        <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+        <BackButton
+          onClick={() => {
+            stopEveningCollectionMusic()
+            handleBack()
+          }}
+          className="game-page__nav-btn game-page__back"
+        />
       </div>
 
       <header className="evening-collection__intro">
@@ -148,9 +191,16 @@ export default function EveningUnderTheTreeLayout() {
             }}
           >
             <div
-              className="evening-collection__art"
+              className={`evening-collection__art${artLoaded[game.id] ? ' is-loaded' : ''}`}
               style={{ ['--ec-art' as string]: `url('${game.art}')` }}
               aria-hidden
+              ref={(node) => {
+                if (!node || artLoaded[game.id]) return
+                const probe = new Image()
+                probe.onload = () => markArt(game.id)
+                probe.src = game.art
+                if (probe.complete) markArt(game.id)
+              }}
             />
             <div className="evening-collection__body">
               <span className="evening-collection__tag">{game.tag}</span>

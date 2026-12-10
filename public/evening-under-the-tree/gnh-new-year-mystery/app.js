@@ -387,8 +387,15 @@
       const messageScroll = oldMessages?.scrollTop
       const atBottom = oldMessages && oldMessages.scrollHeight - oldMessages.clientHeight - messageScroll < 12
       if (state?.stage === 4 && tab === 'personal') tab = 'board'
-      app.dataset.screen = !state ? 'entry' : state.stage === -1 ? 'lobby' : state.stage === 5 ? 'results' : 'game'
+      const nextScreen = !state ? `entry:${gate}` : state.stage === -1 ? 'lobby' : state.stage === 5 ? 'results' : `game:${state.stage}`
+      const screenChanged = app.dataset.screen !== nextScreen
+      app.dataset.screen = nextScreen
       app.innerHTML = state ? (state.stage === -1 ? lobby() : state.stage === 5 ? results() : game()) : entry()
+      if (screenChanged) {
+        app.classList.remove('evening-screen-enter')
+        void app.offsetWidth
+        app.classList.add('evening-screen-enter')
+      }
       if (focusKey) {
         const target = [...app.querySelectorAll('input')].find(e => e.name === focusKey && (e.type !== 'radio' || e.value === focused.value))
         target?.focus({preventScroll: true})

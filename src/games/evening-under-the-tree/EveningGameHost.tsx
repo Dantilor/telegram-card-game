@@ -11,6 +11,7 @@ import {
 } from './eveningTelegramChrome'
 import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
+import './eveningMotion.css'
 
 type Props = {
   title: string
@@ -88,7 +89,11 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
           {error || 'Ошибка загрузки'}
         </p>
       ) : null}
-      <div className="evening-host__mount" ref={mountRef} hidden={status !== 'ready'} />
+      <div
+        className={`evening-host__mount${status === 'ready' ? ' evening-mount--ready' : ''}`}
+        ref={mountRef}
+        hidden={status !== 'ready'}
+      />
     </div>
   )
 }

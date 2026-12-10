@@ -13,6 +13,7 @@ import GamesPageHeader from '../components/GamesPageHeader'
 import CatalogTabs from '../components/CatalogTabs'
 import SmartImage from '../components/SmartImage'
 import { formatGameTags } from '../utils/gameTags'
+import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-the-tree/eveningCollectionMusic'
 import './Games.css'
 
 const HERO_GAME_ID = 'card'
@@ -152,6 +153,7 @@ function Games() {
           badge="3 ИГРЫ"
           badgeVariant="season"
           showChevron
+          onNavigate={unlockEveningCollectionMusicFromGesture}
         />
       )}
       {heroGame && (

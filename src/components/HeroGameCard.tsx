@@ -13,6 +13,8 @@ type Props = {
   badgeVariant?: 'hit' | 'new' | 'season'
   position?: 'top' | 'bottom'
   showChevron?: boolean
+  /** Runs inside the click gesture (e.g. unlock evening hub music for autoplay). */
+  onNavigate?: () => void
 }
 
 export default function HeroGameCard({
@@ -23,6 +25,7 @@ export default function HeroGameCard({
   badgeVariant = 'hit',
   position = 'top',
   showChevron = false,
+  onNavigate,
 }: Props) {
   const hasImage = 'image' in game && game.image
   const imageSrc = hasImage ? game.image! : ''
@@ -72,12 +75,17 @@ export default function HeroGameCard({
     </>
   )
 
+  const handleClick = () => {
+    onNavigate?.()
+    hapticSelection()
+  }
+
   if (isLocked) {
     return (
       <Link
         to={to}
         className={cardClass}
-        onClick={() => hapticSelection()}
+        onClick={handleClick}
       >
         {cardContent}
       </Link>
@@ -88,7 +96,7 @@ export default function HeroGameCard({
     <Link
       to={to}
       className={cardClass}
-      onClick={() => hapticSelection()}
+      onClick={handleClick}
     >
       {cardContent}
     </Link>

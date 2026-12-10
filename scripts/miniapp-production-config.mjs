@@ -17,13 +17,18 @@ export const MINIAPP_PROD_STATIC_URL = `${MINIAPP_PROD_STATIC_ORIGIN}/`
 export const MINIAPP_PROD_S3_BUCKET = 'gamenight-miniapp-test'
 
 /**
- * Only these source commits may be built/published by the Yandex prod workflow
+ * Only these source commits may be built/published via workflow_dispatch
  * until the allow-list is updated in an explicit release PR.
  * Live production frontend (2026-12-10): cold-start opt on acbbee08 tip.
+ *
+ * Auto-deploy push gate uses MINIAPP_PROD_DEPLOY_BRANCH instead (see below).
  */
 export const MINIAPP_PROD_ALLOWED_SOURCE_SHAS = [
   '03f691b62b005d0c9a0d7c3e145f275f2a544cc7',
 ]
+
+/** Protected production branch for push-triggered Yandex Mini App deploys. */
+export const MINIAPP_PROD_DEPLOY_BRANCH = 'prod/miniapp'
 
 export function isAllowedMiniappSourceSha(value) {
   const raw = String(value ?? '').trim().toLowerCase()
@@ -31,6 +36,17 @@ export function isAllowedMiniappSourceSha(value) {
   return MINIAPP_PROD_ALLOWED_SOURCE_SHAS.some(
     (allowed) => allowed === raw || allowed.startsWith(raw) || raw.startsWith(allowed)
   )
+}
+
+/**
+ * Push auto-deploy is allowed only from the protected prod branch.
+ * workflow_dispatch continues to use the SHA allow-list (or this branch tip).
+ */
+export function isMiniappProdDeployBranch(refOrBranch) {
+  const raw = String(refOrBranch ?? '')
+    .trim()
+    .replace(/^refs\/heads\//, '')
+  return raw === MINIAPP_PROD_DEPLOY_BRANCH
 }
 
 /**

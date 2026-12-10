@@ -164,7 +164,8 @@ html:has(.evening-collection)::before {
   min-height: 180px;
   max-height: 320px;
   pointer-events: none;
-  background: #1c1738;
+  /* Match page field so the hero bottom edge never flashes dark purple/gray. */
+  background: var(--ec-page);
   overflow: hidden;
 }
 
@@ -174,6 +175,25 @@ html:has(.evening-collection)::before {
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  /* Dissolve art into page field — removes hard crop line at hero bottom. */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 42%,
+    rgba(0, 0, 0, 0.85) 58%,
+    rgba(0, 0, 0, 0.45) 74%,
+    rgba(0, 0, 0, 0.12) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 42%,
+    rgba(0, 0, 0, 0.85) 58%,
+    rgba(0, 0, 0, 0.45) 74%,
+    rgba(0, 0, 0, 0.12) 88%,
+    transparent 100%
+  );
 }
 
 .evening-collection__hero-fade {
@@ -181,17 +201,13 @@ html:has(.evening-collection)::before {
   left: 0;
   right: 0;
   bottom: -1px;
-  /* Long soft wash — avoids a hard illustration / lavender seam under the title */
-  height: 78%;
+  /* Minimal top of wash — art already dissolves via mask into --ec-page. */
+  height: 55%;
   background: linear-gradient(
     180deg,
     rgba(238, 229, 250, 0) 0%,
-    rgba(238, 229, 250, 0.05) 18%,
-    rgba(238, 229, 250, 0.22) 38%,
-    rgba(238, 229, 250, 0.48) 58%,
-    rgba(238, 229, 250, 0.78) 78%,
-    rgba(238, 229, 250, 0.95) 92%,
-    var(--ec-page) 100%
+    rgba(238, 229, 250, 0.35) 55%,
+    #eee5fa 100%
   );
   pointer-events: none;
 }
@@ -242,17 +258,22 @@ html:has(.evening-collection)::before {
   filter: drop-shadow(0 0 6px rgba(255, 210, 140, 0.45));
 }
 
-.evening-collection__intro p {
+/*
+ * Beat theme.css `html[data-theme] .app p { color: var(--text) }` (0,2,2).
+ * Subtitle sits on the lavender wash — pack ink for readable contrast.
+ */
+html[data-theme] #root .evening-collection.evening-host .evening-collection__intro > p {
   margin: 0 auto;
   max-width: min(42ch, 92%);
   font-size: clamp(0.84rem, 3.2vw, 0.98rem);
-  line-height: 1.4;
-  color: #ffeeda;
-  font-weight: 500;
+  line-height: 1.45;
+  /* !important: App.css theme `p { color: var(--text) }` otherwise wins cascade order. */
+  color: #2a2438 !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-align: center;
-  text-shadow:
-    0 1px 0 rgba(30, 15, 50, 0.5),
-    0 2px 8px rgba(20, 10, 40, 0.55);
+  text-wrap: balance;
+  text-shadow: none !important;
 }
 
 .evening-collection__list {
@@ -284,9 +305,10 @@ html:has(.evening-collection)::before {
   text-decoration: none;
   color: var(--ec-text);
   background: var(--ec-panel);
-  box-shadow: 0 6px 18px rgba(48, 32, 78, 0.16);
+  /* No drop-shadow on lavender — purple-tinted shadows read as gray halos. */
+  box-shadow: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease;
 }
 
 .evening-collection__card--mystery {
@@ -388,7 +410,6 @@ html:has(.evening-collection)::before {
 @media (hover: hover) and (pointer: fine) {
   .evening-collection__card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(48, 32, 78, 0.22);
   }
 }
 

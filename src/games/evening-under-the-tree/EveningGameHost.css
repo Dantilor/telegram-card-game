@@ -1,6 +1,15 @@
+/*
+ * Drop App.css Telegram-header offset for evening routes.
+ * Scene art on html::before must reach y=0; nav uses host/nav safe-area once.
+ */
+.app:has(.evening-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 /* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
-.evening-host {
-  --evening-gutter: clamp(16px, 4.5vw, 22px);
+.evening-host.game-page {
+  --evening-gutter: 16px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -13,10 +22,12 @@
   max-height: 100vh;
   max-height: 100dvh;
   max-height: 100svh;
-  padding-top: max(10px, env(safe-area-inset-top, 0px));
-  padding-right: max(0px, env(safe-area-inset-right, 0px));
-  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
-  padding-left: max(0px, env(safe-area-inset-left, 0px));
+  /*
+   * Beat GamePageShell `.game-page { padding: 0 … }` shorthand (same element).
+   * Host owns safe-area once — nested games must not add another inset.
+   */
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(0px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px)) !important;
   box-sizing: border-box;
   overflow: hidden;
   overflow-x: hidden;
@@ -114,9 +125,13 @@ body.lsf-miniapp:has(.evening-host) {
 }
 
 /*
- * Mystery: paint the full host (safe-area + Home/Back) with lobby night so light
- * app themes cannot leave a white strip above the game scene.
+ * Background architecture (one continuous composition per screen):
+ * - html::before = sole full-bleed scene art (covers safe-area / Telegram chrome zone)
+ * - .evening-host = transparent (no second copy of the art)
+ * - nested game layers that also painted the scene art are disabled below
  */
+
+/* ——— Mystery: keep proven lobby-night framing ——— */
 html:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
   --app-page-bg-color: #12151f;
   --app-page-bg-image: none;
@@ -130,23 +145,21 @@ html:has(.evening-host[data-evening-game='Кто украл Новый год?']
   background-size: cover !important;
   background-position: center top !important;
   background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
+  /* ::before is already position:fixed — avoid iOS double-fixed seams */
+  background-attachment: scroll !important;
 }
 
 .evening-host[data-evening-game='Кто украл Новый год?'] {
-  background-color: #12151f;
-  background-image:
-    linear-gradient(180deg, #0e121acc 0%, #12151f40 28%, #12151fd0 100%),
-    url('/evening-under-the-tree/gnh-new-year-mystery/assets/lobby-night.webp');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
+  background: transparent;
 }
 
-/*
- * Last Snowflake: same full-bleed pattern as Mystery — original winter.webp tree
- * covers safe-area + Home/Back so light app themes cannot leave a white strip.
- */
+/* Nested Mystery full-bleed ::before would duplicate the same art → seams. */
+.evening-host[data-evening-game='Кто украл Новый год?'] .nym::before {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* ——— Snowflake: restore original winter.webp framing (tree @ ~53%) ——— */
 html:has(.evening-host[data-evening-game='Последняя снежинка']) {
   --app-page-bg-color: #102e2a;
   --app-page-bg-image: none;
@@ -154,31 +167,50 @@ html:has(.evening-host[data-evening-game='Последняя снежинка'])
 
 html:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
   background-color: #102e2a !important;
+  /* Match original .forest-setting: tree sits on the right of winter.webp */
   background-image:
-    linear-gradient(180deg, #0a2420cc 0%, #102e2a44 34%, #102e2acc 100%),
+    linear-gradient(90deg, #092d2940, transparent 58%),
     url('/evening-under-the-tree/last-snowflake/winter.webp') !important;
   background-size: cover !important;
-  background-position: center top !important;
+  background-position: center 53% !important;
   background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
+  background-attachment: scroll !important;
+}
+
+/* Mobile: same shift as last-snowflake/style.css (@media max-width:760px → 88% center) */
+@media (max-width: 760px) {
+  html:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
+    background-position: 88% 53% !important;
+  }
 }
 
 .evening-host[data-evening-game='Последняя снежинка'] {
-  background-color: #102e2a;
-  background-image:
-    linear-gradient(180deg, #0a2420cc 0%, #102e2a40 28%, #102e2ad0 100%),
-    url('/evening-under-the-tree/last-snowflake/winter.webp');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
+  background: transparent;
 }
 
-/* Nested forest layer stays aligned to the same tree art (no second safe-area pad). */
+/* Nested forest-setting must not repaint winter.webp (was the horizontal seam). */
 .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
-  background:
-    linear-gradient(90deg, #092d2940, transparent 58%),
-    url('/evening-under-the-tree/last-snowflake/winter.webp') center top / cover no-repeat,
-    #143930;
+  background: transparent !important;
+}
+
+.evening-host[data-evening-game='Последняя снежинка'] .lsf:not(:has(.snow-hero)) .forest-setting::after {
+  background: linear-gradient(0deg, #102a2666, transparent 76%);
+}
+
+/* ——— Year Review: solid paper field (no scene tile) ——— */
+html:has(.evening-host[data-evening-game='Итоги года']) {
+  --app-page-bg-color: #f8f4e9;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Итоги года'])::before {
+  background-color: #f8f4e9 !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+.evening-host[data-evening-game='Итоги года'] {
+  background: transparent;
 }
 
 .evening-host__mount {
@@ -197,6 +229,13 @@ html:has(.evening-host[data-evening-game='Последняя снежинка'])
 
 .evening-host__mount[hidden] {
   display: none !important;
+}
+
+.evening-host__game-root {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
 }
 
 .evening-host__status {
@@ -299,7 +338,7 @@ html:has(.evening-host[data-evening-game='Последняя снежинка'])
 
 @media (max-width: 540px) {
   .evening-host {
-    --evening-gutter: clamp(16px, 4.8vw, 20px);
+    --evening-gutter: 16px;
   }
 
   .evening-host .yr-question {

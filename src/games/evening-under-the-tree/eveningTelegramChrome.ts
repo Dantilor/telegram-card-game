@@ -7,8 +7,10 @@ import { applyTelegramColorsRetry } from '../../lib/telegramTheme'
 
 export const EVENING_TG_CHROME = {
   snowflake: { header: '#12342f', background: '#102e2a' },
-  /** Winter-sky top of collection art */
-  collection: { header: '#2a2148', background: '#2a2148' },
+  /** Night-sky top of winter-header art */
+  collection: { header: '#1c1738', background: '#1c1738' },
+  mystery: { header: '#191724', background: '#191724' },
+  yearReview: { header: '#f8f4e9', background: '#f8f4e9' },
 } as const
 
 type Chrome = { header: string; background: string }

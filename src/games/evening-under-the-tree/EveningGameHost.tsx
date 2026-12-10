@@ -39,10 +39,16 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
   }, [])
 
   useEffect(() => {
-    // Snowflake: dark Telegram chrome immediately (CSS covers the strip; colors for icons).
-    // Mystery already paints its own chrome in game JS — leave it alone.
-    if (title !== 'Последняя снежинка') return
-    return applyEveningTelegramChrome(EVENING_TG_CHROME.snowflake)
+    // Match Telegram header/bg to the active evening screen (restore on leave).
+    if (title === 'Последняя снежинка') {
+      return applyEveningTelegramChrome(EVENING_TG_CHROME.snowflake)
+    }
+    if (title === 'Кто украл Новый год?') {
+      return applyEveningTelegramChrome(EVENING_TG_CHROME.mystery)
+    }
+    if (title === 'Итоги года') {
+      return applyEveningTelegramChrome(EVENING_TG_CHROME.yearReview)
+    }
   }, [title])
 
   useEffect(() => {
@@ -69,7 +75,10 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
       } catch {
         /* ignore */
       }
-      if (mountRef.current) mountRef.current.innerHTML = ''
+      if (mountRef.current) {
+        mountRef.current.innerHTML = ''
+        mountRef.current.className = 'evening-host__game-root'
+      }
     }
   }, [load, mount])
 
@@ -89,11 +98,17 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
           {error || 'Ошибка загрузки'}
         </p>
       ) : null}
+      {/*
+        Outer shell owns React classNames (ready animation).
+        Inner node is the game mount root — games add .nym/.lsf here and must not
+        be overwritten when status flips to ready.
+      */}
       <div
         className={`evening-host__mount${status === 'ready' ? ' evening-mount--ready' : ''}`}
-        ref={mountRef}
         hidden={status !== 'ready'}
-      />
+      >
+        <div className="evening-host__game-root" ref={mountRef} />
+      </div>
     </div>
   )
 }

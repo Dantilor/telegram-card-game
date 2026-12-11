@@ -267,6 +267,52 @@
   max-width: 20rem;
 }
 
+/* Mobile: compact, even rhythm — no cramped stack */
+@media (max-width: 900px) {
+  .games-catalog-toolbar {
+    gap: 0.62rem;
+    margin: 0 0 0.85rem;
+  }
+
+  .games-catalog-toolbar .catalog-tabs__group {
+    max-width: min(17.5rem, 100%);
+    height: 2.55rem;
+  }
+
+  .games-catalog-toolbar .catalog-tabs__btn {
+    min-height: 2.55rem;
+    padding-inline: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .web-catalog-filters {
+    gap: 0.55rem;
+  }
+
+  .web-catalog-filters__search-field {
+    height: 2.45rem;
+    min-height: 2.45rem;
+  }
+
+  .web-catalog-filters__chips {
+    gap: 0.4rem;
+    padding: 0.1rem 0 0.15rem;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.4rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.4rem), transparent 100%);
+  }
+
+  .web-catalog-filters__chip {
+    min-height: 2.15rem;
+    height: 2.15rem;
+    padding: 0 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .web-catalog-filters__meta {
+    margin-top: 0.1rem;
+  }
+}
+
 /* Desktop: one row — tabs | chips (scroll) | search */
 @media (min-width: 901px) {
   .games-catalog-toolbar {

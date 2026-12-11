@@ -431,19 +431,86 @@ html[data-gnh-shell='web'] .evening-host.game-page .evening-host__game-root {
   background: transparent !important;
 }
 
-/* Desktop: comfortable Year Review question width */
+/* Desktop: focused Year Review composition (not stretched full-bleed).
+ * Note: primary CTA is `<a class="yr-button yr-primary yr-next">` (classes on same node). */
 @media (min-width: 900px) {
-  html[data-gnh-shell='web'] .evening-host .yr-question,
-  html[data-gnh-shell='web'] .evening-host .yr-play,
-  html[data-gnh-shell='web'] .evening-host .yr-next,
-  html[data-gnh-shell='web'] .evening-host .yr-actions {
-    max-width: 720px;
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Итоги года'] .evening-host__mount {
+    max-width: 640px;
     margin-inline: auto;
+    width: 100%;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-play,
+  html[data-gnh-shell='web'] .evening-host .yr-question,
+  html[data-gnh-shell='web'] .evening-host .yr-play-head,
+  html[data-gnh-shell='web'] .evening-host .yr-actions,
+  html[data-gnh-shell='web'] .evening-host a.yr-button.yr-primary.yr-next,
+  html[data-gnh-shell='web'] .evening-host .yr-button.yr-primary.yr-next {
+    max-width: 520px;
+    margin-inline: auto;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   html[data-gnh-shell='web'] .evening-host .yr-decks {
     max-width: 960px;
     margin-inline: auto;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-question {
+    min-height: 300px;
+    padding: 40px 36px;
+    box-shadow:
+      0 12px 32px rgba(25, 60, 48, 0.12),
+      0 4px 0 -1px var(--tint, #f3e7d2),
+      0 5px 0 -1px var(--edge, #c9b89a);
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-question h2 {
+    font-size: clamp(1.7rem, 2vw, 2.2rem);
+    line-height: 1.28;
+  }
+
+  html[data-gnh-shell='web'] .evening-host a.yr-button.yr-primary.yr-next,
+  html[data-gnh-shell='web'] .evening-host .yr-button.yr-primary.yr-next {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    min-height: 54px !important;
+    font-size: 1.06rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em;
+    border-radius: 14px !important;
+    box-shadow:
+      0 1px 0 rgba(255, 244, 217, 0.22) inset,
+      0 10px 22px rgba(25, 60, 48, 0.24) !important;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+    justify-content: center;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-actions .yr-button {
+    flex: 0 1 auto;
+    min-width: 11rem;
+    min-height: 46px !important;
+    padding-inline: 1.1rem !important;
+    font-weight: 650 !important;
+    border: 1.5px solid rgba(25, 60, 48, 0.28) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 250, 240, 0.85) !important;
+    color: #193c30 !important;
+    -webkit-text-fill-color: #193c30 !important;
+    opacity: 1 !important;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-actions .yr-button:disabled {
+    opacity: 0.4 !important;
+    border-color: rgba(25, 60, 48, 0.16) !important;
   }
 
   html[data-gnh-shell='web'] .evening-host[data-evening-game='Кто украл Новый год?'] .evening-host__mount,

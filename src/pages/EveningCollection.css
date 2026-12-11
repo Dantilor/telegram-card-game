@@ -544,9 +544,13 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
   }
 
   html[data-gnh-shell='web'] .evening-collection__hero {
-    max-height: min(30vh, 280px);
-    min-height: 180px;
-    height: auto;
+    height: min(34vh, 320px);
+    min-height: 220px;
+    max-height: 340px;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__hero-img {
+    object-position: center 28%;
   }
 
   html[data-gnh-shell='web'] .evening-collection__intro {
@@ -568,11 +572,11 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
     max-width: none;
-    gap: 20px;
-    align-items: start;
+    gap: 18px;
+    align-items: stretch;
     align-content: start;
     align-self: start;
-    margin-top: 28px;
+    margin-top: 26px;
     padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
     min-height: 0;
     overflow: visible;
@@ -580,7 +584,7 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
 
   html[data-gnh-shell='web'] .evening-collection__card {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto 1fr;
     min-height: 0;
     max-height: none;
     height: auto !important;
@@ -591,24 +595,37 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
     height: auto;
     min-height: 0;
     aspect-ratio: 4 / 3;
-    background-position: center 30%;
+    background-position: center 32%;
     background-size: cover;
   }
 
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__art {
+    /* Keep vinyl / suitcase crown in frame (Year Review cover). */
+    background-position: center 18%;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--mystery .evening-collection__art {
+    background-position: center 40%;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--snow .evening-collection__art {
+    background-position: center 36%;
+  }
+
   html[data-gnh-shell='web'] .evening-collection__body {
-    padding: 16px 18px 18px;
-    gap: 0.4rem;
+    padding: 14px 16px 16px;
+    gap: 0.35rem;
     justify-content: flex-start;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
   }
 
   html[data-gnh-shell='web'] .evening-collection__body h2 {
-    font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+    font-size: clamp(1.18rem, 1.45vw, 1.42rem);
   }
 
   html[data-gnh-shell='web'] .evening-collection__body p {
-    font-size: clamp(0.88rem, 1.05vw, 1rem);
-    opacity: 0.92;
+    font-size: clamp(0.84rem, 1vw, 0.95rem);
+    opacity: 0.9;
   }
 }
 
@@ -646,5 +663,9 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
 
   html[data-gnh-shell='web'] .evening-collection__top {
     margin-inline: var(--ec-pad);
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__art {
+    background-position: center 16%;
   }
 }

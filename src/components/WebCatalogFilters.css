@@ -264,7 +264,71 @@
 
 .games-catalog-toolbar .catalog-tabs__group {
   width: 100%;
-  max-width: 20rem;
+  max-width: 100%;
+}
+
+/* Mobile: full-width 50/50 tabs (beat inside-bridge inline-flex), compact search + chips */
+@media (max-width: 900px) {
+  .games-catalog-toolbar {
+    gap: 0.62rem;
+    margin: 0 0 0.85rem;
+  }
+
+  html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-catalog-toolbar .catalog-tabs,
+  html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-catalog-toolbar .catalog-tabs__group,
+  .games-catalog-toolbar .catalog-tabs,
+  .games-catalog-toolbar .catalog-tabs__group {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-catalog-toolbar .catalog-tabs__group,
+  .games-catalog-toolbar .catalog-tabs__group {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.3rem !important;
+    height: auto;
+    min-height: 2.55rem;
+    box-sizing: border-box;
+  }
+
+  html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-catalog-toolbar .catalog-tabs__btn,
+  .games-catalog-toolbar .catalog-tabs__btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 2.55rem;
+    height: 100%;
+    padding-inline: 0.75rem !important;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+  }
+
+  .web-catalog-filters {
+    gap: 0.55rem;
+  }
+
+  .web-catalog-filters__search-field {
+    height: 2.45rem;
+    min-height: 2.45rem;
+  }
+
+  .web-catalog-filters__chips {
+    gap: 0.4rem;
+    padding: 0.1rem 0 0.15rem;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.4rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.4rem), transparent 100%);
+  }
+
+  .web-catalog-filters__chip {
+    min-height: 2.15rem;
+    height: 2.15rem;
+    padding: 0 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .web-catalog-filters__meta {
+    margin-top: 0.1rem;
+  }
 }
 
 /* Desktop: one row — tabs | chips (scroll) | search */

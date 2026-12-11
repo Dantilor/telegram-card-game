@@ -525,15 +525,14 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
   }
 }
 
-/* WEB desktop: content-sized 3-up cards (max 1200px), space below is OK.
- * Beat EveningWebIsolation `content > .evening-collection… { max-width: none !important }`. */
+/* WEB desktop: full-bleed winter hero; cards centered ≤1200px. */
 @media (min-width: 900px) {
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page,
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page:not(.play-page):not(.premium-page),
   html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
-    max-width: 1200px !important;
+    max-width: none !important;
     width: 100% !important;
-    margin-inline: auto !important;
+    margin-inline: 0 !important;
     --ec-pad: 24px;
     --ec-gap: 20px;
     grid-template-rows: auto auto auto;
@@ -544,13 +543,32 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
   }
 
   html[data-gnh-shell='web'] .evening-collection__hero {
-    max-height: min(30vh, 280px);
-    min-height: 180px;
-    height: auto;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-width: 100%;
+    margin-left: calc(50% - 50vw);
+    height: min(38vh, 360px);
+    min-height: 240px;
+    max-height: 400px;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__hero-img {
+    object-fit: cover;
+    /* Keep town + lantern in frame; lilac fade stays near the bottom edge. */
+    object-position: center 35%;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__top,
+  html[data-gnh-shell='web'] .evening-collection__intro,
+  html[data-gnh-shell='web'] .evening-collection__list {
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+    box-sizing: border-box;
   }
 
   html[data-gnh-shell='web'] .evening-collection__intro {
-    max-width: min(720px, 100%);
     padding-bottom: 0;
   }
 
@@ -567,12 +585,12 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: none;
-    max-width: none;
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
     align-content: start;
     align-self: start;
     margin-top: 28px;
+    padding-inline: var(--ec-pad);
     padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
     min-height: 0;
     overflow: visible;
@@ -580,7 +598,7 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
 
   html[data-gnh-shell='web'] .evening-collection__card {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto minmax(7.5rem, auto);
     min-height: 0;
     max-height: none;
     height: auto !important;
@@ -591,30 +609,52 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
     height: auto;
     min-height: 0;
     aspect-ratio: 4 / 3;
-    background-position: center 30%;
+    background-position: center 32%;
     background-size: cover;
   }
 
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__art {
+    background-position: center 18%;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--mystery .evening-collection__art {
+    background-position: center 40%;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--snow .evening-collection__art {
+    background-position: center 36%;
+  }
+
   html[data-gnh-shell='web'] .evening-collection__body {
-    padding: 16px 18px 18px;
-    gap: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+    gap: 0.35rem;
     justify-content: flex-start;
-    flex: 0 0 auto;
+    min-height: 7.5rem;
+    flex: 1 1 auto;
   }
 
   html[data-gnh-shell='web'] .evening-collection__body h2 {
-    font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+    font-size: clamp(1.18rem, 1.45vw, 1.42rem);
   }
 
   html[data-gnh-shell='web'] .evening-collection__body p {
-    font-size: clamp(0.88rem, 1.05vw, 1rem);
-    opacity: 0.92;
+    font-size: clamp(0.84rem, 1vw, 0.95rem);
+    opacity: 0.9;
   }
-}
 
-@media (min-width: 1280px) {
-  html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
-    max-width: 1200px;
+  /* Year Review cream card — keep tag/text readable */
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__tag {
+    background: #ac4228;
+    color: #fff8f0;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__body,
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__body h2,
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__body p {
+    color: #1d3328;
+    -webkit-text-fill-color: #1d3328;
   }
 }
 
@@ -646,5 +686,9 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
 
   html[data-gnh-shell='web'] .evening-collection__top {
     margin-inline: var(--ec-pad);
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__card--year .evening-collection__art {
+    background-position: center 16%;
   }
 }

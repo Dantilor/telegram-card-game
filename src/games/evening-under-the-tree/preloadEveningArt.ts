@@ -2,6 +2,8 @@
 
 const KEY_ART = [
   '/evening-under-the-tree/catalog/art/winter-header.webp',
+  '/evening-under-the-tree/catalog/art/winter-header-desktop.webp',
+  '/evening-under-the-tree/catalog/art/window-desktop.webp',
   '/evening-under-the-tree/catalog/art/mystery.webp',
   '/evening-under-the-tree/catalog/art/snowflake.webp',
   '/evening-under-the-tree/catalog/art/year-review.webp',

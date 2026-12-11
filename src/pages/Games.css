@@ -559,16 +559,19 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   border-radius: calc(1rem - 1.5px) calc(1rem - 1.5px) 0 0;
 }
 
-/* WEB hero grid caps beat the standalone billboard aspect rules above. */
+/*
+ * WEB hero grid: keep native 716/307 frame (not flattened 168px strips).
+ * Fixed short heights cropped Evening / Year-review key subjects on desktop.
+ */
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
-  height: min(42vw, 168px) !important;
-  max-height: 168px !important;
+  height: auto !important;
+  max-height: none !important;
   min-height: 0 !important;
-  aspect-ratio: auto !important;
+  aspect-ratio: 716 / 307 !important;
 }
 
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__picture,
@@ -581,9 +584,9 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
 
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
-  /* Box matches file ratio → cover fills edges without stretch or letterbox. */
+  /* Prefer sill + key + vinyl (Year Review cue) over empty sky crop. */
   object-fit: cover !important;
-  object-position: center center !important;
+  object-position: 50% 58% !important;
   transform: none !important;
   width: 100% !important;
   height: 100% !important;
@@ -591,12 +594,24 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   max-height: none !important;
 }
 
-/* Desktop: keep native file ratio (full sill). Cap only via card width, not fixed height. */
-@media (min-width: 1024px) {
-  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
-    aspect-ratio: 716 / 307 !important;
+/*
+ * WEB desktop (≥900): shared 8:3 hero frame so Evening (window-desktop)
+ * and GameNight Cards stay equal height; art fills without letterbox.
+ */
+@media (min-width: 900px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top a.hero-game-card .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media {
+    aspect-ratio: 8 / 3 !important;
     height: auto !important;
     max-height: none !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .hero-game-card__responsive-art,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .hero-game-card__responsive-art > img,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+    object-fit: cover !important;
+    object-position: center center !important;
   }
 }
 
@@ -622,7 +637,9 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art > img,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art,
-html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art > img {
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art > img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/evening-under-the-tree'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/evening-under-the-tree'] .hero-game-card__responsive-art > img {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -842,6 +859,17 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .games-pag
   padding-inline: clamp(0.75rem, 2vw, 1.25rem);
 }
 
+/* WEB mobile: tighten page header so tabs/search/filters sit closer. */
+@media (max-width: 900px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-page-header {
+    margin: 0.15rem 0 0.7rem;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-page-header__title {
+    font-size: clamp(1.4rem, 6.4vw, 1.85rem);
+  }
+}
+
 /* Uniform 16–20px rhythm between hero rows and grid cards (WEB catalog only). */
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes {
   gap: 18px;
@@ -864,19 +892,19 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-gr
   gap: 18px;
 }
 
-/* Cap hero media so a single card never fills the viewport height. */
+/* Keep native cover ratio — never flatten heroes into short strips. */
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
-  height: min(42vw, 200px) !important;
-  max-height: 200px !important;
-  aspect-ratio: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 716 / 307 !important;
 }
 
 @media (min-width: 768px) and (max-width: 899px) {
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href] .hero-game-card__media {
-    height: 180px !important;
-    max-height: 180px !important;
-    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 716 / 307 !important;
   }
 }
 
@@ -884,7 +912,7 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-he
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 20px;
     align-items: stretch;
   }
 
@@ -893,11 +921,20 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-he
     height: 100%;
   }
 
-  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
-  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href] .hero-game-card__media {
-    height: 168px !important;
-    max-height: 168px !important;
-    aspect-ratio: auto !important;
+  /* Top row: shared 8:3 so Evening window-desktop + Cards match height. */
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top a.hero-game-card .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top a.hero-game-card[href] .hero-game-card__media {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 8 / 3 !important;
+  }
+
+  /* Bottom featured row keeps the prior catalog frame. */
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--bottom a.hero-game-card .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--bottom a.hero-game-card[href] .hero-game-card__media {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 716 / 307 !important;
   }
 
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
@@ -908,16 +945,23 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-he
 
 @media (min-width: 1200px) {
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .games-page {
-    max-width: min(1280px, 100%) !important;
+    max-width: min(1200px, 100%) !important;
   }
 
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 
-  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
-    height: 188px !important;
-    max-height: 188px !important;
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top .hero-game-card .hero-game-card__media {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 8 / 3 !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--bottom .hero-game-card .hero-game-card__media {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 716 / 307 !important;
   }
 }
 
@@ -946,8 +990,13 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-he
   }
 
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
-    height: min(48vw, 168px) !important;
-    max-height: 168px !important;
-    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 716 / 307 !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+    object-position: 50% 62% !important;
   }
 }

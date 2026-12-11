@@ -10,6 +10,8 @@ export type ArtworkFile = {
 export type ResponsiveArtworkSource = {
   desktop: ArtworkFile
   mobile: ArtworkFile
+  /** Max width (px) that still uses the mobile asset. Default 640. */
+  mobileMaxWidth?: number
 }
 
 type Props = {
@@ -19,13 +21,14 @@ type Props = {
   className?: string
 }
 
-/** picture with exact ASSET_MAP ratios; switches at 640px. */
+/** picture with exact ASSET_MAP ratios; mobile source below mobileMaxWidth. */
 export default function ResponsiveArtwork({
   artwork,
   alt = '',
   priority = false,
   className,
 }: Props) {
+  const mobileMax = artwork.mobileMaxWidth ?? 640
   const style = {
     '--gnh-aspect-desktop': `${artwork.desktop.width} / ${artwork.desktop.height}`,
     '--gnh-aspect-mobile': `${artwork.mobile.width} / ${artwork.mobile.height}`,
@@ -34,7 +37,7 @@ export default function ResponsiveArtwork({
   return (
     <picture className={`gnh-responsive-art${className ? ` ${className}` : ''}`} style={style}>
       <source
-        media="(max-width: 640px)"
+        media={`(max-width: ${mobileMax}px)`}
         srcSet={artwork.mobile.src}
         width={artwork.mobile.width}
         height={artwork.mobile.height}

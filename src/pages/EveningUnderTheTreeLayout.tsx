@@ -28,6 +28,7 @@ import './EveningCollection.css'
 
 const ART = '/evening-under-the-tree/catalog/art'
 const HEADER = `${ART}/winter-header.webp`
+const HEADER_DESKTOP = `${ART}/winter-header-desktop.webp`
 
 const GAMES = [
   {
@@ -126,19 +127,22 @@ export default function EveningUnderTheTreeLayout() {
       data-evening-game="Вечер под ёлкой"
     >
       <div className="evening-collection__hero" aria-hidden>
-        <img
-          className={`evening-collection__hero-img${heroLoaded ? ' is-loaded' : ''}`}
-          src={HEADER}
-          alt=""
-          width={1586}
-          height={992}
-          decoding="async"
-          fetchPriority="high"
-          onLoad={() => setHeroLoaded(true)}
-          ref={(img) => {
-            if (img?.complete) setHeroLoaded(true)
-          }}
-        />
+        <picture>
+          <source media="(min-width: 900px)" srcSet={HEADER_DESKTOP} width={1024} height={576} />
+          <img
+            className={`evening-collection__hero-img${heroLoaded ? ' is-loaded' : ''}`}
+            src={HEADER}
+            alt=""
+            width={1586}
+            height={992}
+            decoding="async"
+            fetchPriority="high"
+            onLoad={() => setHeroLoaded(true)}
+            ref={(img) => {
+              if (img?.complete) setHeroLoaded(true)
+            }}
+          />
+        </picture>
         <div className="evening-collection__hero-fade" />
       </div>
 

@@ -278,6 +278,14 @@ function Games() {
                   badge="3 ИГРЫ"
                   badgeVariant="season"
                   imageFit="contain"
+                  artwork={
+                    webShell
+                      ? {
+                          ...RESPONSIVE_ARTWORK['evening-under-the-tree'],
+                          mobileMaxWidth: 899,
+                        }
+                      : undefined
+                  }
                   onNavigate={unlockEveningCollectionMusicFromGesture}
                 />
               )}

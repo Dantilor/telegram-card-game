@@ -398,11 +398,23 @@ html:has(.evening-host[data-evening-game='Итоги года'])::before {
   }
 }
 
-/* WEB browser: site chrome already owns the top bar — no Telegram header offset. */
+/* WEB browser: device safe-area only — never Telegram header offsets. */
 html[data-gnh-shell='web'] .evening-host.game-page {
-  --evening-nav-top: max(10px, env(safe-area-inset-top, 0px));
+  --evening-nav-top: max(20px, calc(env(safe-area-inset-top, 0px) + 12px));
   --tg-header-offset: 0px;
   --tg-content-safe-area-inset-top: 0px;
+  --tg-safe-area-inset-top: 0px;
+}
+
+/* iPhone Safari / Chrome: keep Home/Back clear of browser chrome blur. */
+@media (max-width: 899px) {
+  html[data-gnh-shell='web'] .evening-host.game-page {
+    --evening-nav-top: max(28px, calc(env(safe-area-inset-top, 0px) + 18px));
+  }
+
+  html[data-gnh-shell='web'] .evening-host.game-page .game-page__top {
+    padding-top: max(28px, var(--evening-nav-top)) !important;
+  }
 }
 
 /* Desktop / tablet: use width without stretching mobile panels. */

@@ -23,6 +23,7 @@ import mafiaShadowsHero from './optimized/catalog-mafia-shadows-sm.webp'
 import doublesKeyart from './optimized/catalog-doubles.webp'
 import infectedCover from './optimized/catalog-infected-sm.webp'
 import eveningUnderTheTreeCover from './optimized/catalog-evening-under-the-tree.webp'
+import eveningUnderTheTreeCoverDesktop from './optimized/catalog-evening-window-desktop.webp'
 import homePickMafiaShadows from './optimized/home-pick-mafia-shadows.webp'
 import homePickDoubles from './optimized/home-pick-doubles.webp'
 import homePickInfected from './optimized/home-pick-infected.webp'
@@ -94,6 +95,14 @@ export const RESPONSIVE_ARTWORK = {
   'russia-travel': {
     desktop: { src: russiaTravelGameDesktop, width: 2098, height: 749 },
     mobile: { src: russiaTravelGame, width: 1536, height: 1024 },
+  },
+  /**
+   * WEB desktop catalog cover for «Вечер под ёлкой» (8:3 window art).
+   * Mobile / Mini App keep the existing 716×307 cover.
+   */
+  'evening-under-the-tree': {
+    desktop: { src: eveningUnderTheTreeCoverDesktop, width: 2048, height: 768 },
+    mobile: { src: eveningUnderTheTreeCover, width: 716, height: 307 },
   },
 } as const
 

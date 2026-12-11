@@ -1695,14 +1695,16 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not
   transform: none !important;
 }
 
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .comics-grid__media .smart-image__img,
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .games-grid__card-image-wrap .smart-image__img {
-  object-fit: cover !important;
-  object-position: center center !important;
-  width: 100% !important;
-  height: 100% !important;
-  transform: none !important;
-  filter: none !important;
+@media (max-width: 900px) {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .comics-grid__media .smart-image__img,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .games-grid__card-image-wrap .smart-image__img {
+    object-fit: cover !important;
+    object-position: center center !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .hero-game-card .smart-image__img,
@@ -2162,10 +2164,40 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .mafia-page__cta--premium-l
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px rgba(140, 80, 200, 0.28) !important;
 }
 
-/* Comics: 2 larger cards per row, cover + CTA only. */
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
+/* Comics mobile: 2 larger cards per row, cover + CTA only. Desktop grid in Comics.css. */
+@media (max-width: 900px) {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .comics-grid__media,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.games-grid__card-image-wrap,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.comics-grid__media--34 {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 3 / 4 !important;
+    background: #1a1228 !important;
+    border-radius: inherit;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
+    object-fit: cover !important;
+    object-position: center top !important;
+    image-rendering: auto;
+    filter: none !important;
+  }
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .comics-grid__card {
@@ -2179,38 +2211,10 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .comics-grid__
   overflow: hidden;
 }
 
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .comics-grid__media,
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.games-grid__card-image-wrap,
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.comics-grid__media--34 {
-  position: relative !important;
-  inset: auto !important;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 3 / 4 !important;
-  background: #1a1228 !important;
-  border-radius: inherit;
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-}
-
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .comics-grid__media::after,
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.games-grid__card-image-wrap::after {
   display: none !important;
   background: none !important;
-}
-
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image,
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
-  object-fit: cover !important;
-  object-position: center top !important;
-  image-rendering: auto;
-  filter: none !important;
 }
 
 /* Cover art already has title/genres — keep only open/Premium CTA under the image. */

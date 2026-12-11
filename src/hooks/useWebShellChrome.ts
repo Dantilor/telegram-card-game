@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isWebShell } from '../config/shell'
 import {
+  applyWebThemeColor,
   getWebScrollSources,
   getWebScrollY,
   isImmersiveWebPath,
@@ -28,6 +29,11 @@ export function useWebShellChrome(): void {
     // Always reset to top when entering a game/route — including Telegram Mini App.
     scrollWebShellToTop('auto')
   }, [location.pathname, location.search])
+
+  useEffect(() => {
+    if (!isWebShell()) return
+    applyWebThemeColor(location.pathname)
+  }, [location.pathname])
 
   useEffect(() => {
     if (!isWebShell()) return

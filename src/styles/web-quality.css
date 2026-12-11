@@ -213,11 +213,32 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .ambient-layer {
   min-height: 100% !important;
 }
 
-/* Safe-area top for interior sticky header (home already pads) */
+/*
+ * Catalog ambient used a light pink wash (#f1e3f4 / #f0d5e8) over mauve.
+ * On iPhone that reads as blurred highlights + dirty seams at top/bottom.
+ * Shell paint is already opaque mauve — keep ambient optically inert on WEB.
+ */
+html[data-gnh-shell="web"] .app.app--web .gnh-inside .ambient-layer,
+html[data-gnh-shell="web"] .app.app--web .gnh-inside .ambient-layer::after {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+/* Safe-area top for interior sticky header (home already pads) — once only. */
 html[data-gnh-shell="web"] .app.app--web .gnh-inside {
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: 0;
   box-sizing: border-box;
+}
+
+/*
+ * Evening owns top/bottom insets on .game-page__top / host padding.
+ * Shell must not add a second safe-area band (light strip + nav under blur).
+ */
+html[data-gnh-shell="web"] .app.app--web .gnh-inside:has(.evening-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .app-header {
@@ -338,6 +359,11 @@ html[data-gnh-shell="web"].gnh-web-nav--immersive .app.app--web .gnh-home-ref {
   padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
 }
 
+/* Evening host already pads safe-area-bottom once — no second immersive strip. */
+html[data-gnh-shell="web"].gnh-web-nav--immersive .app.app--web .gnh-inside:has(.evening-host) {
+  padding-bottom: 0 !important;
+}
+
 /* Kit pages: no leftover bottom strip (nav clearance / immersive pad) */
 html[data-gnh-shell="web"] .app.app--web .gnh-inside.gnh-inside--kit-experience,
 html[data-gnh-shell="web"].gnh-web-nav--immersive .app.app--web .gnh-inside.gnh-inside--kit-experience {
@@ -405,7 +431,7 @@ html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .hero-cta-row .hero-play 
   }
 }
 
-/* Comics: meta below cover — no clipped overlay text */
+/* Comics: meta below cover — no clipped overlay text (mobile frame; desktop in Comics.css) */
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__card {
   display: flex !important;
   flex-direction: column !important;
@@ -416,17 +442,19 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__card {
   border: 1px solid rgba(244, 220, 255, 0.28) !important;
 }
 
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media {
-  position: relative !important;
-  flex: 0 0 auto !important;
-  aspect-ratio: 3 / 4;
-  background: #241632 !important;
-}
+@media (max-width: 900px) {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    aspect-ratio: 3 / 4;
+    background: #241632 !important;
+  }
 
-html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media .smart-image__img {
-  object-fit: cover !important;
-  object-position: center center !important;
-  background: #241632 !important;
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media .smart-image__img {
+    object-fit: cover !important;
+    object-position: center center !important;
+    background: #241632 !important;
+  }
 }
 
 /* Profile: WEB mauve glass stays dark — keep light ink on every theme */
@@ -830,6 +858,12 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .sound-control [data-slot="
 html[data-gnh-shell="web"] .app.app--web .gnh-inside:not(.gnh-inside--kit-experience),
 html[data-gnh-shell="web"] .app.app--web .gnh-home-ref {
   background-color: var(--web-shell-mauve, #887099) !important;
+}
+
+/* Evening owns scene tint / html::before — never force catalog mauve over it. */
+html[data-gnh-shell="web"] .app.app--web .gnh-inside:has(.evening-host) {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 html[data-gnh-shell="web"]:has(.sled-root),

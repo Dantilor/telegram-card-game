@@ -1,5 +1,34 @@
 /** WEB shell chrome helpers — hide nav / immersive paths. Mini App untouched. */
 
+/** Browser chrome / theme-color must match the painted screen (no light wash over dark scenes). */
+export function resolveWebThemeColor(pathname: string): string {
+  const p = pathname || '/'
+  if (p === '/premium' || p === '/wheel') return '#151025'
+  if (/^\/evening-under-the-tree(\/|$)/.test(p)) return '#eee5fa'
+  if (/^\/new-year-mystery(\/|$)/.test(p)) return '#12151f'
+  if (/^\/last-snowflake(\/|$)/.test(p)) return '#102e2a'
+  if (/^\/year-review(\/|$)/.test(p)) return '#f8f4e9'
+  if (/^\/(sled)(\/|$)/.test(p)) return '#090d29'
+  if (/^\/(infected|doubles|mafia-shadows)(\/|$)/.test(p)) return '#070914'
+  return '#887099'
+}
+
+export function applyWebThemeColor(pathname: string): void {
+  if (typeof document === 'undefined') return
+  const color = resolveWebThemeColor(pathname)
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+  if (metas.length === 0) {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    meta.content = color
+    document.head.appendChild(meta)
+    return
+  }
+  metas.forEach((meta) => {
+    meta.content = color
+  })
+}
+
 export function isImmersiveWebPath(pathname: string): boolean {
   const p = pathname || '/'
   if (p === '/premium' || p === '/wheel') return true

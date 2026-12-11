@@ -398,22 +398,30 @@ html:has(.evening-host[data-evening-game='Итоги года'])::before {
   }
 }
 
-/* WEB browser: device safe-area only — never Telegram header offsets. */
+/* WEB browser: device safe-area only — never Telegram header offsets.
+ * Applied once on .game-page__top (shell padding-top is 0 for evening).
+ * Prefer dvh / fill-available over svh so collapsing Safari chrome does not
+ * leave a solid strip under a short 100svh host. */
 html[data-gnh-shell='web'] .evening-host.game-page {
-  --evening-nav-top: max(20px, calc(env(safe-area-inset-top, 0px) + 12px));
+  --evening-nav-top: max(12px, calc(env(safe-area-inset-top, 0px) + 10px));
   --tg-header-offset: 0px;
   --tg-content-safe-area-inset-top: 0px;
   --tg-safe-area-inset-top: 0px;
+  min-height: -webkit-fill-available !important;
+  min-height: 100% !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
-/* iPhone Safari / Chrome: keep Home/Back clear of browser chrome blur. */
+/* Phone: one comfort gap above Home/Back after the device inset. */
 @media (max-width: 899px) {
   html[data-gnh-shell='web'] .evening-host.game-page {
-    --evening-nav-top: max(28px, calc(env(safe-area-inset-top, 0px) + 18px));
+    --evening-nav-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px));
   }
 
   html[data-gnh-shell='web'] .evening-host.game-page .game-page__top {
-    padding-top: max(28px, var(--evening-nav-top)) !important;
+    padding-top: max(14px, var(--evening-nav-top)) !important;
   }
 }
 

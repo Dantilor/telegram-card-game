@@ -148,9 +148,35 @@ html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Итоги го�
   background-image: none !important;
 }
 
-html[data-gnh-shell='web'] .app.app--web:has(.evening-host),
-html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host),
-html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host) {
+/*
+ * .app gets the scene tint (kills mauve overscroll). Mystery/Snowflake keep
+ * .gnh-inside/.content transparent so html::before art remains visible.
+ * Collection / Year Review may paint opaque page fields on inside/content.
+ */
+html[data-gnh-shell='web'] .app.app--web:has(.evening-collection) {
+  background-color: #eee5fa !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
+  background-color: #12151f !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host[data-evening-game='Последняя снежинка']) {
+  background-color: #102e2a !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host[data-evening-game='Итоги года']) {
+  background-color: #f8f4e9 !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Кто украл Новый год?']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Кто украл Новый год?']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Последняя снежинка']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Последняя снежинка']) {
   background-color: transparent !important;
   background-image: none !important;
 }
@@ -162,12 +188,19 @@ html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host)
   width: 100% !important;
 }
 
-/* Mirror russia-travel exception: re-enable fixed scene layer for evening. */
+/* Mirror russia-travel exception: re-enable fixed scene layer for evening.
+ * Cover the full visual viewport (incl. safe-area) — no mauve seams at edges. */
 html[data-gnh-shell='web']:has(.gnh-inside .evening-host)::before {
   display: block !important;
   content: '' !important;
   position: fixed !important;
   inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  min-height: 100% !important;
+  min-height: 100dvh !important;
+  min-height: -webkit-fill-available !important;
   z-index: 0 !important;
   pointer-events: none !important;
   background-attachment: scroll !important;

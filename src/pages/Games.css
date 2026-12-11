@@ -543,6 +543,25 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
   transform: none;
 }
 
+/* Evening collection cover: fill media (no light letterbox strips). Other heroes unchanged. */
+a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
+  background: #1a2840;
+}
+
+/* Beat web-layout `.games-page .hero-game-card .smart-image__img { object-fit: contain !important }` */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
+  overflow: hidden;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+  object-fit: cover !important;
+  object-position: center 38% !important;
+  /* Crop cream window-frame margins baked into the artwork edges. */
+  transform: scale(1.08) !important;
+  transform-origin: center 40%;
+}
+
 .hero-game-card__content {
   padding: 0.72rem 0.85rem 0.82rem;
   flex: 0 0 auto;

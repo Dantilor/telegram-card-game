@@ -23,14 +23,15 @@
  * - .evening-collection__hero = sole winter-header illustration + soft fade into lavender
  */
 html:has(.evening-collection) {
-  --app-page-bg-color: #1c1738;
+  /* Match lavender page field so chrome / overscroll never flashes night purple. */
+  --app-page-bg-color: #eee5fa;
   --app-page-bg-image: none;
 }
 
 html:has(.evening-collection)::before {
-  /* Solid night-sky tint only — illustration lives solely on .evening-collection__hero */
-  background-color: #1c1738 !important;
-  background-image: none !important;
+  /* Soft night→lavender wash — hero art owns the illustration; no dark seam under cards. */
+  background-color: #eee5fa !important;
+  background-image: linear-gradient(180deg, #2a2348 0%, #5a4a78 28%, #c8b8e0 62%, #eee5fa 100%) !important;
   background-attachment: scroll !important;
 }
 
@@ -384,7 +385,7 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
 }
 
 .evening-collection__card--year .evening-collection__body p {
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 .evening-collection__chevron {

@@ -11,6 +11,7 @@ import {
 } from './eveningTelegramChrome'
 import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
+import './EveningWebIsolation.css'
 import './eveningMotion.css'
 
 type Props = {

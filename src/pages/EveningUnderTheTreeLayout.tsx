@@ -22,6 +22,7 @@ import {
 import { preloadEveningKeyArt } from '../games/evening-under-the-tree/preloadEveningArt'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
+import '../games/evening-under-the-tree/EveningWebIsolation.css'
 import '../games/evening-under-the-tree/eveningMotion.css'
 import './EveningCollection.css'
 

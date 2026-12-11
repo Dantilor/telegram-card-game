@@ -83,11 +83,27 @@
     writeFavorites,
     isAdult,
     onAdultConfirm,
+    freeLimit = 15,
+    isPremium,
+    onPremiumRequired,
   } = {}) {
     root.classList.add('yr');
     if (platform === 'telegram') root.classList.add('yr-telegram');
     let favorites = readStoredFavorites(storageKey, readFavorites);
     let adultConfirmed = typeof isAdult === 'function' ? Boolean(isAdult()) : false;
+    const limit = Number.isInteger(freeLimit) && freeLimit > 0 ? freeLimit : 15;
+
+    function hasPremium() {
+      return typeof isPremium === 'function' ? Boolean(isPremium()) : false;
+    }
+
+    function canAccessQuestion(number) {
+      return hasPremium() || number <= limit;
+    }
+
+    function requestPremium() {
+      if (typeof onPremiumRequired === 'function') onPremiumRequired();
+    }
 
     function saveFavorites() {
       try {
@@ -143,9 +159,22 @@
       root.querySelector('[data-confirm]').onclick = () => {
         adultConfirmed = true;
         if (typeof onAdultConfirm === 'function') onAdultConfirm();
-        renderQuestion(deck, number);
+        enterQuestion(deck, number);
         focusHeading(true);
       };
+    }
+
+    function enterQuestion(deck, number) {
+      if (!canAccessQuestion(number)) {
+        requestPremium();
+        const fallback = Math.min(limit, deck.questions.length);
+        if (number !== fallback) {
+          window.location.hash = `${base}/${deck.id}/${fallback}`;
+          return;
+        }
+        number = fallback;
+      }
+      renderQuestion(deck, number);
     }
 
     function renderQuestion(deck, number) {
@@ -155,6 +184,12 @@
       const previous = number > 1
         ? `<a class="yr-button" href="${href}/${number - 1}">Предыдущий вопрос</a>`
         : '<button type="button" class="yr-button" disabled>Предыдущий вопрос</button>';
+      const nextLocked = !hasPremium() && number >= limit && number < count;
+      const nextControl = number === count
+        ? `<a class="yr-button yr-primary yr-next" href="${href}/done">Завершить</a>`
+        : nextLocked
+          ? `<button type="button" class="yr-button yr-primary yr-next" data-premium-next>Следующая</button>`
+          : `<a class="yr-button yr-primary yr-next" href="${href}/${number + 1}">Следующая</a>`;
       root.innerHTML = `
         <div class="yr-play yr-${deck.theme}">
           <div class="yr-play-head"><h1 class="yr-play-title" tabindex="-1">${deck.title}</h1>
@@ -166,13 +201,18 @@
             <span class="yr-card-end" aria-hidden="true">✦</span>
           </article>
         </div>
-        <a class="yr-button yr-primary yr-next" href="${number === count ? href + '/done' : href + '/' + (number + 1)}">${number === count ? 'Завершить' : 'Следующая'}</a>
+        ${nextControl}
         <div class="yr-actions">
           <button type="button" class="yr-button" data-favorite></button>
           ${previous}
         </div>`;
       root.querySelector('[data-question]').textContent = deck.questions[number - 1];
       back(base, 'К категориям');
+
+      const premiumNext = root.querySelector('[data-premium-next]');
+      if (premiumNext) {
+        premiumNext.onclick = () => requestPremium();
+      }
 
       const button = root.querySelector('[data-favorite]');
       const updateFavorite = () => {
@@ -215,6 +255,12 @@
         link.className = 'yr-button';
         link.href = base + '/' + key;
         link.textContent = id === 'adult' && !adultConfirmed ? '18+ · Вопрос ' + number : question;
+        if (!canAccessQuestion(Number(number))) {
+          link.addEventListener('click', event => {
+            event.preventDefault();
+            requestPremium();
+          });
+        }
         const label = document.createElement('small');
         label.textContent = deck.title + ' · ' + number + ' / ' + deck.questions.length;
         link.prepend(label);
@@ -251,8 +297,14 @@
       if (id === 'favorites') renderFavorites();
       else if (!deck) renderDecks();
       else if (deck.id === 'adult' && !adultConfirmed) renderAgeCheck(deck, validNumber ? number : 1);
-      else if (step === 'done') renderDone(deck);
-      else renderQuestion(deck, validNumber ? number : 1);
+      else if (step === 'done') {
+        if (!hasPremium()) {
+          requestPremium();
+          window.location.hash = `${base}/${deck.id}/${Math.min(limit, deck.questions.length)}`;
+          return;
+        }
+        renderDone(deck);
+      } else enterQuestion(deck, validNumber ? number : 1);
 
       if (root.dataset.view !== viewKey) {
         root.dataset.view = viewKey;

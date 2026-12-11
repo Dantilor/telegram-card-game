@@ -190,7 +190,6 @@ function Games() {
           to="/evening-under-the-tree"
           badge="3 ИГРЫ"
           badgeVariant="season"
-          showChevron
           imageFit="contain"
           onNavigate={unlockEveningCollectionMusicFromGesture}
         />

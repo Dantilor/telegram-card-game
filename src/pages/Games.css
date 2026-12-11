@@ -589,12 +589,13 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
 }
 
 /*
- * GameNight Cards hero (/card) — same edge-to-edge fill as Evening.
- * Pair media box to the art that ResponsiveArtwork actually shows
- * (desktop 2098×749 above 640px, mobile 1536×1024 at ≤640px) and use cover
- * so a mismatched source never leaves letterbox gaps.
+ * Responsive catalog heroes (/card, /who-is-who, /russia-travel) — same edge-to-edge
+ * fill as Evening. Pair media box to ResponsiveArtwork (desktop 2098×749 / mobile
+ * 1536×1024) and use cover so letterbox gaps never appear.
  */
-html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__media {
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
   height: auto !important;
   max-height: none !important;
   min-height: 0 !important;
@@ -605,13 +606,19 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
 }
 
 @media (max-width: 640px) {
-  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__media {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
     aspect-ratio: 1536 / 1024 !important;
   }
 }
 
-html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__responsive-art,
-html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__responsive-art > img {
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art > img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art > img {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;

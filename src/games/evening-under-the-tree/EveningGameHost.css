@@ -1,0 +1,426 @@
+/*
+ * Drop App.css Telegram-header offset for evening routes.
+ * Scene art on html::before must reach y=0; nav uses host/nav safe-area once.
+ */
+.app:has(.evening-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Shell for mount()-based evening games. Scoped; does not restyle inner game CSS. */
+.evening-host.game-page {
+  --evening-gutter: 16px;
+  /*
+   * Nav clears Telegram Close/… once:
+   * device safeArea + contentSafeArea (+ comfort gap). Background stays full-bleed on html::before.
+   * Same formula as LegalDocumentView; contentSafeArea fallback ≈ header when SDK var absent.
+   * WEB shell overrides --evening-nav-top below — do not inherit Telegram header offset.
+   */
+  --evening-nav-gap: 8px;
+  --evening-nav-top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
+      + var(--tg-content-safe-area-inset-top, var(--tg-header-offset, 56px))
+      + var(--evening-nav-gap)
+  );
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100svh;
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  max-height: 100svh;
+  /*
+   * Beat GamePageShell `.game-page { padding: 0 … }` shorthand (same element).
+   * Top inset lives on .game-page__top only — not on the host (keeps scene art edge-to-edge).
+   */
+  padding: 0 max(0px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px)) !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  /* Nested games: host owns safe-area — zero game-level inset vars so CSS that reads them does not double-pad. */
+  --nym-safe-top: 0px;
+  --nym-safe-bottom: 0px;
+  --lsf-safe-top: 0px;
+  --lsf-safe-bottom: 0px;
+  --yr-safe-top: 0px;
+  --yr-safe-bottom: 0px;
+  /* Drive GamePageShell nav vars — festive New Year pills */
+  --games-nav-btn-bg: linear-gradient(180deg, #214038 0%, #16332d 100%);
+  --games-nav-btn-border: #e4c59b;
+  --games-nav-btn-text: #fff3dc;
+  --games-nav-btn-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 6px 16px #0c1a1638,
+    inset 0 1px 0 #ffe9c233;
+  --games-nav-btn-hover-border: #f5cf98;
+  --games-nav-btn-hover-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 8px 20px #0c1a1645,
+    0 0 18px #e4c59b33,
+    inset 0 1px 0 #ffe9c244;
+}
+
+.evening-host .game-page__top {
+  margin-inline: var(--evening-gutter);
+  margin-top: 0;
+  margin-bottom: 0.45rem;
+  /* Single place for Telegram + device top insets (collection + all three games). */
+  padding-top: max(10px, var(--evening-nav-top));
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+
+/* Kill body-level miniapp padding if a game ever adds those classes while nested in the host. */
+body.nym-miniapp:has(.evening-host),
+body.lsf-miniapp:has(.evening-host) {
+  padding: 0 !important;
+}
+
+/* New Year nav — forest night + gold cream, scoped to evening pack only */
+#root .evening-host.game-page .game-page__top .game-page__nav-btn {
+  min-height: 2.7rem !important;
+  min-width: 6.8rem !important;
+  padding: 0.55rem 1.15rem !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #e4c59b !important;
+  background:
+    radial-gradient(ellipse at 20% 0%, #4a6b5233 0%, transparent 55%),
+    linear-gradient(180deg, #214038 0%, #16332d 100%) !important;
+  color: #fff3dc !important;
+  box-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 6px 16px #0c1a1638,
+    inset 0 1px 0 #ffe9c233 !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 #0c1a1640;
+}
+
+#root .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon-with-text,
+#root .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon {
+  color: #ffe0a2 !important;
+}
+
+#root .evening-host.game-page .game-page__top .game-page__nav-btn:active {
+  transform: scale(0.97);
+  box-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 3px 8px #0c1a1628,
+    inset 0 1px 0 #ffe9c222 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover {
+    border-color: #f5cf98 !important;
+    background:
+      radial-gradient(ellipse at 20% 0%, #5d846333 0%, transparent 55%),
+      linear-gradient(180deg, #2a5348 0%, #1a3d35 100%) !important;
+    color: #fff8e8 !important;
+    box-shadow:
+      0 0 0 1px #0c1f1a80,
+      0 8px 20px #0c1a1645,
+      0 0 18px #e4c59b33,
+      inset 0 1px 0 #ffe9c244 !important;
+  }
+
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover .ui-icon-with-text,
+  #root .evening-host.game-page .game-page__top .game-page__nav-btn:hover .ui-icon {
+    color: #ffe9c2 !important;
+  }
+}
+
+/*
+ * Background architecture (one continuous composition per screen):
+ * - html::before = sole full-bleed scene art (covers safe-area / Telegram chrome zone)
+ * - .evening-host = transparent (no second copy of the art)
+ * - nested game layers that also painted the scene art are disabled below
+ */
+
+/* ——— Mystery: keep proven lobby-night framing ——— */
+html:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
+  --app-page-bg-color: #12151f;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Кто украл Новый год?'])::before {
+  background-color: #12151f !important;
+  background-image:
+    linear-gradient(180deg, #0e121acc 0%, #12151f55 34%, #12151fcc 100%),
+    url('/evening-under-the-tree/gnh-new-year-mystery/assets/lobby-night.webp') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  /* ::before is already position:fixed — avoid iOS double-fixed seams */
+  background-attachment: scroll !important;
+}
+
+.evening-host[data-evening-game='Кто украл Новый год?'] {
+  background: transparent;
+}
+
+/* Nested Mystery full-bleed ::before would duplicate the same art → seams. */
+.evening-host[data-evening-game='Кто украл Новый год?'] .nym::before {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* ——— Snowflake: restore original winter.webp framing (tree @ ~53%) ——— */
+html:has(.evening-host[data-evening-game='Последняя снежинка']) {
+  --app-page-bg-color: #102e2a;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
+  background-color: #102e2a !important;
+  /* Match original .forest-setting: tree sits on the right of winter.webp */
+  background-image:
+    linear-gradient(90deg, #092d2940, transparent 58%),
+    url('/evening-under-the-tree/last-snowflake/winter.webp') !important;
+  background-size: cover !important;
+  background-position: center 53% !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+/* Mobile: same shift as last-snowflake/style.css (@media max-width:760px → 88% center) */
+@media (max-width: 760px) {
+  html:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
+    background-position: 88% 53% !important;
+  }
+}
+
+.evening-host[data-evening-game='Последняя снежинка'] {
+  background: transparent;
+}
+
+/* Nested forest-setting must not repaint winter.webp (was the horizontal seam). */
+.evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
+  background: transparent !important;
+}
+
+.evening-host[data-evening-game='Последняя снежинка'] .lsf:not(:has(.snow-hero)) .forest-setting::after {
+  background: linear-gradient(0deg, #102a2666, transparent 76%);
+}
+
+/* ——— Year Review: solid paper field (no scene tile) ——— */
+html:has(.evening-host[data-evening-game='Итоги года']) {
+  --app-page-bg-color: #f8f4e9;
+  --app-page-bg-image: none;
+}
+
+html:has(.evening-host[data-evening-game='Итоги года'])::before {
+  background-color: #f8f4e9 !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+.evening-host[data-evening-game='Итоги года'] {
+  background: transparent;
+}
+
+.evening-host__mount {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+.evening-host__mount[hidden] {
+  display: none !important;
+}
+
+.evening-host__game-root {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.evening-host__status {
+  margin: 28px var(--evening-gutter);
+  text-align: center;
+  color: #efe7d8;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.evening-host__status--error {
+  color: #ffd0c8;
+}
+
+/*
+ * Nested Year Review: game JS does not wrap content in .yr-shell, so gutters
+ * must live on .yr itself (host owns safe-area; no double inset).
+ */
+.evening-host .yr {
+  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-inline: var(--evening-gutter);
+  padding-top: 6px;
+  padding-bottom: 16px;
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.evening-host .yr-shell {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 12px !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.evening-host .yr-play-head {
+  min-width: 0;
+  gap: 10px;
+}
+
+.evening-host .yr-play-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: clamp(1.25rem, 5.2vw, 1.55rem) !important;
+}
+
+.evening-host .yr-position {
+  flex: 0 0 auto;
+  max-width: 46%;
+}
+
+.evening-host .yr:has(.yr-play) .yr-next {
+  margin-top: 16px;
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+.evening-host .yr:has(.yr-play) .yr-actions {
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.evening-host .yr:has(.yr-play) .yr-actions .yr-button {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.evening-host .nym-shell,
+.evening-host .lsf-shell {
+  padding-top: 4px;
+}
+
+.evening-host .yr-cover,
+.evening-host .yr-deck,
+.evening-host .yr-question,
+.evening-host .yr-next,
+.evening-host .yr-actions,
+.evening-host .yr-play,
+.evening-host .yr-heading,
+.evening-host .yr-decks,
+.evening-host .yr-section {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 540px) {
+  .evening-host {
+    --evening-gutter: 16px;
+  }
+
+  .evening-host .yr-question {
+    min-height: 0 !important;
+    padding: 20px 14px !important;
+  }
+
+  .evening-host .yr-next,
+  .evening-host .yr-actions {
+    margin-inline: 0 !important;
+  }
+
+  /* Nested Mystery / Snowflake shells: match collection gutter density. */
+  .evening-host .nym-shell,
+  .evening-host .lsf-shell {
+    width: min(560px, calc(100% - (var(--evening-gutter) * 2))) !important;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 360px) {
+  .evening-host {
+    --evening-gutter: 14px;
+  }
+
+  .evening-host .yr-play-head {
+    flex-wrap: wrap;
+  }
+
+  .evening-host .yr-position {
+    max-width: 100%;
+  }
+
+  .evening-host .yr-actions {
+    flex-direction: column;
+  }
+
+  .evening-host .yr-actions .yr-button {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+}
+
+/* WEB browser: site chrome already owns the top bar — no Telegram header offset. */
+html[data-gnh-shell='web'] .evening-host.game-page {
+  --evening-nav-top: max(10px, env(safe-area-inset-top, 0px));
+  --tg-header-offset: 0px;
+  --tg-content-safe-area-inset-top: 0px;
+}
+
+/* Desktop / tablet: use width without stretching mobile panels. */
+@media (min-width: 768px) {
+  html[data-gnh-shell='web'] .evening-host.game-page {
+    --evening-gutter: 24px;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .evening-host__mount,
+  html[data-gnh-shell='web'] .evening-host .evening-host__game-root {
+    max-width: 960px;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  html[data-gnh-shell='web'] .evening-host .evening-host__mount,
+  html[data-gnh-shell='web'] .evening-host .evening-host__game-root {
+    max-width: 1100px;
+  }
+}

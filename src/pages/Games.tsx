@@ -18,13 +18,20 @@ import GamesPageHeader from '../components/GamesPageHeader'
 import CatalogTabs from '../components/CatalogTabs'
 import SmartImage from '../components/SmartImage'
 import { formatGameTags } from '../utils/gameTags'
+import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-the-tree/eveningCollectionMusic'
 import './Games.css'
 
 const HERO_GAME_ID = 'card'
 const BOTTOM_HERO_GAME_ID = 'russia-travel'
 const FEATURED_HERO_GAME_ID = 'who-is-who'
+const EVENING_HERO_GAME_ID = 'evening-under-the-tree'
 
-const GRID_EXCLUDED_GAME_IDS = new Set([HERO_GAME_ID, BOTTOM_HERO_GAME_ID, FEATURED_HERO_GAME_ID])
+const GRID_EXCLUDED_GAME_IDS = new Set([
+  HERO_GAME_ID,
+  BOTTOM_HERO_GAME_ID,
+  FEATURED_HERO_GAME_ID,
+  EVENING_HERO_GAME_ID,
+])
 
 const READY_GAME_ROUTES: Record<string, string> = {
   alias: '/alias',
@@ -41,6 +48,7 @@ const READY_GAME_ROUTES: Record<string, string> = {
   'mafia-shadows': '/mafia-shadows',
   doubles: '/doubles',
   infected: '/infected',
+  'evening-under-the-tree': '/evening-under-the-tree',
 }
 
 function Games() {
@@ -76,6 +84,7 @@ function Games() {
   }, [])
 
   const heroGame = GAMES.find((g) => g.id === HERO_GAME_ID)
+  const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
   const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
   const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
   const otherGames = GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
@@ -174,6 +183,17 @@ function Games() {
       </div>
       <GamesPageHeader tagline="что запускаем сегодня?" />
       <CatalogTabs active="games" />
+      {eveningHeroGame && (
+        <HeroGameCard
+          game={eveningHeroGame}
+          isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
+          to="/evening-under-the-tree"
+          badge="3 ИГРЫ"
+          badgeVariant="season"
+          showChevron
+          onNavigate={unlockEveningCollectionMusicFromGesture}
+        />
+      )}
       {heroGame && (
         <HeroGameCard
           game={heroGame}

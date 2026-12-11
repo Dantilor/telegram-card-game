@@ -138,7 +138,7 @@ html:has(.gnh-inside .rt-play)::before {
 }
 
 /* Catalog pages stay transparent; online game shells keep their own paint */
-.app.app--web .gnh-inside .content > *:not(.sled-root):not(.infected-game):not(.doubles):not(.mafia-shadows) {
+.app.app--web .gnh-inside .content > *:not(.sled-root):not(.infected-game):not(.doubles):not(.mafia-shadows):not(.evening-host) {
   background: transparent !important;
   background-image: none !important;
 }

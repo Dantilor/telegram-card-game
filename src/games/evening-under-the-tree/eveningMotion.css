@@ -1,0 +1,96 @@
+/* Light opacity/transform motion for evening pack only. No layout thrash. */
+
+@keyframes evening-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes evening-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Game mount content (nav stays put). */
+  .evening-host__mount.evening-mount--ready {
+    animation: evening-fade-in 0.22s ease both;
+  }
+
+  /* In-game screen swaps — class toggled only when screen id changes. */
+  .evening-host .nym-app.evening-screen-enter > *,
+  .evening-host .lsf-screen.evening-screen-enter > * {
+    animation: evening-fade-up 0.22s ease both;
+  }
+
+  .evening-host .nym-detail[open] {
+    animation: evening-fade-in 0.2s ease both;
+  }
+
+  /* Year Review view swaps */
+  .evening-host .yr.yr-view-enter .yr-cover,
+  .evening-host .yr.yr-view-enter .yr-decks,
+  .evening-host .yr.yr-view-enter .yr-play,
+  .evening-host .yr.yr-view-enter .yr-question,
+  .evening-host .yr.yr-view-enter .yr-next,
+  .evening-host .yr.yr-view-enter .yr-actions,
+  .evening-host .yr.yr-view-enter .yr-heading,
+  .evening-host .yr.yr-view-enter .yr-age,
+  .evening-host .yr.yr-view-enter .yr-saved,
+  .evening-host .yr.yr-view-enter .yr-empty {
+    animation: evening-fade-up 0.22s ease both;
+  }
+
+  .evening-collection__hero-img {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .evening-collection__hero-img.is-loaded {
+    opacity: 1;
+  }
+
+  .evening-collection__art {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    background-color: #241828;
+  }
+
+  .evening-collection__art.is-loaded {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-host__mount.evening-mount--ready,
+  .evening-host .nym-app.evening-screen-enter > *,
+  .evening-host .lsf-screen.evening-screen-enter > *,
+  .evening-host .nym-detail[open],
+  .evening-host .yr.yr-view-enter .yr-cover,
+  .evening-host .yr.yr-view-enter .yr-decks,
+  .evening-host .yr.yr-view-enter .yr-play,
+  .evening-host .yr.yr-view-enter .yr-question,
+  .evening-host .yr.yr-view-enter .yr-next,
+  .evening-host .yr.yr-view-enter .yr-actions,
+  .evening-host .yr.yr-view-enter .yr-heading,
+  .evening-host .yr.yr-view-enter .yr-age,
+  .evening-host .yr.yr-view-enter .yr-saved,
+  .evening-host .yr.yr-view-enter .yr-empty {
+    animation: none !important;
+  }
+
+  .evening-collection__hero-img,
+  .evening-collection__art {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}

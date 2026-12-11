@@ -593,6 +593,13 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
   left: auto;
 }
 
+.hero-game-card__badge--season {
+  background: linear-gradient(135deg, #8f2f3f 0%, #b24555 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(143, 47, 63, 0.4);
+}
+
 .hero-game-card__badge--new {
   background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
   box-shadow:

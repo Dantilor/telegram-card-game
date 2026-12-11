@@ -65,6 +65,9 @@ const steps = [
   { label: '021', file: 'db/migrations/021_game_session_leases.sql' },
   { label: '022', file: 'db/migrations/022_web_plans_audience.sql' },
   { label: '023', file: 'db/migrations/023_web_plans_activate.sql' },
+  // Evening collection rooms (already on prod; local E2E only — do not re-run on production).
+  // Skip 026 here: it requires role gnh_app. 025 grants tables to current_user for local.
+  { label: '025', file: 'db/migrations/025_evening_games.sql' },
 ]
 
 if (wantSeed) {

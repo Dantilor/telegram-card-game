@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { CSSProperties } from 'react'
 import type { Game } from '../data/games'
 import { hapticSelection } from '../utils/haptics'
@@ -12,10 +12,13 @@ type Props = {
   isLocked: boolean
   to?: string
   badge?: string
-  badgeVariant?: 'hit' | 'new'
+  badgeVariant?: 'hit' | 'new' | 'season'
   position?: 'top' | 'bottom'
   imageFit?: 'cover' | 'contain'
   artwork?: ResponsiveArtworkSource
+  showChevron?: boolean
+  /** Runs inside the click gesture (e.g. unlock evening hub music for autoplay). */
+  onNavigate?: () => void
 }
 
 export default function HeroGameCard({
@@ -27,12 +30,20 @@ export default function HeroGameCard({
   position = 'top',
   imageFit = 'contain',
   artwork,
+  showChevron = false,
+  onNavigate,
 }: Props) {
   const hasImage = Boolean(artwork) || ('image' in game && game.image)
   const imageSrc = !artwork && 'image' in game && game.image ? game.image! : ''
   const cardClass = `hero-game-card games-grid__card games-grid__card--ready games-grid__card--image${
     position === 'bottom' ? ' hero-game-card--bottom' : ' hero-game-card--top'
   }${artwork ? ' hero-game-card--responsive' : ''}`
+  const badgeClass =
+    badgeVariant === 'new'
+      ? ' hero-game-card__badge--new'
+      : badgeVariant === 'season'
+        ? ' hero-game-card__badge--season'
+        : ''
 
   const mediaStyle = artwork
     ? ({
@@ -45,12 +56,7 @@ export default function HeroGameCard({
     <>
       {hasImage ? (
         <div className="hero-game-card__media" style={mediaStyle}>
-          <span
-            className={`hero-game-card__badge${
-              badgeVariant === 'new' ? ' hero-game-card__badge--new' : ''
-            }`}
-            aria-hidden
-          >
+          <span className={`hero-game-card__badge${badgeClass}`} aria-hidden>
             {badge}
           </span>
           {isLocked ? (
@@ -70,11 +76,20 @@ export default function HeroGameCard({
           )}
         </div>
       ) : (
-        <span className="games-grid__emoji hero-game-card__emoji" aria-hidden>{game.emoji}</span>
+        <span className="games-grid__emoji hero-game-card__emoji" aria-hidden>
+          {game.emoji}
+        </span>
       )}
-      <div className="hero-game-card__content">
-        <h2 className="hero-game-card__title">{game.title}</h2>
-        <p className="hero-game-card__desc">{formatGameTags(game.description)}</p>
+      <div className={`hero-game-card__content${showChevron ? ' hero-game-card__content--chevron' : ''}`}>
+        <div className="hero-game-card__text">
+          <h2 className="hero-game-card__title">{game.title}</h2>
+          <p className="hero-game-card__desc">{formatGameTags(game.description)}</p>
+        </div>
+        {showChevron ? (
+          <span className="hero-game-card__chevron" aria-hidden>
+            ›
+          </span>
+        ) : null}
       </div>
     </>
   )
@@ -83,7 +98,10 @@ export default function HeroGameCard({
     <Link
       to={to}
       className={cardClass}
-      onClick={() => hapticSelection()}
+      onClick={() => {
+        onNavigate?.()
+        hapticSelection()
+      }}
     >
       {cardContent}
     </Link>

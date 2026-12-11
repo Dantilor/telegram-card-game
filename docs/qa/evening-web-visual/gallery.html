@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8" />
+<title>Evening WEB visual QA</title>
+<style>
+  body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#140f1f;color:#f6eefc}
+  h1{font-size:28px} h2{margin-top:36px;border-bottom:1px solid #5a3f73;padding-bottom:8px}
+  h3{margin-top:20px;color:#e8d7f7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .card{margin:0;background:#241833;border:1px solid #5a3f73;border-radius:14px;overflow:hidden}
+  .card img{width:100%;display:block;background:#0c0812}
+  figcaption{padding:10px 12px;font-size:12px;color:#e8d7f7}
+  .fail{color:#ffb4b4}
+  nav a{color:#d7b6ff;margin-right:12px}
+</style>
+<body>
+  <h1>Вечер под ёлкой — WEB visual QA</h1>
+  <p>Base: http://127.0.0.1:5173. Captured 2026-12-11T01:31:10.100Z</p>
+  <p>Compared against Mini App tip <code>2b5d4fc</code>. Isolation: EveningWebIsolation.css + immersive paths.</p>
+  <nav>
+    <a href="#mobile">Mobile</a><a href="#tablet">Tablet</a><a href="#desktop">Desktop</a>
+  </nav>
+  <h2 id="mobile">mobile</h2>
+<h3 id="mobile-hub">hub</h3><div class="grid"><figure class="card" data-game="hub" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__hub__phone-320x568.png" alt="chromium hub phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__hub__phone-375x667.png" alt="chromium hub phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__hub__phone-390x844.png" alt="chromium hub phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__hub__phone-402x874.png" alt="chromium hub phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__hub__phone-430x932.png" alt="chromium hub phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__hub__phone-320x568.png" alt="webkit hub phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__hub__phone-375x667.png" alt="webkit hub phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__hub__phone-390x844.png" alt="webkit hub phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__hub__phone-402x874.png" alt="webkit hub phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__hub__phone-430x932.png" alt="webkit hub phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-hub-sound-off">hub-sound-off</h3><div class="grid"><figure class="card" data-game="hub-sound-off" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__phone-320x568.png" alt="chromium hub-sound-off phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__phone-375x667.png" alt="chromium hub-sound-off phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__phone-390x844.png" alt="chromium hub-sound-off phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__phone-402x874.png" alt="chromium hub-sound-off phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__phone-430x932.png" alt="chromium hub-sound-off phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__phone-320x568.png" alt="webkit hub-sound-off phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__phone-375x667.png" alt="webkit hub-sound-off phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__phone-390x844.png" alt="webkit hub-sound-off phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__phone-402x874.png" alt="webkit hub-sound-off phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__phone-430x932.png" alt="webkit hub-sound-off phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-mystery">mystery</h3><div class="grid"><figure class="card" data-game="mystery" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__mystery__phone-320x568.png" alt="chromium mystery phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__mystery__phone-375x667.png" alt="chromium mystery phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__mystery__phone-390x844.png" alt="chromium mystery phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__mystery__phone-402x874.png" alt="chromium mystery phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__mystery__phone-430x932.png" alt="chromium mystery phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__mystery__phone-320x568.png" alt="webkit mystery phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__mystery__phone-375x667.png" alt="webkit mystery phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__mystery__phone-390x844.png" alt="webkit mystery phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__mystery__phone-402x874.png" alt="webkit mystery phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__mystery__phone-430x932.png" alt="webkit mystery phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-snowflake">snowflake</h3><div class="grid"><figure class="card" data-game="snowflake" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__snowflake__phone-320x568.png" alt="chromium snowflake phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__snowflake__phone-375x667.png" alt="chromium snowflake phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__snowflake__phone-390x844.png" alt="chromium snowflake phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__snowflake__phone-402x874.png" alt="chromium snowflake phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__snowflake__phone-430x932.png" alt="chromium snowflake phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__snowflake__phone-320x568.png" alt="webkit snowflake phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__snowflake__phone-375x667.png" alt="webkit snowflake phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__snowflake__phone-390x844.png" alt="webkit snowflake phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__snowflake__phone-402x874.png" alt="webkit snowflake phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__snowflake__phone-430x932.png" alt="webkit snowflake phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-year-review">year-review</h3><div class="grid"><figure class="card" data-game="year-review" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__year-review__phone-320x568.png" alt="chromium year-review phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__year-review__phone-375x667.png" alt="chromium year-review phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__year-review__phone-390x844.png" alt="chromium year-review phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__year-review__phone-402x874.png" alt="chromium year-review phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__year-review__phone-430x932.png" alt="chromium year-review phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__year-review__phone-320x568.png" alt="webkit year-review phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__year-review__phone-375x667.png" alt="webkit year-review phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__year-review__phone-390x844.png" alt="webkit year-review phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__year-review__phone-402x874.png" alt="webkit year-review phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__year-review__phone-430x932.png" alt="webkit year-review phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-year-review-next">year-review-next</h3><div class="grid"><figure class="card" data-game="year-review-next" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__phone-320x568.png" alt="chromium year-review-next phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__phone-375x667.png" alt="chromium year-review-next phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__phone-390x844.png" alt="chromium year-review-next phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__phone-402x874.png" alt="chromium year-review-next phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__phone-430x932.png" alt="chromium year-review-next phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__phone-320x568.png" alt="webkit year-review-next phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__phone-375x667.png" alt="webkit year-review-next phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__phone-390x844.png" alt="webkit year-review-next phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__phone-402x874.png" alt="webkit year-review-next phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__phone-430x932.png" alt="webkit year-review-next phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h3 id="mobile-catalog-cover">catalog-cover</h3><div class="grid"><figure class="card" data-game="catalog-cover" data-device="phone-320x568" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__phone-320x568.png" alt="chromium catalog-cover phone-320x568" loading="lazy" />
+  <figcaption>chromium · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-375x667" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__phone-375x667.png" alt="chromium catalog-cover phone-375x667" loading="lazy" />
+  <figcaption>chromium · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-390x844" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__phone-390x844.png" alt="chromium catalog-cover phone-390x844" loading="lazy" />
+  <figcaption>chromium · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-402x874" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__phone-402x874.png" alt="chromium catalog-cover phone-402x874" loading="lazy" />
+  <figcaption>chromium · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-430x932" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__phone-430x932.png" alt="chromium catalog-cover phone-430x932" loading="lazy" />
+  <figcaption>chromium · phone-430x932</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-320x568" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__phone-320x568.png" alt="webkit catalog-cover phone-320x568" loading="lazy" />
+  <figcaption>webkit · phone-320x568</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-375x667" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__phone-375x667.png" alt="webkit catalog-cover phone-375x667" loading="lazy" />
+  <figcaption>webkit · phone-375x667</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-390x844" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__phone-390x844.png" alt="webkit catalog-cover phone-390x844" loading="lazy" />
+  <figcaption>webkit · phone-390x844</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-402x874" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__phone-402x874.png" alt="webkit catalog-cover phone-402x874" loading="lazy" />
+  <figcaption>webkit · phone-402x874</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="phone-430x932" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__phone-430x932.png" alt="webkit catalog-cover phone-430x932" loading="lazy" />
+  <figcaption>webkit · phone-430x932</figcaption>
+</figure></div>
+<h2 id="tablet">tablet</h2>
+<h3 id="tablet-hub">hub</h3><div class="grid"><figure class="card" data-game="hub" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__hub__tablet-768x1024.png" alt="chromium hub tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__hub__tablet-1024x768.png" alt="chromium hub tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__hub__tablet-768x1024.png" alt="webkit hub tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__hub__tablet-1024x768.png" alt="webkit hub tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-hub-sound-off">hub-sound-off</h3><div class="grid"><figure class="card" data-game="hub-sound-off" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__tablet-768x1024.png" alt="chromium hub-sound-off tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__tablet-1024x768.png" alt="chromium hub-sound-off tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__tablet-768x1024.png" alt="webkit hub-sound-off tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__tablet-1024x768.png" alt="webkit hub-sound-off tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-mystery">mystery</h3><div class="grid"><figure class="card" data-game="mystery" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__mystery__tablet-768x1024.png" alt="chromium mystery tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__mystery__tablet-1024x768.png" alt="chromium mystery tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__mystery__tablet-768x1024.png" alt="webkit mystery tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__mystery__tablet-1024x768.png" alt="webkit mystery tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-snowflake">snowflake</h3><div class="grid"><figure class="card" data-game="snowflake" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__snowflake__tablet-768x1024.png" alt="chromium snowflake tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__snowflake__tablet-1024x768.png" alt="chromium snowflake tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__snowflake__tablet-768x1024.png" alt="webkit snowflake tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__snowflake__tablet-1024x768.png" alt="webkit snowflake tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-year-review">year-review</h3><div class="grid"><figure class="card" data-game="year-review" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__year-review__tablet-768x1024.png" alt="chromium year-review tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__year-review__tablet-1024x768.png" alt="chromium year-review tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__year-review__tablet-768x1024.png" alt="webkit year-review tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__year-review__tablet-1024x768.png" alt="webkit year-review tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-year-review-next">year-review-next</h3><div class="grid"><figure class="card" data-game="year-review-next" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__tablet-768x1024.png" alt="chromium year-review-next tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__tablet-1024x768.png" alt="chromium year-review-next tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__tablet-768x1024.png" alt="webkit year-review-next tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__tablet-1024x768.png" alt="webkit year-review-next tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h3 id="tablet-catalog-cover">catalog-cover</h3><div class="grid"><figure class="card" data-game="catalog-cover" data-device="tablet-768x1024" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__tablet-768x1024.png" alt="chromium catalog-cover tablet-768x1024" loading="lazy" />
+  <figcaption>chromium · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="tablet-1024x768" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__tablet-1024x768.png" alt="chromium catalog-cover tablet-1024x768" loading="lazy" />
+  <figcaption>chromium · tablet-1024x768</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="tablet-768x1024" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__tablet-768x1024.png" alt="webkit catalog-cover tablet-768x1024" loading="lazy" />
+  <figcaption>webkit · tablet-768x1024</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="tablet-1024x768" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__tablet-1024x768.png" alt="webkit catalog-cover tablet-1024x768" loading="lazy" />
+  <figcaption>webkit · tablet-1024x768</figcaption>
+</figure></div>
+<h2 id="desktop">desktop</h2>
+<h3 id="desktop-hub">hub</h3><div class="grid"><figure class="card" data-game="hub" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__hub__laptop-1280x720.png" alt="chromium hub laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__hub__laptop-1366x768.png" alt="chromium hub laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__hub__desktop-1440x900.png" alt="chromium hub desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__hub__desktop-1920x1080.png" alt="chromium hub desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__hub__laptop-1280x720.png" alt="webkit hub laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__hub__laptop-1366x768.png" alt="webkit hub laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__hub__desktop-1440x900.png" alt="webkit hub desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="hub" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__hub__desktop-1920x1080.png" alt="webkit hub desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-hub-sound-off">hub-sound-off</h3><div class="grid"><figure class="card" data-game="hub-sound-off" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__laptop-1280x720.png" alt="chromium hub-sound-off laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__laptop-1366x768.png" alt="chromium hub-sound-off laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__desktop-1440x900.png" alt="chromium hub-sound-off desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__hub-sound-off__desktop-1920x1080.png" alt="chromium hub-sound-off desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__laptop-1280x720.png" alt="webkit hub-sound-off laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__laptop-1366x768.png" alt="webkit hub-sound-off laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__desktop-1440x900.png" alt="webkit hub-sound-off desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="hub-sound-off" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__hub-sound-off__desktop-1920x1080.png" alt="webkit hub-sound-off desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-mystery">mystery</h3><div class="grid"><figure class="card" data-game="mystery" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__mystery__laptop-1280x720.png" alt="chromium mystery laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__mystery__laptop-1366x768.png" alt="chromium mystery laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__mystery__desktop-1440x900.png" alt="chromium mystery desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__mystery__desktop-1920x1080.png" alt="chromium mystery desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__mystery__laptop-1280x720.png" alt="webkit mystery laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__mystery__laptop-1366x768.png" alt="webkit mystery laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__mystery__desktop-1440x900.png" alt="webkit mystery desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="mystery" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__mystery__desktop-1920x1080.png" alt="webkit mystery desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-snowflake">snowflake</h3><div class="grid"><figure class="card" data-game="snowflake" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__snowflake__laptop-1280x720.png" alt="chromium snowflake laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__snowflake__laptop-1366x768.png" alt="chromium snowflake laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__snowflake__desktop-1440x900.png" alt="chromium snowflake desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__snowflake__desktop-1920x1080.png" alt="chromium snowflake desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__snowflake__laptop-1280x720.png" alt="webkit snowflake laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__snowflake__laptop-1366x768.png" alt="webkit snowflake laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__snowflake__desktop-1440x900.png" alt="webkit snowflake desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="snowflake" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__snowflake__desktop-1920x1080.png" alt="webkit snowflake desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-year-review">year-review</h3><div class="grid"><figure class="card" data-game="year-review" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__year-review__laptop-1280x720.png" alt="chromium year-review laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__year-review__laptop-1366x768.png" alt="chromium year-review laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__year-review__desktop-1440x900.png" alt="chromium year-review desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__year-review__desktop-1920x1080.png" alt="chromium year-review desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__year-review__laptop-1280x720.png" alt="webkit year-review laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__year-review__laptop-1366x768.png" alt="webkit year-review laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__year-review__desktop-1440x900.png" alt="webkit year-review desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="year-review" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__year-review__desktop-1920x1080.png" alt="webkit year-review desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-year-review-next">year-review-next</h3><div class="grid"><figure class="card" data-game="year-review-next" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__laptop-1280x720.png" alt="chromium year-review-next laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__laptop-1366x768.png" alt="chromium year-review-next laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__desktop-1440x900.png" alt="chromium year-review-next desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__year-review-next__desktop-1920x1080.png" alt="chromium year-review-next desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__laptop-1280x720.png" alt="webkit year-review-next laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__laptop-1366x768.png" alt="webkit year-review-next laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__desktop-1440x900.png" alt="webkit year-review-next desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="year-review-next" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__year-review-next__desktop-1920x1080.png" alt="webkit year-review-next desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+<h3 id="desktop-catalog-cover">catalog-cover</h3><div class="grid"><figure class="card" data-game="catalog-cover" data-device="laptop-1280x720" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__laptop-1280x720.png" alt="chromium catalog-cover laptop-1280x720" loading="lazy" />
+  <figcaption>chromium · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="laptop-1366x768" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__laptop-1366x768.png" alt="chromium catalog-cover laptop-1366x768" loading="lazy" />
+  <figcaption>chromium · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="desktop-1440x900" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__desktop-1440x900.png" alt="chromium catalog-cover desktop-1440x900" loading="lazy" />
+  <figcaption>chromium · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="desktop-1920x1080" data-engine="chromium">
+  <img src="shots/chromium__catalog-cover__desktop-1920x1080.png" alt="chromium catalog-cover desktop-1920x1080" loading="lazy" />
+  <figcaption>chromium · desktop-1920x1080</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="laptop-1280x720" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__laptop-1280x720.png" alt="webkit catalog-cover laptop-1280x720" loading="lazy" />
+  <figcaption>webkit · laptop-1280x720</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="laptop-1366x768" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__laptop-1366x768.png" alt="webkit catalog-cover laptop-1366x768" loading="lazy" />
+  <figcaption>webkit · laptop-1366x768</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="desktop-1440x900" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__desktop-1440x900.png" alt="webkit catalog-cover desktop-1440x900" loading="lazy" />
+  <figcaption>webkit · desktop-1440x900</figcaption>
+</figure>
+<figure class="card" data-game="catalog-cover" data-device="desktop-1920x1080" data-engine="webkit">
+  <img src="shots/webkit__catalog-cover__desktop-1920x1080.png" alt="webkit catalog-cover desktop-1920x1080" loading="lazy" />
+  <figcaption>webkit · desktop-1920x1080</figcaption>
+</figure></div>
+  <h2>Failures</h2>
+  <ul class="fail"><li>none</li></ul>
+</body>

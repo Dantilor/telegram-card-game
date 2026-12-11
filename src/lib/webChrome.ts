@@ -7,6 +7,12 @@ export function isImmersiveWebPath(pathname: string): boolean {
   if (p.startsWith('/comics/') && p !== '/comics' && p !== '/comics/') return true
   if (p === '/login' || p === '/recover' || p.startsWith('/email/')) return true
   if (/^\/russia-travel(\/|$)/.test(p)) return true
+  /* Evening pack — full-bleed game space, hide WEB chrome (header + bottom nav). */
+  if (
+    /^\/(evening-under-the-tree|new-year-mystery|last-snowflake|year-review)(\/|$)/.test(p)
+  ) {
+    return true
+  }
   if (
     /^\/(alias|activity|mafia|sabotage|quiz|truth-dare|sled|mafia-shadows|doubles|infected|who-is-who|phrase-translator|freebie-trash|card)(\/|$)/.test(
       p

@@ -1,0 +1,405 @@
+/*
+ * WEB-only isolation for «Вечер под ёлкой».
+ * Beats GNH shell / theme cascade without rewriting global site CSS.
+ * Mini App is unaffected (selectors require data-gnh-shell=web or stay scoped under .evening-host).
+ *
+ * Primary conflicts:
+ * 1) web-quality.css paints ALL `.content > .game-page` as neon glass panels
+ * 2) inside-bridge.css disables html::before inside .gnh-inside
+ * 3) theme App.css forces light `p { color: var(--text) }` onto cream panels
+ */
+
+/* ——— Immersive chrome: hide site header; bottom nav already hidden by gnh-web-nav--immersive ——— */
+html[data-gnh-shell='web']:has(.evening-host) .app.app--web .gnh-inside > .app-header {
+  display: none !important;
+}
+
+/* Restore Home in evening nav (inside-bridge hides all a.home-btn in WEB shell). */
+#root .app.app--web .gnh-inside .evening-host a.home-btn {
+  display: inline-flex !important;
+}
+
+/* Beat web-layout glass pills — forest + gold New Year nav (scoped to evening only). */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .game-page__nav-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .game-page__back,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top a.home-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound {
+  min-height: 2.7rem !important;
+  padding: 0.55rem 1.15rem !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #e4c59b !important;
+  background:
+    radial-gradient(ellipse at 20% 0%, #4a6b5233 0%, transparent 55%),
+    linear-gradient(180deg, #214038 0%, #16332d 100%) !important;
+  background-color: #16332d !important;
+  color: #fff3dc !important;
+  box-shadow:
+    0 0 0 1px #0c1f1a80,
+    0 6px 16px #0c1a1638,
+    inset 0 1px 0 #ffe9c233 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-weight: 650 !important;
+  text-shadow: 0 1px 0 #0c1a1640;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .game-page__nav-btn .ui-icon-with-text {
+  color: #ffe0a2 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound {
+  min-width: 2.7rem !important;
+  width: 2.7rem !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffe0a2 !important;
+  -webkit-text-fill-color: #ffe0a2 !important;
+}
+
+/* Gold speaker glyph on forest green — beat ghost-btn / theme SVG opacity. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon {
+  color: #ffe0a2 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon svg {
+  color: #ffe0a2 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon svg path[fill='currentColor'] {
+  fill: currentColor !important;
+}
+
+/* ——— Kill neon glass panel on evening hosts (web-quality party-window rule) ——— */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-host.game-page,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  min-height: 100dvh;
+  color: inherit;
+}
+
+/* Collection lavender page field */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page {
+  background: #eee5fa !important;
+  background-image: none !important;
+  color: #2a2438;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ——— Transparent shell + restore html::before (inside-bridge disables it for gnh-inside) ——— */
+html[data-gnh-shell='web']:has(.evening-host),
+html[data-gnh-shell='web']:has(.evening-host) body,
+html[data-gnh-shell='web']:has(.evening-host) #root,
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  min-height: 100dvh;
+}
+
+/* Mirror russia-travel exception: re-enable fixed scene layer for evening. */
+html[data-gnh-shell='web']:has(.gnh-inside .evening-host)::before {
+  display: block !important;
+  content: '' !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-attachment: scroll !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host)::before,
+html[data-gnh-shell='web'] .app.app--web:has(.evening-host)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* ——— Theme text reset: beat App.css `html[data-theme] .app p { color: var(--text) }` ——— */
+html[data-theme] #root .evening-collection .evening-collection__card--mystery,
+html[data-theme] #root .evening-collection .evening-collection__card--mystery :is(h2, p, span) {
+  color: #fff1df;
+  -webkit-text-fill-color: #fff1df;
+}
+
+html[data-theme] #root .evening-collection .evening-collection__card--snow,
+html[data-theme] #root .evening-collection .evening-collection__card--snow :is(h2, p, span) {
+  color: #fff3dc;
+  -webkit-text-fill-color: #fff3dc;
+}
+
+html[data-theme] #root .evening-collection .evening-collection__card--year,
+html[data-theme] #root .evening-collection .evening-collection__card--year :is(h2, p, span) {
+  color: #1d3328;
+  -webkit-text-fill-color: #1d3328;
+}
+
+/* Beat web-layout `.gnh-inside :is(h1,h2…)` font remap + text-fill from shell cream. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-collection__intro h1,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-collection__intro h1 em,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-collection__body h2 {
+  font-family: 'Noto Display', Georgia, 'Times New Roman', serif !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] #root .evening-collection.evening-host .evening-collection__intro > p {
+  color: #fff6e6 !important;
+  -webkit-text-fill-color: #fff6e6 !important;
+}
+
+/* Mystery cream panels — dark ink, not theme --text */
+html[data-theme] .app .evening-host .nym .panel,
+html[data-theme] .app .evening-host .nym .nym-detail {
+  color: #322630;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .nym .panel :is(h1, h2, h3, p, label, legend, li, small, span, strong, em, dd, dt),
+html[data-theme] .app .evening-host .nym .nym-detail :is(h1, h2, h3, p, label, legend, li, small, span, strong, em) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .nym .panel > p:not(.intro) {
+  color: #53454b;
+}
+
+html[data-theme] .app .evening-host .nym .panel .button:not(.primary):not(.wine),
+html[data-theme] .app .evening-host .nym .nym-menu-actions .button:not(.primary):not(.wine) {
+  color: #322630;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Primary / wine CTAs — cream label on wine (beat theme fill that blanked Year Review). */
+html[data-theme] .app .evening-host .nym .button.primary,
+html[data-theme] .app .evening-host .nym .button.wine,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym .button.primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym .button.wine {
+  color: #fff9ee !important;
+  -webkit-text-fill-color: #fff9ee !important;
+  opacity: 1 !important;
+}
+
+html[data-theme] .app .evening-host .nym .hero :is(h1, h1 em, p, span),
+html[data-theme] .app .evening-host .nym .nym-feature :is(h1, h1 em, p, span) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym :is(h1, h2, legend) {
+  font-family: var(--serif), Georgia, 'Times New Roman', serif !important;
+}
+
+/* Snowflake cream panels */
+html[data-theme] .app .evening-host .lsf .panel {
+  color: #203d34;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .lsf .panel :is(h1, h2, h3, p, label, legend, li, small, span, strong, em, dd, dt, input) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .lsf .panel button:not(.primary) {
+  color: #203d34;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .lsf .primary,
+html[data-theme] .app .evening-host .lsf button.primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .primary {
+  color: #fff8e8 !important;
+  -webkit-text-fill-color: #fff8e8 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme] .app .evening-host .lsf .panel.playbook,
+html[data-theme] .app .evening-host .lsf .panel.scoreboard {
+  color: #fff1d2;
+}
+
+html[data-theme] .app .evening-host .lsf .snow-hero :is(h1, h1 em, p, span) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf :is(h1, h2) {
+  font-family: var(--serif), Georgia, 'Times New Roman', serif !important;
+}
+
+/* Year Review — category / question accents must win over theme --text */
+html[data-theme] .app .evening-host .yr,
+html[data-theme] .app .evening-host .yr-feature {
+  color: #193c30;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .yr .yr-deck,
+html[data-theme] .app .evening-host .yr .yr-question {
+  color: var(--accent, #193c30);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .yr .yr-deck :is(strong, span, p),
+html[data-theme] .app .evening-host .yr .yr-question :is(h2, p, span) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .yr .yr-cover {
+  color: #fff1cb;
+}
+
+html[data-theme] .app .evening-host .yr .yr-cover :is(h1, strong, em, span, p, b) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Secondary Year Review controls keep forest ink; primary keeps cream on green. */
+html[data-theme] .app .evening-host .yr .yr-button:not(.yr-primary) {
+  color: #193c30;
+  -webkit-text-fill-color: #193c30;
+}
+
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary,
+html[data-theme] .app .evening-host .yr a.yr-button.yr-primary,
+html[data-theme] .app .evening-host .yr button.yr-button.yr-primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr .yr-primary {
+  color: #fff4d9 !important;
+  -webkit-text-fill-color: #fff4d9 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary .yr-glyph,
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary svg {
+  color: inherit;
+  stroke: currentColor;
+  fill: none;
+  opacity: 1;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr :is(h1, h2),
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr .yr-deck-copy strong,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr .yr-play-title,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr .yr-question h2 {
+  font-family: Georgia, 'Times New Roman', serif !important;
+}
+
+/* Year Review paper field — not navy shell (must beat `.evening-host.game-page` transparent). */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-host.game-page[data-evening-game='Итоги года'] {
+  background: #f8f4e9 !important;
+  background-image: none !important;
+  color: #193c30;
+}
+
+/* Collection lavender must also beat the transparent host reset. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page {
+  background: #eee5fa !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Итоги года'])::before {
+  background-color: #f8f4e9 !important;
+  background-image: none !important;
+}
+
+html[data-theme] #root .evening-host[data-evening-game='Итоги года'] .yr .yr-section h2,
+html[data-theme] #root .evening-host[data-evening-game='Итоги года'] .yr .yr-heading h1,
+html[data-theme] #root .evening-host[data-evening-game='Итоги года'] .yr .yr-catalog-heading h1 {
+  color: #193c30;
+  -webkit-text-fill-color: #193c30;
+}
+
+/* Mystery / Snowflake: solid scene tint under transparent host */
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Кто украл Новый год?']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
+  background-color: #12151f !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Последняя снежинка']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Последняя снежинка']) {
+  background-color: #102e2a !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Итоги года']),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Итоги года']) {
+  background-color: #f8f4e9 !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-collection),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-collection) {
+  background-color: #eee5fa !important;
+}
+
+/* ——— WEB: restore nested scene layers (shell no longer paints mauve over them) ——— */
+html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
+  background-color: #143930 !important;
+  background-image:
+    linear-gradient(90deg, #092d2940, transparent 58%),
+    url('/evening-under-the-tree/last-snowflake/winter.webp') !important;
+  background-size: cover, cover !important;
+  background-position: center 53%, center 53% !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (max-width: 760px) {
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
+    background-position: 88% 53%, 88% 53% !important;
+  }
+}
+
+html[data-gnh-shell='web'] .evening-host[data-evening-game='Кто украл Новый год?'] .nym::before {
+  background-image: none;
+  background-color: transparent;
+}
+
+/* Desktop: comfortable Year Review question width */
+@media (min-width: 900px) {
+  html[data-gnh-shell='web'] .evening-host .yr-question,
+  html[data-gnh-shell='web'] .evening-host .yr-play,
+  html[data-gnh-shell='web'] .evening-host .yr-next,
+  html[data-gnh-shell='web'] .evening-host .yr-actions {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  html[data-gnh-shell='web'] .evening-host .yr-decks {
+    max-width: 960px;
+    margin-inline: auto;
+  }
+}
+
+/* Desktop snowflake: keep tree composition on the right without empty voids */
+@media (min-width: 1024px) {
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting,
+  html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
+    background-position: 62% 53% !important;
+  }
+}

@@ -163,6 +163,16 @@ export const GAMES: Game[] = [
     image: IMAGES.infected.png,
     catalogBadge: 'new',
   },
+  {
+    id: 'evening-under-the-tree',
+    title: 'Вечер под ёлкой',
+    emoji: '🎄',
+    icon: 'sparkles',
+    description: 'Детектив • Блеф\nРазговорная',
+    status: 'ready',
+    image: IMAGES.eveningUnderTheTree.png,
+    catalogBadge: 'hit',
+  },
 ]
 
 export function getGameById(gameId: string): Game | undefined {

@@ -14,6 +14,10 @@ describe('webChrome scroll helpers', () => {
     expect(isImmersiveWebPath('/mafia')).toBe(true)
     expect(isImmersiveWebPath('/who-is-who')).toBe(true)
     expect(isImmersiveWebPath('/russia-travel/play/x')).toBe(true)
+    expect(isImmersiveWebPath('/evening-under-the-tree')).toBe(true)
+    expect(isImmersiveWebPath('/new-year-mystery')).toBe(true)
+    expect(isImmersiveWebPath('/last-snowflake')).toBe(true)
+    expect(isImmersiveWebPath('/year-review')).toBe(true)
     expect(isImmersiveWebPath('/games')).toBe(false)
   })
 

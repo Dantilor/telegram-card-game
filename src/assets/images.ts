@@ -22,6 +22,7 @@ import sledCover from './optimized/catalog-sled.webp'
 import mafiaShadowsHero from './optimized/catalog-mafia-shadows-sm.webp'
 import doublesKeyart from './optimized/catalog-doubles.webp'
 import infectedCover from './optimized/catalog-infected-sm.webp'
+import eveningUnderTheTreeCover from './optimized/catalog-evening-under-the-tree.webp'
 import homePickMafiaShadows from './optimized/home-pick-mafia-shadows.webp'
 import homePickDoubles from './optimized/home-pick-doubles.webp'
 import homePickInfected from './optimized/home-pick-infected.webp'
@@ -61,6 +62,7 @@ export const IMAGES: Record<string, ImageAsset> = {
   mafiaShadows: { png: mafiaShadowsHero },
   doubles: { png: doublesKeyart },
   infected: { png: infectedCover },
+  eveningUnderTheTree: { png: eveningUnderTheTreeCover },
   fireplaceScene: { png: fireplaceScene },
   adultMode: { png: adultMode },
   partyMode: { png: partyMode },
@@ -135,6 +137,7 @@ export const PRELOAD_GAMES_CATALOG_URLS: string[] = [
   IMAGES.mafiaShadows.png,
   IMAGES.doubles.png,
   IMAGES.infected.png,
+  IMAGES.eveningUnderTheTree.png,
   IMAGES.fireplaceScene.png,
   IMAGES.datesMode.png,
   IMAGES.partyMode.png,

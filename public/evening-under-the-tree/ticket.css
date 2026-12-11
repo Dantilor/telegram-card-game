@@ -1,0 +1,73 @@
+/* Shared return-to-catalog button. This file loads AFTER each game's own stylesheet,
+   so it is the final source of truth for shape and game-specific colors. */
+body :is(.nym,.lsf,.yr) :is(.catalog-ticket,.yr-back.yr-home) {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  align-self:start;
+  justify-self:start;
+  width:max-content!important;
+  max-width:100%;
+  min-height:46px!important;
+  margin:10px 0 0!important;
+  padding:0 20px!important;
+  border:1px solid var(--catalog-border)!important;
+  border-radius:999px!important;
+  color:var(--catalog-text)!important;
+  background:var(--catalog-bg)!important;
+  font:700 14px/1.1 "Segoe UI",Arial,sans-serif!important;
+  letter-spacing:.015em;
+  text-decoration:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 2px 0 var(--catalog-shadow)!important;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+
+/* Year Review only. The shared margin above has no bottom gap, so this link
+   sits flush against the cover. Later and more specific, so it wins. */
+body .yr a.yr-button.yr-back.yr-home {
+  display:flex!important;
+  width:max-content!important;
+  margin:10px 0 14px!important;
+}
+
+/* The detective keeps its warm ivory + wine-red palette. */
+body .nym { --catalog-bg:#fbf3e8; --catalog-text:#85364b; --catalog-border:#c8aaa0; --catalog-arrow:#9a5b62; --catalog-shadow:rgba(83,43,52,.14); }
+body .nym .catalog-ticket:hover { background:#f1e2d8!important; border-color:#9c5965!important; }
+
+/* Last Snowflake uses the game's cream, evergreen and muted red accents. */
+body .lsf { --catalog-bg:#fff3d9; --catalog-text:#203d34; --catalog-border:#cfb782; --catalog-arrow:#993d36; --catalog-shadow:rgba(55,75,54,.16); }
+body .lsf .catalog-ticket:hover { background:#efe2c4!important; border-color:#a88b53!important; }
+
+/* Year Review uses its own soft paper and forest-green palette. */
+body .yr { --catalog-bg:#f8f4e9; --catalog-text:#193c30; --catalog-border:#b8c0ad; --catalog-arrow:#af4637; --catalog-shadow:rgba(55,75,54,.12); }
+body .yr .yr-back.yr-home:hover { background:#ece5d2!important; border-color:#8d9c81!important; }
+
+body :is(.nym,.lsf,.yr) :is(.catalog-ticket,.yr-back.yr-home)::before {
+  content:"←";
+  display:inline-grid;
+  place-items:center;
+  width:18px;
+  height:auto;
+  margin:0;
+  padding:0;
+  color:var(--catalog-arrow)!important;
+  border:0!important;
+  font:22px/1 Georgia,serif!important;
+}
+
+body .yr .yr-back.yr-home svg { display:none!important; }
+
+body :is(.nym,.lsf,.yr) :is(.catalog-ticket,.yr-back.yr-home):hover {
+  filter:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 9px rgba(0,0,0,.08)!important;
+}
+body :is(.nym,.lsf,.yr) :is(.catalog-ticket,.yr-back.yr-home):active {
+  transform:translateY(1px);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.08)!important;
+}
+body :is(.nym,.lsf,.yr) :is(.catalog-ticket,.yr-back.yr-home):focus-visible {
+  outline:3px solid #bc812d;
+  outline-offset:3px;
+}

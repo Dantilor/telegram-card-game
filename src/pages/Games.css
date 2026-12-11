@@ -543,6 +543,136 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
   transform: none;
 }
 
+/*
+ * Evening collection cover only (716×307 ≈ 2.332:1).
+ * Global WEB heroes use 2098/749 — that wider box + object-fit:contain left side gaps.
+ * Match the media box to the file ratio so the art fills edge-to-edge without scale
+ * or background color masking. Other catalog cards unchanged.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: 716 / 307 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border-radius: calc(1rem - 1.5px) calc(1rem - 1.5px) 0 0;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__picture,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .hero-game-card__img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+  /* Box matches file ratio → cover fills edges without stretch or letterbox. */
+  object-fit: cover !important;
+  object-position: center center !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Desktop: keep native file ratio (full sill). Cap only via card width, not fixed height. */
+@media (min-width: 1024px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
+    aspect-ratio: 716 / 307 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+
+/*
+ * All catalog heroes share the Evening media frame (716×307) on every width.
+ * Previous mobile 1536/1024 made Cards / Who / Russia taller than Evening —
+ * that is why the change was invisible. Cover crops art into the shared frame.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: 716 / 307 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border-radius: calc(1rem - 1.5px) calc(1rem - 1.5px) 0 0;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__responsive-art > img,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__responsive-art > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  transform: none !important;
+  aspect-ratio: auto !important;
+}
+
+/*
+ * GameNight Cards only — mobile 3:2 art in the shared 716/307 frame.
+ * Default center crop clips foreheads/hair; bias the focal point upward so
+ * all three faces stay readable while cover still fills (no letterbox).
+ * Desktop wide art already matches the frame vertically — keep a mild bias.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img {
+  /* Mobile 3:2 art: heads sit at the very top of the file — any center crop clips hair. */
+  object-position: 50% 0% !important;
+}
+
+@media (min-width: 641px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img {
+    /* Desktop wide art is already framed; slight lift keeps faces comfortable. */
+    object-position: 50% 36% !important;
+  }
+}
+
+/* Beat web-layout mobile 1536/1024 !important on these heroes. */
+@media (max-width: 640px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
+    aspect-ratio: 716 / 307 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+
+/* Same title scale as Evening — web-layout bumps responsive titles to 24–28px. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__title,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__title,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__title {
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem) !important;
+  line-height: 1.25 !important;
+}
+
+/*
+ * web-quality sets content-visibility:auto + contain-intrinsic-size 220×280 on
+ * .games-grid__card. Off-screen bottom heroes keep the 280px placeholder height
+ * even after the media frame is 716/307 — they looked ~67px taller than Evening.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
 .hero-game-card__content {
   padding: 0.72rem 0.85rem 0.82rem;
   flex: 0 0 auto;
@@ -591,6 +721,13 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
   top: 0.65rem;
   right: 0.65rem;
   left: auto;
+}
+
+.hero-game-card__badge--season {
+  background: linear-gradient(135deg, #8f2f3f 0%, #b24555 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(143, 47, 63, 0.4);
 }
 
 .hero-game-card__badge--new {

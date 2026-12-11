@@ -543,23 +543,41 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
   transform: none;
 }
 
-/* Evening collection cover: fill media (no light letterbox strips). Other heroes unchanged. */
+/* Evening collection cover: show full sill composition (key / snowflake / vinyl).
+ * Landscape art in a portrait media box → contain + wall-cream field (not white letterbox).
+ * No arbitrary scale. Other hero cards unchanged. */
 a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
-  background: #1a2840;
+  background: #ebe4d6;
 }
 
-/* Beat web-layout `.games-page .hero-game-card .smart-image__img { object-fit: contain !important }` */
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media {
   overflow: hidden;
+  background: #ebe4d6;
 }
 
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
-  object-fit: cover !important;
-  object-position: center 38% !important;
-  /* Crop cream window-frame margins baked into the artwork edges. */
-  transform: scale(1.08) !important;
-  transform-origin: center 40%;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Narrow phones: keep sill objects readable without cropping the sides. */
+@media (max-width: 430px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+    object-position: center 58% !important;
+  }
+}
+
+/* Wide desktop media bands: favor the sill/window focal band. */
+@media (min-width: 1024px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__img,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media img {
+    object-position: center 52% !important;
+  }
 }
 
 .hero-game-card__content {

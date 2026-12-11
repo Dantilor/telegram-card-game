@@ -28,20 +28,37 @@ const VIEWPORTS = [
 
 const ROUTES = [
   { id: 'hub', path: '/evening-under-the-tree', wait: '.evening-collection' },
+  { id: 'hub-sound-off', path: '/evening-under-the-tree', wait: '.evening-collection__sound', action: 'mute-sound' },
   { id: 'mystery', path: '/new-year-mystery', wait: '.nym' },
   { id: 'snowflake', path: '/last-snowflake', wait: '.lsf' },
   { id: 'year-review', path: '/year-review', wait: '.yr' },
+  {
+    id: 'year-review-next',
+    path: '/year-review#/year-review/friends/15',
+    wait: '.yr-next, .yr-primary',
+  },
   { id: 'catalog-cover', path: '/games', wait: 'a.hero-game-card[href="/evening-under-the-tree"]' },
 ]
 
 fs.mkdirSync(OUT, { recursive: true })
 
 async function dismissOverlays(page) {
-  for (const name of [/Позже/i, /Понятно/i, /Отказаться/i]) {
-    const btn = page.getByRole('button', { name })
-    if (await btn.first().isVisible().catch(() => false)) {
-      await btn.first().click().catch(() => {})
+  for (let i = 0; i < 3; i++) {
+    let closed = false
+    for (const name of [/Позже/i, /Понятно/i, /Отказаться/i]) {
+      const btn = page.getByRole('button', { name })
+      if (await btn.first().isVisible().catch(() => false)) {
+        await btn.first().click({ force: true }).catch(() => {})
+        closed = true
+        await page.waitForTimeout(120)
+      }
     }
+    const link = page.getByText(/Позже/i).first()
+    if (await link.isVisible().catch(() => false)) {
+      await link.click({ force: true }).catch(() => {})
+      closed = true
+    }
+    if (!closed) break
   }
 }
 
@@ -71,12 +88,25 @@ async function shoot(browserType, engineName) {
         await page.goto(`${BASE}${route.path}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
         await dismissOverlays(page)
         await page.waitForSelector(route.wait, { timeout: 20_000 })
+        if (route.action === 'mute-sound') {
+          const sound = page.locator('.evening-collection__sound')
+          const pressed = await sound.getAttribute('aria-pressed')
+          if (pressed === 'true') await sound.click().catch(() => {})
+          await page.waitForTimeout(200)
+        }
         if (route.id === 'year-review') {
           const cover = page.locator('.yr-cover-cta, a.yr-feature').first()
           if (await cover.isVisible().catch(() => false)) {
             await cover.click().catch(() => {})
             await page.waitForTimeout(350)
           }
+        }
+        if (route.id === 'year-review-next') {
+          await page.evaluate(() => {
+            window.location.hash = '#/year-review/friends/15'
+          })
+          await page.waitForSelector('.yr-next, [data-premium-next]', { timeout: 10_000 })
+          await page.waitForTimeout(300)
         }
         if (route.id === 'catalog-cover') {
           const card = page.locator(route.wait)
@@ -131,7 +161,15 @@ try {
 
 const fails = all.filter((r) => !r.ok)
 const bands = ['mobile', 'tablet', 'desktop']
-const games = ['hub', 'mystery', 'snowflake', 'year-review', 'catalog-cover']
+const games = [
+  'hub',
+  'hub-sound-off',
+  'mystery',
+  'snowflake',
+  'year-review',
+  'year-review-next',
+  'catalog-cover',
+]
 
 const sections = bands
   .map((band) => {

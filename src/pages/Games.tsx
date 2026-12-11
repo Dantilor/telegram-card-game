@@ -191,7 +191,7 @@ function Games() {
           badge="3 ИГРЫ"
           badgeVariant="season"
           showChevron
-          imageFit="cover"
+          imageFit="contain"
           onNavigate={unlockEveningCollectionMusicFromGesture}
         />
       )}

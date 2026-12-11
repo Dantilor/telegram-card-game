@@ -52,6 +52,29 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-pa
   min-width: 2.7rem !important;
   width: 2.7rem !important;
   padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffe0a2 !important;
+  -webkit-text-fill-color: #ffe0a2 !important;
+}
+
+/* Gold speaker glyph on forest green — beat ghost-btn / theme SVG opacity. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon {
+  color: #ffe0a2 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon svg {
+  color: #ffe0a2 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .evening-collection__sound .ui-icon svg path[fill='currentColor'] {
+  fill: currentColor !important;
 }
 
 /* ——— Kill neon glass panel on evening hosts (web-quality party-window rule) ——— */
@@ -145,8 +168,8 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-collection__
 }
 
 html[data-theme] #root .evening-collection.evening-host .evening-collection__intro > p {
-  color: #2a2438 !important;
-  -webkit-text-fill-color: #2a2438 !important;
+  color: #fff6e6 !important;
+  -webkit-text-fill-color: #fff6e6 !important;
 }
 
 /* Mystery cream panels — dark ink, not theme --text */
@@ -170,6 +193,16 @@ html[data-theme] .app .evening-host .nym .panel .button:not(.primary):not(.wine)
 html[data-theme] .app .evening-host .nym .nym-menu-actions .button:not(.primary):not(.wine) {
   color: #322630;
   -webkit-text-fill-color: currentColor;
+}
+
+/* Primary / wine CTAs — cream label on wine (beat theme fill that blanked Year Review). */
+html[data-theme] .app .evening-host .nym .button.primary,
+html[data-theme] .app .evening-host .nym .button.wine,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym .button.primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym .button.wine {
+  color: #fff9ee !important;
+  -webkit-text-fill-color: #fff9ee !important;
+  opacity: 1 !important;
 }
 
 html[data-theme] .app .evening-host .nym .hero :is(h1, h1 em, p, span),
@@ -196,6 +229,14 @@ html[data-theme] .app .evening-host .lsf .panel :is(h1, h2, h3, p, label, legend
 html[data-theme] .app .evening-host .lsf .panel button:not(.primary) {
   color: #203d34;
   -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme] .app .evening-host .lsf .primary,
+html[data-theme] .app .evening-host .lsf button.primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .primary {
+  color: #fff8e8 !important;
+  -webkit-text-fill-color: #fff8e8 !important;
+  opacity: 1 !important;
 }
 
 html[data-theme] .app .evening-host .lsf .panel.playbook,
@@ -240,9 +281,28 @@ html[data-theme] .app .evening-host .yr .yr-cover :is(h1, strong, em, span, p, b
   -webkit-text-fill-color: currentColor;
 }
 
-html[data-theme] .app .evening-host .yr .yr-button {
+/* Secondary Year Review controls keep forest ink; primary keeps cream on green. */
+html[data-theme] .app .evening-host .yr .yr-button:not(.yr-primary) {
   color: #193c30;
-  -webkit-text-fill-color: currentColor;
+  -webkit-text-fill-color: #193c30;
+}
+
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary,
+html[data-theme] .app .evening-host .yr a.yr-button.yr-primary,
+html[data-theme] .app .evening-host .yr button.yr-button.yr-primary,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr .yr-primary {
+  color: #fff4d9 !important;
+  -webkit-text-fill-color: #fff4d9 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary .yr-glyph,
+html[data-theme] .app .evening-host .yr .yr-button.yr-primary svg {
+  color: inherit;
+  stroke: currentColor;
+  fill: none;
+  opacity: 1;
 }
 
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .yr :is(h1, h2),

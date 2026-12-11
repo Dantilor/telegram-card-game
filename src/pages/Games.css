@@ -588,6 +588,42 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   }
 }
 
+/*
+ * GameNight Cards hero (/card) — same edge-to-edge fill as Evening.
+ * Pair media box to the art that ResponsiveArtwork actually shows
+ * (desktop 2098×749 above 640px, mobile 1536×1024 at ≤640px) and use cover
+ * so a mismatched source never leaves letterbox gaps.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__media {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: 2098 / 749 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border-radius: calc(1rem - 1.5px) calc(1rem - 1.5px) 0 0;
+}
+
+@media (max-width: 640px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__media {
+    aspect-ratio: 1536 / 1024 !important;
+  }
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__responsive-art,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/card'].hero-game-card--responsive .hero-game-card__responsive-art > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  transform: none !important;
+  aspect-ratio: auto !important;
+}
+
 .hero-game-card__content {
   padding: 0.72rem 0.85rem 0.82rem;
   flex: 0 0 auto;

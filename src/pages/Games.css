@@ -660,6 +660,19 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   line-height: 1.25 !important;
 }
 
+/*
+ * web-quality sets content-visibility:auto + contain-intrinsic-size 220×280 on
+ * .games-grid__card. Off-screen bottom heroes keep the 280px placeholder height
+ * even after the media frame is 716/307 — they looked ~67px taller than Evening.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
 .hero-game-card__content {
   padding: 0.72rem 0.85rem 0.82rem;
   flex: 0 0 auto;

@@ -21,19 +21,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Game mount content (nav stays put). */
+  /* Collection hub enter — soft, no layout animation. */
+  .evening-collection.evening-host.game-page {
+    animation: evening-fade-in 0.2s ease both;
+  }
+
+  /* Game host chrome stays put; content fades in when ready. */
   .evening-host__mount.evening-mount--ready {
-    animation: evening-fade-in 0.22s ease both;
+    animation: evening-fade-in 0.2s ease both;
+  }
+
+  .evening-host__status {
+    animation: evening-fade-in 0.18s ease both;
   }
 
   /* In-game screen swaps — class toggled only when screen id changes. */
   .evening-host .nym-app.evening-screen-enter > *,
   .evening-host .lsf-screen.evening-screen-enter > * {
-    animation: evening-fade-up 0.22s ease both;
+    animation: evening-fade-up 0.2s ease both;
   }
 
   .evening-host .nym-detail[open] {
-    animation: evening-fade-in 0.2s ease both;
+    animation: evening-fade-in 0.18s ease both;
   }
 
   /* Year Review view swaps */
@@ -47,12 +56,12 @@
   .evening-host .yr.yr-view-enter .yr-age,
   .evening-host .yr.yr-view-enter .yr-saved,
   .evening-host .yr.yr-view-enter .yr-empty {
-    animation: evening-fade-up 0.22s ease both;
+    animation: evening-fade-up 0.2s ease both;
   }
 
   .evening-collection__hero-img {
     opacity: 0;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.22s ease;
   }
 
   .evening-collection__hero-img.is-loaded {
@@ -61,7 +70,7 @@
 
   .evening-collection__art {
     opacity: 0;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.22s ease;
     background-color: #241828;
   }
 
@@ -71,7 +80,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .evening-collection.evening-host.game-page,
   .evening-host__mount.evening-mount--ready,
+  .evening-host__status,
   .evening-host .nym-app.evening-screen-enter > *,
   .evening-host .lsf-screen.evening-screen-enter > *,
   .evening-host .nym-detail[open],

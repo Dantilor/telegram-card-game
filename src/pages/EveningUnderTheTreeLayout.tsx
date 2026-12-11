@@ -19,7 +19,10 @@ import {
   applyEveningTelegramChrome,
   EVENING_TG_CHROME,
 } from '../games/evening-under-the-tree/eveningTelegramChrome'
-import { preloadEveningKeyArt } from '../games/evening-under-the-tree/preloadEveningArt'
+import {
+  prefetchEveningGame,
+  preloadEveningKeyArt,
+} from '../games/evening-under-the-tree/preloadEveningArt'
 import '../styles/GamePageShell.css'
 import '../games/evening-under-the-tree/EveningGameHost.css'
 import '../games/evening-under-the-tree/EveningWebIsolation.css'
@@ -76,12 +79,27 @@ export default function EveningUnderTheTreeLayout() {
 
     const syncPlaying = () => setMusicOn(isEveningCollectionMusicPlaying())
 
-    // Resume if preferred (gesture may already have started play from catalog card).
-    if (readMusicPreference()) {
+    // Resume music after hub critical paint so 1.6MB audio does not race hero/cards.
+    // Wall-clock delay required: requestIdleCallback alone fires too early when idle.
+    let cancelled = false
+    let timeoutHandle: number | null = null
+    let idleHandle: number | null = null
+    const resumeMusic = () => {
+      if (cancelled) return
+      if (!readMusicPreference()) {
+        setMusicOn(false)
+        return
+      }
       void tryResumeEveningCollectionMusic().then(syncPlaying)
-    } else {
-      setMusicOn(false)
     }
+    timeoutHandle = window.setTimeout(() => {
+      if (cancelled) return
+      if (typeof requestIdleCallback !== 'undefined') {
+        idleHandle = requestIdleCallback(resumeMusic, { timeout: 800 })
+      } else {
+        resumeMusic()
+      }
+    }, 1600)
 
     const onHide = () => {
       stopEveningCollectionMusic()
@@ -97,6 +115,11 @@ export default function EveningUnderTheTreeLayout() {
     window.addEventListener('pagehide', onHide)
     document.addEventListener('visibilitychange', onVis)
     return () => {
+      cancelled = true
+      if (idleHandle != null && typeof cancelIdleCallback !== 'undefined') {
+        cancelIdleCallback(idleHandle)
+      }
+      if (timeoutHandle != null) window.clearTimeout(timeoutHandle)
       window.removeEventListener('pagehide', onHide)
       document.removeEventListener('visibilitychange', onVis)
       // Leaving hub → stop playback but keep preference (resume on return).
@@ -189,9 +212,22 @@ export default function EveningUnderTheTreeLayout() {
             className={`evening-collection__card evening-collection__card--${game.tone}`}
             to={game.to}
             aria-labelledby={`ec-${game.id}`}
+            onPointerEnter={() => {
+              if (game.id === 'new-year-mystery') prefetchEveningGame('mystery')
+              else if (game.id === 'last-snowflake') prefetchEveningGame('snowflake')
+              else prefetchEveningGame('year')
+            }}
+            onFocus={() => {
+              if (game.id === 'new-year-mystery') prefetchEveningGame('mystery')
+              else if (game.id === 'last-snowflake') prefetchEveningGame('snowflake')
+              else prefetchEveningGame('year')
+            }}
             onClick={() => {
               stopEveningCollectionMusic()
               hapticSelection()
+              if (game.id === 'new-year-mystery') prefetchEveningGame('mystery')
+              else if (game.id === 'last-snowflake') prefetchEveningGame('snowflake')
+              else prefetchEveningGame('year')
             }}
           >
             <div

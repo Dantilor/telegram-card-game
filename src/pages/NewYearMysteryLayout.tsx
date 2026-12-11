@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { getApiBaseUrl } from '../api/client'
 import EveningGameHost from '../games/evening-under-the-tree/EveningGameHost'
 import { loadNewYearMysteryAssets } from '../games/evening-under-the-tree/loadEveningAssets'
@@ -42,30 +42,29 @@ function isTelegramPlatform() {
 
 export default function NewYearMysteryLayout() {
   const { isPremium } = usePremium()
+  const isPremiumRef = useRef(isPremium)
+  isPremiumRef.current = isPremium
   const [premiumOpen, setPremiumOpen] = useState(false)
   const load = useCallback(() => loadNewYearMysteryAssets(), [])
-  const mount = useCallback(
-    (root: HTMLElement) => {
-      if (!window.NewYearMystery?.mount) throw new Error('NewYearMystery module missing')
-      const web = isWebShell()
-      const telegram = !web && isTelegramPlatform()
-      return window.NewYearMystery.mount(root, {
-        platform: telegram ? 'telegram' : 'site',
-        route: web || !telegram ? 'path' : 'query',
-        showCatalog: false,
-        catalogHref: '/evening-under-the-tree',
-        api: mysteryApi(),
-        botUsername:
-          (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined)?.trim() ||
-          'GameNightHostBot',
-        miniAppName: (import.meta.env.VITE_TELEGRAM_MINI_APP as string | undefined)?.trim() || 'app',
-        isPremium: () => isPremium,
-        onPremiumRequired: () => setPremiumOpen(true),
-        getInitData,
-      })
-    },
-    [isPremium],
-  )
+  const mount = useCallback((root: HTMLElement) => {
+    if (!window.NewYearMystery?.mount) throw new Error('NewYearMystery module missing')
+    const web = isWebShell()
+    const telegram = !web && isTelegramPlatform()
+    return window.NewYearMystery.mount(root, {
+      platform: telegram ? 'telegram' : 'site',
+      route: web || !telegram ? 'path' : 'query',
+      showCatalog: false,
+      catalogHref: '/evening-under-the-tree',
+      api: mysteryApi(),
+      botUsername:
+        (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined)?.trim() ||
+        'GameNightHostBot',
+      miniAppName: (import.meta.env.VITE_TELEGRAM_MINI_APP as string | undefined)?.trim() || 'app',
+      isPremium: () => isPremiumRef.current,
+      onPremiumRequired: () => setPremiumOpen(true),
+      getInitData,
+    })
+  }, [])
 
   return (
     <>

@@ -9,6 +9,7 @@ import {
   applyEveningTelegramChrome,
   EVENING_TG_CHROME,
 } from './eveningTelegramChrome'
+import { eveningGameIdFromTitle, prioritizeEveningScene } from './preloadEveningArt'
 import '../../styles/GamePageShell.css'
 import './EveningGameHost.css'
 import './EveningWebIsolation.css'
@@ -25,8 +26,13 @@ type Props = {
 export default function EveningGameHost({ title, load, mount, backTo = '/evening-under-the-tree' }: Props) {
   const navigate = useNavigate()
   const mountRef = useRef<HTMLDivElement | null>(null)
+  const loadRef = useRef(load)
+  const mountFnRef = useRef(mount)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
+
+  loadRef.current = load
+  mountFnRef.current = mount
 
   const handleBack = useCallback(() => {
     haptic('light')
@@ -57,11 +63,15 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
     let unmount: (() => void) | void
     setStatus('loading')
     setError(null)
+
+    const gameId = eveningGameIdFromTitle(title)
+    if (gameId) prioritizeEveningScene(gameId)
+
     void (async () => {
       try {
-        await load()
+        await loadRef.current()
         if (cancelled || !mountRef.current) return
-        unmount = mount(mountRef.current)
+        unmount = mountFnRef.current(mountRef.current)
         if (!cancelled) setStatus('ready')
       } catch (reason) {
         if (cancelled) return
@@ -81,34 +91,39 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
         mountRef.current.className = 'evening-host__game-root'
       }
     }
-  }, [load, mount])
+    // Mount once per title — premium/options updates go through refs, not remount.
+  }, [title])
 
   return (
-    <div className="evening-host game-page game-page--enter" data-evening-game={title}>
+    <div
+      className={`evening-host game-page game-page--enter evening-host--${status}`}
+      data-evening-game={title}
+    >
       <div className="game-page__top">
         <HomeButton className="game-page__nav-btn" />
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
       </div>
-      {status === 'loading' ? (
-        <p className="evening-host__status" role="status">
-          Открываем «{title}»…
-        </p>
-      ) : null}
-      {status === 'error' ? (
-        <p className="evening-host__status evening-host__status--error" role="alert">
-          {error || 'Ошибка загрузки'}
-        </p>
-      ) : null}
       {/*
-        Outer shell owns React classNames (ready animation).
-        Inner node is the game mount root — games add .nym/.lsf here and must not
-        be overwritten when status flips to ready.
+        Mount keeps flex space while loading (no display:none jump).
+        Status overlays the reserved area; ready content fades in.
       */}
-      <div
-        className={`evening-host__mount${status === 'ready' ? ' evening-mount--ready' : ''}`}
-        hidden={status !== 'ready'}
-      >
-        <div className="evening-host__game-root" ref={mountRef} />
+      <div className="evening-host__stage">
+        {status === 'loading' ? (
+          <p className="evening-host__status" role="status">
+            Открываем «{title}»…
+          </p>
+        ) : null}
+        {status === 'error' ? (
+          <p className="evening-host__status evening-host__status--error" role="alert">
+            {error || 'Ошибка загрузки'}
+          </p>
+        ) : null}
+        <div
+          className={`evening-host__mount${status === 'ready' ? ' evening-mount--ready' : ' evening-mount--pending'}`}
+          aria-hidden={status !== 'ready'}
+        >
+          <div className="evening-host__game-root" ref={mountRef} />
+        </div>
       </div>
     </div>
   )

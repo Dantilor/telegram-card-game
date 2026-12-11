@@ -69,13 +69,26 @@ export function writeMusicPreference(on: boolean) {
 
 /**
  * Call inside the click handler on the collection card (Games catalog).
- * Satisfies WebView autoplay gesture requirements and starts music if preferred.
+ * Unlocks autoplay without competing for bandwidth against hub hero/cards:
+ * a muted play/pause satisfies the gesture; real playback resumes on the hub
+ * after first paint (see EveningUnderTheTreeLayout idle resume).
  */
 export function unlockEveningCollectionMusicFromGesture(): void {
-  const el = ensureAudio()
-  el.preload = 'auto'
   if (!readMusicPreference()) return
-  void playEveningCollectionMusic({ persistPreference: false })
+  const el = ensureAudio()
+  el.preload = 'metadata'
+  const wasMuted = el.muted
+  el.muted = true
+  void el
+    .play()
+    .then(() => {
+      el.pause()
+      el.currentTime = 0
+      el.muted = wasMuted
+    })
+    .catch(() => {
+      el.muted = wasMuted
+    })
 }
 
 /** Start playback. Default persists “on”; resume passes persistPreference: false. */

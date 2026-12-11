@@ -228,6 +228,16 @@ html:has(.evening-host[data-evening-game='Итоги года'])::before {
   background: transparent;
 }
 
+.evening-host__stage {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .evening-host__mount {
   position: relative;
   flex: 1 1 0;
@@ -242,8 +252,9 @@ html:has(.evening-host[data-evening-game='Итоги года'])::before {
   box-sizing: border-box;
 }
 
-.evening-host__mount[hidden] {
-  display: none !important;
+.evening-host__mount.evening-mount--pending {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .evening-host__game-root {
@@ -254,14 +265,29 @@ html:has(.evening-host[data-evening-game='Итоги года'])::before {
 }
 
 .evening-host__status {
-  margin: 28px var(--evening-gutter);
+  position: absolute;
+  z-index: 2;
+  left: var(--evening-gutter);
+  right: var(--evening-gutter);
+  top: 28px;
+  margin: 0;
   text-align: center;
   color: #efe7d8;
   font: 15px/1.45 system-ui, sans-serif;
+  pointer-events: none;
 }
 
 .evening-host__status--error {
   color: #ffd0c8;
+  pointer-events: auto;
+}
+
+.evening-host[data-evening-game='Итоги года'] .evening-host__status {
+  color: #193c30;
+}
+
+.evening-host[data-evening-game='Итоги года'] .evening-host__status--error {
+  color: #8a2f2f;
 }
 
 /*

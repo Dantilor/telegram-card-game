@@ -623,6 +623,24 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   aspect-ratio: auto !important;
 }
 
+/*
+ * GameNight Cards only — mobile 3:2 art in the shared 716/307 frame.
+ * Default center crop clips foreheads/hair; bias the focal point upward so
+ * all three faces stay readable while cover still fills (no letterbox).
+ * Desktop wide art already matches the frame vertically — keep a mild bias.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img {
+  /* Mobile 3:2 art: heads sit at the very top of the file — any center crop clips hair. */
+  object-position: 50% 0% !important;
+}
+
+@media (min-width: 641px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__responsive-art > img {
+    /* Desktop wide art is already framed; slight lift keeps faces comfortable. */
+    object-position: 50% 36% !important;
+  }
+}
+
 /* Beat web-layout mobile 1536/1024 !important on these heroes. */
 @media (max-width: 640px) {
   html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,

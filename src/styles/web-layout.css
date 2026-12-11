@@ -350,12 +350,15 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .content {
     gap: 12px;
   }
 
-  html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav {
-    left: 16px;
-    right: 16px;
-    width: auto;
-    margin: 0;
-    max-width: calc(100vw - 32px);
+  /* Keep bottom nav edge-to-edge â€” never float with side/bottom insets on phone. */
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav,
+  html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
   }
 }
 
@@ -1698,10 +1701,10 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not
 @media (max-width: 900px) {
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .comics-grid__media .smart-image__img,
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .comics-grid .games-grid__card-image-wrap .smart-image__img {
-    object-fit: cover !important;
-    object-position: center center !important;
+    object-fit: contain !important;
+    object-position: center top !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     transform: none !important;
     filter: none !important;
   }
@@ -2164,7 +2167,7 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .mafia-page__cta--premium-l
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px rgba(140, 80, 200, 0.28) !important;
 }
 
-/* Comics mobile: 2 larger cards per row, cover + CTA only. Desktop grid in Comics.css. */
+/* Comics mobile: 2 cards/row, full uncropped covers. Desktop grid in Comics.css â‰¥901px. */
 @media (max-width: 900px) {
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2179,24 +2182,37 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .mafia-page__cta--premium-l
     flex: 0 0 auto !important;
     width: 100% !important;
     height: auto !important;
-    aspect-ratio: 3 / 4 !important;
+    aspect-ratio: auto !important;
     background: #1a1228 !important;
     border-radius: inherit;
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
+    overflow: hidden;
   }
 
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image,
-  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__picture {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
   }
 
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid .smart-image__img {
-    object-fit: cover !important;
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
     object-position: center top !important;
     image-rendering: auto;
     filter: none !important;
+    transform: none !important;
   }
 }
 
@@ -2922,4 +2938,36 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .content button.wiw-pack-ca
   box-shadow:
     0 0 0 3px rgba(240, 198, 255, 0.55),
     0 0 28px rgba(196, 160, 255, 0.55) !important;
+}
+
+/* ——— Mobile WEB only: pin bottom nav + keep desktop untouched (?901px hides nav) ——— */
+@media (max-width: 900px) {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav,
+  html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    height: var(--web-bottom-nav-clear) !important;
+    min-height: var(--web-bottom-nav-clear) !important;
+    max-height: var(--web-bottom-nav-clear) !important;
+    padding: 0 4px env(safe-area-inset-bottom, 0px) !important;
+    border-radius: 18px 18px 0 0 !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+  }
+
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav a,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav button,
+  html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav a,
+  html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav button {
+    flex: 1 1 0 !important;
+    height: var(--web-bottom-nav-h) !important;
+    min-height: var(--web-bottom-nav-h) !important;
+    max-height: var(--web-bottom-nav-h) !important;
+    padding: 0 !important;
+  }
 }

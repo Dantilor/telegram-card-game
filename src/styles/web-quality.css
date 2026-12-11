@@ -296,26 +296,35 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page {
   padding-bottom: 12px !important;
 }
 
-/* Compact bottom nav pinned to screen bottom (fills home-indicator strip) */
+/* Compact bottom nav pinned to visual bottom — content 62px + safe-area once (no floating inset). */
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav,
 html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav {
+  position: fixed !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
+  width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  height: auto !important;
-  min-height: var(--web-bottom-nav-h);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  height: var(--web-bottom-nav-clear) !important;
+  min-height: var(--web-bottom-nav-clear) !important;
+  max-height: var(--web-bottom-nav-clear) !important;
+  padding: 0 4px env(safe-area-inset-bottom, 0px) !important;
   border-radius: 18px 18px 0 0 !important;
   border-left: none !important;
   border-right: none !important;
   border-bottom: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: space-around !important;
   transform: translate3d(0, 0, 0);
   opacity: 1;
   transition: transform 0.22s ease, opacity 0.18s ease;
+  /* Keep painting over shell mauve; never leave a gap under the bar. */
+  background-clip: border-box !important;
 }
 
 /* Skip layout work for off-screen catalog tiles while scrolling. */
@@ -328,15 +337,29 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav a,
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav button,
 html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav a,
 html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav button {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  height: var(--web-bottom-nav-h) !important;
+  min-height: var(--web-bottom-nav-h) !important;
+  max-height: var(--web-bottom-nav-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
   gap: 2px !important;
   font-size: 10px !important;
-  min-height: 44px;
+  line-height: 1.15 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .bottom-nav svg,
 html[data-gnh-shell="web"] .app.app--web .gnh-home-ref .mobile-nav svg {
   width: 20px !important;
   height: 20px !important;
+  flex: 0 0 auto;
 }
 
 html[data-gnh-shell="web"].gnh-web-nav--hidden .app.app--web .gnh-inside .bottom-nav,
@@ -443,17 +466,42 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__card {
 }
 
 @media (max-width: 900px) {
-  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media {
+  /* Mobile WEB comics: full uncropped covers (desktop rules stay in Comics.css ≥901px). */
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.games-grid__card-image-wrap,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-page .comics-grid__media.comics-grid__media--34 {
     position: relative !important;
+    inset: auto !important;
     flex: 0 0 auto !important;
-    aspect-ratio: 3 / 4;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    overflow: hidden;
     background: #241632 !important;
   }
 
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media > .smart-image,
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media .smart-image__picture {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+  }
+
   html[data-gnh-shell="web"] .app.app--web .gnh-inside .comics-grid__media .smart-image__img {
-    object-fit: cover !important;
-    object-position: center center !important;
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center top !important;
     background: #241632 !important;
+    transform: none !important;
   }
 }
 

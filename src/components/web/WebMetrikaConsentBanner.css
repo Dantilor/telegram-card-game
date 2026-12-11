@@ -140,7 +140,7 @@
 @media (max-width: 899px) {
   html:has(.gnh-inside:not(.gnh-inside--kit-experience) > .bottom-nav) .web-metrika-banner,
   html:has(.mobile-nav) .web-metrika-banner {
-    bottom: calc(var(--web-bottom-nav-h, 56px) + env(safe-area-inset-bottom, 0px) + 12px);
+    bottom: calc(var(--web-bottom-nav-clear, 62px) + 12px);
     padding-bottom: 0;
   }
 

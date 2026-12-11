@@ -491,6 +491,17 @@ html[data-gnh-shell='web'] .evening-host.game-page .evening-host__game-root {
     margin-inline: auto;
   }
 
+  /* Desktop WEB only: «Ты и родители» (unique yr-ice) — fit title inside card padding. */
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Итоги года'] .yr-deck.yr-ice .yr-deck-copy strong {
+    font-size: clamp(1.12rem, 1.35vw, 1.36rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
   html[data-gnh-shell='web'] .evening-host .yr-question {
     min-height: 300px;
     padding: 40px 36px;

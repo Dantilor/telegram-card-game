@@ -1,8 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../../db.js'
-import { getUserPremiumWithDb } from '../../premiumStore.js'
-import { verifyInitData } from '../../telegram/verifyInitData.js'
+import { callerIsPremium as callerIsPremiumAuth, optionalVerifiedTelegramId } from '../../auth/premiumCaller.js'
 import { cleanupMysteryRooms, handleMystery, MysteryApiError, type MysteryBody } from './engine.js'
 
 const router = Router()
@@ -26,45 +25,21 @@ async function withTx<T>(fn: (client: PoolClient) => Promise<T>) {
   }
 }
 
-function telegramIdFrom(req: Request): number | null {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return null
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return null
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    return parsed.telegram_id
-  } catch {
-    return null
-  }
-}
-
-async function callerIsPremium(req: Request) {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return false
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return false
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    const status = await getUserPremiumWithDb(parsed.telegram_id)
-    return status.premium
-  } catch {
-    return false
-  }
-}
-
+/**
+ * WEB + Mini App Premium gate via resolveAuth (cookies/CSRF or Telegram initData).
+ * Guests may join without identity; telegram_id is optional metadata only.
+ */
 router.post('/', async (req: Request, res: Response) => {
   try {
     const body = (req.body ?? {}) as MysteryBody
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new MysteryApiError('Неверный формат запроса.')
     }
-    if (body.action === 'create' && !(await callerIsPremium(req))) {
+    if (body.action === 'create' && !(await callerIsPremiumAuth(req))) {
       throw new MysteryApiError('Создать комнату можно только с Premium.', 403)
     }
-    const result = await withTx((client) => handleMystery(client, body, telegramIdFrom(req)))
+    const telegramId = await optionalVerifiedTelegramId(req)
+    const result = await withTx((client) => handleMystery(client, body, telegramId))
     res.setHeader('Cache-Control', 'no-store')
     res.status(200).json(result)
   } catch (error) {

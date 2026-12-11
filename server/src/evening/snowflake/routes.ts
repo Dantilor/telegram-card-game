@@ -1,8 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../../db.js'
-import { getUserPremiumWithDb } from '../../premiumStore.js'
-import { verifyInitData } from '../../telegram/verifyInitData.js'
+import { callerIsPremium as callerIsPremiumAuth, optionalVerifiedTelegramId } from '../../auth/premiumCaller.js'
 import {
   cleanupSnowflakeRooms,
   handleSnowflake,
@@ -32,34 +31,10 @@ async function withTx<T>(fn: (client: PoolClient) => Promise<T>) {
   }
 }
 
-function telegramIdFrom(req: Request): number | null {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return null
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return null
-  try {
-    return verifyInitData(initData, botToken).telegram_id
-  } catch {
-    return null
-  }
-}
-
-async function callerIsPremium(req: Request) {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return false
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return false
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    const status = await getUserPremiumWithDb(parsed.telegram_id)
-    return status.premium
-  } catch {
-    return false
-  }
-}
-
+/**
+ * WEB + Mini App Premium gate via resolveAuth (cookies/CSRF or Telegram initData).
+ * Guests may join without identity; telegram_id is optional metadata only.
+ */
 router.post('/:op', async (req: Request, res: Response) => {
   try {
     const op = String(req.params.op ?? '')
@@ -67,10 +42,11 @@ router.post('/:op', async (req: Request, res: Response) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new SnowflakeApiError('Некорректный запрос.')
     }
-    if (op === 'create' && !(await callerIsPremium(req))) {
+    if (op === 'create' && !(await callerIsPremiumAuth(req))) {
       throw new SnowflakeApiError('Создать комнату можно только с Premium.', 403)
     }
-    const result = await withTx((client) => handleSnowflake(client, op, body, telegramIdFrom(req)))
+    const telegramId = await optionalVerifiedTelegramId(req)
+    const result = await withTx((client) => handleSnowflake(client, op, body, telegramId))
     res.setHeader('Cache-Control', 'no-store')
     res.status(200).json(result)
   } catch (error) {

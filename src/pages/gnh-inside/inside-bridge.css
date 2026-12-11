@@ -191,8 +191,9 @@ html:has(.gnh-inside .rt-play)::before {
 }
 
 .app.app--web .gnh-inside .games-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
+  /* Default ≤900px: 2 columns; 901+ and 1200+ refined in media queries / Games.css */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .app.app--web .gnh-inside .comics-grid {
@@ -657,12 +658,24 @@ html:has(.gnh-inside .rt-play)::before {
 .app.app--web .gnh-inside .mafia-page__input,
 .app.app--web .gnh-inside input[type="text"],
 .app.app--web .gnh-inside input[type="email"],
-.app.app--web .gnh-inside input[type="search"],
+.app.app--web .gnh-inside input[type="search"]:not(.web-catalog-filters__search-input),
 .app.app--web .gnh-inside textarea {
   background: #533d6727 !important;
   border: 1px solid #f4daff7a !important;
   border-radius: 13px !important;
   color: white !important;
+}
+
+/* Do not restyle evening pack fields — Mini App cream chrome wins (see EveningWebIsolation). */
+.app.app--web .gnh-inside .evening-host input[type="text"],
+.app.app--web .gnh-inside .evening-host input[type="email"],
+.app.app--web .gnh-inside .evening-host input:not([type]),
+.app.app--web .gnh-inside .evening-host textarea,
+.app.app--web .gnh-inside .evening-host select {
+  background: revert-layer;
+  border: revert-layer;
+  border-radius: revert-layer;
+  color: revert-layer;
 }
 
 .app.app--web .gnh-inside .premium-overlay__plan {

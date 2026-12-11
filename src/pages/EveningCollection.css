@@ -525,54 +525,126 @@ html[data-theme] #root .evening-collection.evening-host .evening-collection__int
   }
 }
 
-/* WEB desktop: wider hub composition — cards in a responsive grid, art stays uncropped. */
+/* WEB desktop: content-sized 3-up cards (max 1200px), space below is OK.
+ * Beat EveningWebIsolation `content > .evening-collection… { max-width: none !important }`. */
 @media (min-width: 900px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page:not(.play-page):not(.premium-page),
   html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
-    max-width: 1040px;
-    margin-inline: auto;
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-inline: auto !important;
+    --ec-pad: 24px;
+    --ec-gap: 20px;
+    grid-template-rows: auto auto auto;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100dvh;
+    overflow: auto !important;
   }
 
   html[data-gnh-shell='web'] .evening-collection__hero {
-    max-height: min(36vh, 340px);
-    background-size: cover;
-    background-position: center top;
+    max-height: min(30vh, 280px);
+    min-height: 180px;
+    height: auto;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__intro {
+    max-width: min(720px, 100%);
+    padding-bottom: 0;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__intro h1 {
+    font-size: clamp(2rem, 3vw, 2.55rem);
+  }
+
+  html[data-theme] #root .evening-collection.evening-host .evening-collection__intro > p {
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    max-width: min(52ch, 94%);
   }
 
   html[data-gnh-shell='web'] .evening-collection__list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
     max-width: none;
-    gap: 16px;
-    align-items: stretch;
+    gap: 20px;
+    align-items: start;
+    align-content: start;
+    align-self: start;
+    margin-top: 28px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    overflow: visible;
   }
 
   html[data-gnh-shell='web'] .evening-collection__card {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(140px, 42%) minmax(0, 1fr);
-    min-height: 280px;
+    grid-template-rows: auto auto;
+    min-height: 0;
+    max-height: none;
+    height: auto !important;
   }
 
-  html[data-gnh-shell='web'] .evening-collection__card-art {
-    min-height: 140px;
+  html[data-gnh-shell='web'] .evening-collection__art {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    background-position: center 30%;
+    background-size: cover;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__body {
+    padding: 16px 18px 18px;
+    gap: 0.4rem;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__body h2 {
+    font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__body p {
+    font-size: clamp(0.88rem, 1.05vw, 1rem);
+    opacity: 0.92;
   }
 }
 
 @media (min-width: 1280px) {
   html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
-    max-width: 1180px;
-  }
-
-  html[data-gnh-shell='web'] .evening-collection__hero {
-    max-height: min(38vh, 380px);
+    max-width: 1200px;
   }
 }
 
 @media (min-width: 768px) and (max-width: 899px) {
   html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
-    max-width: 720px;
+    max-width: 740px;
   }
 
   html[data-gnh-shell='web'] .evening-collection__list {
-    max-width: 720px;
+    max-width: 740px;
+  }
+}
+
+/* WEB mobile browser: no Telegram header offset, full-bleed lavender, no nested gutters. */
+@media (max-width: 899px) {
+  html[data-gnh-shell='web'] .evening-collection.evening-host.game-page {
+    max-width: none;
+    margin-inline: 0;
+    width: 100%;
+    --evening-gutter: 14px;
+    --ec-pad: 14px;
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__list {
+    max-width: none;
+    width: 100%;
+    padding-inline: var(--ec-pad);
+  }
+
+  html[data-gnh-shell='web'] .evening-collection__top {
+    margin-inline: var(--ec-pad);
   }
 }

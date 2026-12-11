@@ -559,6 +559,18 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   border-radius: calc(1rem - 1.5px) calc(1rem - 1.5px) 0 0;
 }
 
+/* WEB hero grid caps beat the standalone billboard aspect rules above. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/card'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/who-is-who'] .hero-game-card__media,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card.hero-game-card--responsive[href='/russia-travel'] .hero-game-card__media {
+  height: min(42vw, 168px) !important;
+  max-height: 168px !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .smart-image__picture,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-game-card[href='/evening-under-the-tree'] .hero-game-card__media .hero-game-card__img {
   position: absolute !important;
@@ -794,5 +806,148 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
 
   .hero-game-card__content {
     padding: 0.82rem 0.95rem 0.9rem;
+  }
+}
+
+/*
+ * WEB catalog composition — platform grid, not a phone-column billboard stack.
+ * Mini App keeps the vertical hero list (no data-gnh-shell=web).
+ */
+.games-heroes {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  width: 100%;
+  min-width: 0;
+}
+
+.games-heroes--top {
+  margin-bottom: 0;
+}
+
+.games-heroes--bottom {
+  margin-top: 0;
+}
+
+.games-heroes > .hero-game-card {
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .games-page {
+  width: 100% !important;
+  max-width: min(1120px, 100%) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
+  padding-inline: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+/* Uniform 16–20px rhythm between hero rows and grid cards (WEB catalog only). */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes {
+  gap: 18px;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card--top {
+  margin-bottom: 0 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top {
+  margin-bottom: 18px;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--bottom {
+  margin-top: 18px;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
+  gap: 18px;
+}
+
+/* Cap hero media so a single card never fills the viewport height. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
+  height: min(42vw, 200px) !important;
+  max-height: 200px !important;
+  aspect-ratio: auto !important;
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href] .hero-game-card__media {
+    height: 180px !important;
+    max-height: 180px !important;
+    aspect-ratio: auto !important;
+  }
+}
+
+@media (min-width: 900px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card {
+    margin: 0 !important;
+    height: 100%;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card .hero-game-card__media,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes a.hero-game-card[href] .hero-game-card__media {
+    height: 168px !important;
+    max-height: 168px !important;
+    aspect-ratio: auto !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .games-page {
+    max-width: min(1280px, 100%) !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
+    height: 188px !important;
+    max-height: 188px !important;
+  }
+}
+
+/* Beat inside-bridge ≤760px 12px gap — catalog rows stay 16–20px. */
+@media (max-width: 760px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) {
+    gap: 16px !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes {
+    gap: 16px;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--top {
+    margin-bottom: 16px;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes--bottom {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .games-page {
+    padding-inline: 0.7rem;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page .games-heroes .hero-game-card .hero-game-card__media {
+    height: min(48vw, 168px) !important;
+    max-height: 168px !important;
+    aspect-ratio: auto !important;
   }
 }

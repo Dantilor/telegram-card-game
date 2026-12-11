@@ -1484,11 +1484,11 @@ html[data-gnh-shell="web"] #root .app.app--web .gnh-inside .content .mafia-page 
 html[data-gnh-shell="web"] #root .app.app--web .gnh-inside .content .mafia-page .mafia-page__screen-subtitle {
   margin-bottom: 16px !important;
 }
-/* ========== Party offline games: glass window + neon outline (not Cards/Online) ========== */
+/* ========== Party offline games: glass window + neon outline (not Cards/Online/Evening) ========== */
 html[data-gnh-shell="web"] #root .app.app--web .gnh-inside .content > :is(
   .mafia-page,
   .alias-page,
-  .game-page:not(.play-page):not(.premium-page),
+  .game-page:not(.play-page):not(.premium-page):not(.evening-host),
   .who-is-who-page,
   .wiw-game,
   .phrase-page,
@@ -1514,7 +1514,7 @@ html[data-gnh-shell="web"] #root .app.app--web .gnh-inside .content > :is(
   html[data-gnh-shell="web"] #root .app.app--web .gnh-inside .content > :is(
     .mafia-page,
     .alias-page,
-    .game-page:not(.play-page):not(.premium-page),
+    .game-page:not(.play-page):not(.premium-page):not(.evening-host),
     .who-is-who-page,
     .wiw-game,
     .phrase-page,

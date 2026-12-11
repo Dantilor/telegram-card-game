@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GAMES } from '../data/games'
 import { PRELOAD_GAMES_CATALOG_URLS, RESPONSIVE_ARTWORK } from '../assets/images'
@@ -6,6 +6,13 @@ import { useBack } from '../hooks/useBack'
 import { requestFullscreenOnUserGesture } from '../lib/telegramTheme'
 import { usePremium } from '../contexts/PremiumContext'
 import { isWebShell } from '../config/shell'
+import {
+  filterWebCatalogGames,
+  isWebCatalogFilterActive,
+  readStoredWebCatalogCategory,
+  storeWebCatalogCategory,
+  type WebCatalogCategoryId,
+} from '../lib/webCatalogFilters'
 import { isGameLocked } from '../utils/access'
 import { hapticSelection } from '../utils/haptics'
 import { scheduleIdleImports, scheduleWhenIdle } from '../utils/scheduleWhenIdle'
@@ -16,6 +23,7 @@ import HeroGameCard from '../components/HeroGameCard'
 import GamesGrid from '../components/GamesGrid'
 import GamesPageHeader from '../components/GamesPageHeader'
 import CatalogTabs from '../components/CatalogTabs'
+import WebCatalogFilters from '../components/WebCatalogFilters'
 import SmartImage from '../components/SmartImage'
 import { formatGameTags } from '../utils/gameTags'
 import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-the-tree/eveningCollectionMusic'
@@ -55,6 +63,12 @@ function Games() {
   const navigate = useNavigate()
   const handleBack = useBack('/')
   const { isPremium } = usePremium()
+  const webShell = isWebShell()
+
+  const [category, setCategory] = useState<WebCatalogCategoryId>(() =>
+    webShell ? readStoredWebCatalogCategory() : 'all'
+  )
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     if (!isWebShell()) return
@@ -83,11 +97,49 @@ function Games() {
     }
   }, [])
 
-  const heroGame = GAMES.find((g) => g.id === HERO_GAME_ID)
-  const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
-  const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
-  const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
-  const otherGames = GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
+  const handleCategoryChange = useCallback((id: WebCatalogCategoryId) => {
+    setCategory(id)
+    storeWebCatalogCategory(id)
+  }, [])
+
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value)
+  }, [])
+
+  const handleResetFilters = useCallback(() => {
+    setCategory('all')
+    storeWebCatalogCategory('all')
+    setSearchQuery('')
+  }, [])
+
+  const filterActive = webShell && isWebCatalogFilterActive(category, searchQuery)
+
+  const visibleGames = useMemo(() => {
+    if (!webShell || !filterActive) return GAMES
+    return filterWebCatalogGames(GAMES, category, searchQuery)
+  }, [webShell, filterActive, category, searchQuery])
+
+  const visibleIds = useMemo(() => new Set(visibleGames.map((g) => g.id)), [visibleGames])
+
+  const heroGame =
+    visibleIds.has(HERO_GAME_ID) ? GAMES.find((g) => g.id === HERO_GAME_ID) : undefined
+  const eveningHeroGame =
+    visibleIds.has(EVENING_HERO_GAME_ID)
+      ? GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
+      : undefined
+  const featuredHeroGame =
+    visibleIds.has(FEATURED_HERO_GAME_ID)
+      ? GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
+      : undefined
+  const bottomHeroGame =
+    visibleIds.has(BOTTOM_HERO_GAME_ID)
+      ? GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
+      : undefined
+  const otherGames = visibleGames.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
+
+  const showTopHeroes = Boolean(eveningHeroGame || heroGame)
+  const showBottomHeroes = Boolean(featuredHeroGame || bottomHeroGame)
+  const showEmpty = webShell && filterActive && visibleGames.length === 0
 
   const getGameRoute = (game: (typeof GAMES)[0]) => {
     if (game.id === 'card') return '/card'
@@ -182,47 +234,92 @@ function Games() {
         <BackButton onClick={handleBack} className="games-page__nav-btn games-page__back" />
       </div>
       <GamesPageHeader tagline="что запускаем сегодня?" />
-      <CatalogTabs active="games" />
-      {eveningHeroGame && (
-        <HeroGameCard
-          game={eveningHeroGame}
-          isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
-          to="/evening-under-the-tree"
-          badge="3 ИГРЫ"
-          badgeVariant="season"
-          imageFit="contain"
-          onNavigate={unlockEveningCollectionMusicFromGesture}
-        />
+      {webShell ? (
+        <div className="games-catalog-toolbar">
+          <CatalogTabs active="games" />
+          <WebCatalogFilters
+            category={category}
+            searchQuery={searchQuery}
+            onCategoryChange={handleCategoryChange}
+            onSearchChange={handleSearchChange}
+            resultCount={visibleGames.length}
+            filterActive={Boolean(filterActive)}
+          />
+        </div>
+      ) : (
+        <CatalogTabs active="games" />
       )}
-      {heroGame && (
-        <HeroGameCard
-          game={heroGame}
-          isLocked={isGameLocked(heroGame.id, isPremium)}
-          artwork={RESPONSIVE_ARTWORK.card}
-        />
-      )}
-      <GamesGrid games={otherGames} renderCard={renderGameCard} />
-      {featuredHeroGame && (
-        <HeroGameCard
-          game={featuredHeroGame}
-          isLocked={isGameLocked(featuredHeroGame.id, isPremium)}
-          to="/who-is-who"
-          badge="NEW"
-          badgeVariant="new"
-          position="bottom"
-          artwork={RESPONSIVE_ARTWORK['who-is-who']}
-        />
-      )}
-      {bottomHeroGame && (
-        <HeroGameCard
-          game={bottomHeroGame}
-          isLocked={isGameLocked(bottomHeroGame.id, isPremium)}
-          to="/russia-travel"
-          badge="NEW"
-          badgeVariant="new"
-          position="bottom"
-          artwork={RESPONSIVE_ARTWORK['russia-travel']}
-        />
+      {showEmpty ? (
+        <div className="web-catalog-empty" role="status">
+          <p className="web-catalog-empty__title">Ничего не найдено</p>
+          <p className="web-catalog-empty__text">
+            Попробуйте другой запрос или сбросьте категорию — каталог снова покажет все игры.
+          </p>
+          <button
+            type="button"
+            className="web-catalog-empty__reset"
+            onClick={() => {
+              hapticSelection()
+              handleResetFilters()
+            }}
+          >
+            Сбросить фильтры
+          </button>
+        </div>
+      ) : (
+        <>
+          {showTopHeroes ? (
+            <div className="games-heroes games-heroes--top">
+              {eveningHeroGame && (
+                <HeroGameCard
+                  game={eveningHeroGame}
+                  isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
+                  to="/evening-under-the-tree"
+                  badge="3 ИГРЫ"
+                  badgeVariant="season"
+                  imageFit="contain"
+                  onNavigate={unlockEveningCollectionMusicFromGesture}
+                />
+              )}
+              {heroGame && (
+                <HeroGameCard
+                  game={heroGame}
+                  isLocked={isGameLocked(heroGame.id, isPremium)}
+                  artwork={RESPONSIVE_ARTWORK.card}
+                />
+              )}
+            </div>
+          ) : null}
+          {otherGames.length > 0 ? (
+            <GamesGrid games={otherGames} renderCard={renderGameCard} />
+          ) : null}
+          {showBottomHeroes ? (
+            <div className="games-heroes games-heroes--bottom">
+              {featuredHeroGame && (
+                <HeroGameCard
+                  game={featuredHeroGame}
+                  isLocked={isGameLocked(featuredHeroGame.id, isPremium)}
+                  to="/who-is-who"
+                  badge="NEW"
+                  badgeVariant="new"
+                  position="bottom"
+                  artwork={RESPONSIVE_ARTWORK['who-is-who']}
+                />
+              )}
+              {bottomHeroGame && (
+                <HeroGameCard
+                  game={bottomHeroGame}
+                  isLocked={isGameLocked(bottomHeroGame.id, isPremium)}
+                  to="/russia-travel"
+                  badge="NEW"
+                  badgeVariant="new"
+                  position="bottom"
+                  artwork={RESPONSIVE_ARTWORK['russia-travel']}
+                />
+              )}
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   )

@@ -77,9 +77,11 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-pa
   fill: currentColor !important;
 }
 
-/* ——— Kill neon glass panel on evening hosts (web-quality party-window rule) ——— */
+/* ——— Kill neon glass panel on evening hosts (also beat party :not() specificity) ——— */
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-host.game-page,
-html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page {
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-host.game-page:not(.play-page):not(.premium-page),
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page:not(.play-page):not(.premium-page) {
   background: transparent !important;
   background-image: none !important;
   border: none !important;
@@ -104,10 +106,48 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-c
   -webkit-text-fill-color: currentColor;
 }
 
-/* ——— Transparent shell + restore html::before (inside-bridge disables it for gnh-inside) ——— */
-html[data-gnh-shell='web']:has(.evening-host),
-html[data-gnh-shell='web']:has(.evening-host) body,
-html[data-gnh-shell='web']:has(.evening-host) #root,
+/* Desktop collection container: 1200px centered (override full-bleed max-width:none above). */
+@media (min-width: 900px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page,
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .evening-collection.evening-host.game-page:not(.play-page):not(.premium-page) {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-inline: auto !important;
+  }
+}
+
+/*
+ * Shell paint: scene tint owns overscroll (no white/mauve flash).
+ * Art still lives only on html::before — keep #root layers image-free.
+ */
+html[data-gnh-shell='web']:has(.evening-collection),
+html[data-gnh-shell='web']:has(.evening-collection) body,
+html[data-gnh-shell='web']:has(.evening-collection) #root {
+  background-color: #eee5fa !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Кто украл Новый год?']),
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Кто украл Новый год?']) body,
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Кто украл Новый год?']) #root {
+  background-color: #12151f !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Последняя снежинка']),
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Последняя снежинка']) body,
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Последняя снежинка']) #root {
+  background-color: #102e2a !important;
+  background-image: none !important;
+}
+
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Итоги года']),
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Итоги года']) body,
+html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Итоги года']) #root {
+  background-color: #f8f4e9 !important;
+  background-image: none !important;
+}
+
 html[data-gnh-shell='web'] .app.app--web:has(.evening-host),
 html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host),
 html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host) {
@@ -116,9 +156,10 @@ html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host)
 }
 
 html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host) {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  padding: 0 !important;
   min-height: 100dvh;
+  max-width: none !important;
+  width: 100% !important;
 }
 
 /* Mirror russia-travel exception: re-enable fixed scene layer for evening. */
@@ -337,15 +378,18 @@ html[data-theme] #root .evening-host[data-evening-game='Итоги года'] .y
   -webkit-text-fill-color: #193c30;
 }
 
-/* Mystery / Snowflake: solid scene tint under transparent host */
+/*
+ * Critical: do NOT paint opaque fills on .gnh-inside / .content for Mystery /
+ * Snowflake. Those layers sit above html::before (z-index 0) and hide
+ * lobby-night.webp / winter.webp even when the pseudo-element is correct.
+ * Scene tint stays on html/body/#root only; shell chrome stays transparent.
+ */
 html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Кто украл Новый год?']),
-html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Кто украл Новый год?']) {
-  background-color: #12151f !important;
-}
-
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Кто украл Новый год?']),
 html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Последняя снежинка']),
 html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-host[data-evening-game='Последняя снежинка']) {
-  background-color: #102e2a !important;
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Итоги года']),
@@ -358,26 +402,33 @@ html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.evening-colle
   background-color: #eee5fa !important;
 }
 
-/* ——— WEB: restore nested scene layers (shell no longer paints mauve over them) ——— */
-html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
-  background-color: #143930 !important;
-  background-image:
-    linear-gradient(90deg, #092d2940, transparent 58%),
-    url('/evening-under-the-tree/last-snowflake/winter.webp') !important;
-  background-size: cover, cover !important;
-  background-position: center 53%, center 53% !important;
-  background-repeat: no-repeat !important;
+/* Mauve ambient wash must not sit over evening scene art. */
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Кто украл Новый год?']) .ambient-layer,
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Последняя снежинка']) .ambient-layer,
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-collection) .ambient-layer,
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.evening-host[data-evening-game='Итоги года']) .ambient-layer {
+  display: none !important;
 }
 
-@media (max-width: 760px) {
-  html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
-    background-position: 88% 53%, 88% 53% !important;
-  }
+/*
+ * Single background owner on WEB = html::before (EveningGameHost.css).
+ * Do NOT re-paint .forest-setting / .nym::before — that created a nested
+ * rectangular scene inside the mauve shell.
+ */
+html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting {
+  background: transparent !important;
+  background-image: none !important;
 }
 
 html[data-gnh-shell='web'] .evening-host[data-evening-game='Кто украл Новый год?'] .nym::before {
-  background-image: none;
-  background-color: transparent;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* Mount may constrain content width; scene must still span the viewport via ::before. */
+html[data-gnh-shell='web'] .evening-host.game-page .evening-host__mount,
+html[data-gnh-shell='web'] .evening-host.game-page .evening-host__game-root {
+  background: transparent !important;
 }
 
 /* Desktop: comfortable Year Review question width */
@@ -394,12 +445,146 @@ html[data-gnh-shell='web'] .evening-host[data-evening-game='Кто украл Н
     max-width: 960px;
     margin-inline: auto;
   }
+
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Кто украл Новый год?'] .evening-host__mount,
+  html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .evening-host__mount {
+    max-width: min(720px, 100%);
+  }
 }
 
-/* Desktop snowflake: keep tree composition on the right without empty voids */
+/* Desktop snowflake: tree framing on the full-bleed ::before only */
 @media (min-width: 1024px) {
-  html[data-gnh-shell='web'] .evening-host[data-evening-game='Последняя снежинка'] .lsf .forest-setting,
   html[data-gnh-shell='web']:has(.evening-host[data-evening-game='Последняя снежинка'])::before {
     background-position: 62% 53% !important;
   }
+}
+
+/* WEB already has Домой/Назад in evening chrome — hide duplicate catalog tickets. */
+html[data-gnh-shell='web'] .evening-host :is(.catalog-ticket, a.yr-back.yr-home) {
+  display: none !important;
+}
+
+/*
+ * Restore festive game inputs (beat web-quality / inside-bridge dark glass).
+ * Match Mini App: LSF cream pills, NYM cream rectangles.
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf input,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf select,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content .evening-host .lsf input,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content .evening-host .lsf select {
+  color: #203d34 !important;
+  -webkit-text-fill-color: #203d34 !important;
+  caret-color: #203d34 !important;
+  background: #fffaf0 !important;
+  border: 1px solid #bcae92 !important;
+  border-radius: 999px !important;
+  min-height: 44px !important;
+  box-shadow: none !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf input::placeholder,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content .evening-host .lsf input::placeholder {
+  color: #655f53 !important;
+  -webkit-text-fill-color: #655f53 !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym input:not([type='radio']),
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content .evening-host .nym input:not([type='radio']) {
+  color: #322630 !important;
+  -webkit-text-fill-color: #322630 !important;
+  caret-color: #322630 !important;
+  background: #fffaf1 !important;
+  border: 1px solid #baaaa3 !important;
+  border-radius: 6px !important;
+  min-height: 46px !important;
+  box-shadow: none !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .nym input::placeholder,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content .evening-host .nym input::placeholder {
+  color: #786b70 !important;
+  -webkit-text-fill-color: #786b70 !important;
+  opacity: 1 !important;
+}
+
+/* Avatar grid: 12 equal cells, no overflow / hover overlap */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatars {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  grid-auto-columns: unset !important;
+  gap: 4px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  align-items: stretch;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: 2px !important;
+  place-items: center !important;
+  align-content: center !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar .portrait {
+  width: 100% !important;
+  max-width: min(100%, 52px) !important;
+  height: auto !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar:enabled:hover .portrait,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar:focus-visible .portrait {
+  transform: none !important;
+}
+
+/* Phone / narrow: 4×3 wrap — no aspect-ratio square (it spanned rows → 12 phantom columns). */
+@media (max-width: 760px) {
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatars {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-flow: row !important;
+    grid-auto-columns: auto !important;
+    grid-auto-rows: auto !important;
+    gap: 5px !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar .portrait {
+    max-width: min(100%, 48px) !important;
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host .lsf .avatar {
+    aspect-ratio: auto !important;
+    grid-row: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}
+
+/* Keep evening nav fully visible (no clip under shell / safe-area). */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top {
+  overflow: visible !important;
+  z-index: 30;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top .game-page__nav-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .evening-host.game-page .game-page__top a.home-btn {
+  flex-shrink: 0 !important;
+  max-width: 100%;
+  white-space: nowrap;
 }

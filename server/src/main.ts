@@ -16,6 +16,7 @@ import sledRoomsRouter from './routes/sledRooms.js'
 import mafiaShadowsRouter from './routes/mafiaShadows.js'
 import doublesRouter from './routes/doubles.js'
 import infectedRouter from './routes/infected.js'
+import vTemeRouter from './v-teme/routes.js'
 import { createLegalHtmlRouter, createLegalRouter } from './routes/legal.js'
 import { db, withTransaction } from './legal/runtime.js'
 import { verifyInitData } from './telegram/verifyInitData.js'
@@ -123,6 +124,7 @@ app.use('/api/sled', sledRoomsRouter)
 app.use('/api/games/mafia-shadows', mafiaShadowsRouter)
 app.use('/api/games/doubles', doublesRouter)
 app.use('/api/games/infected', infectedRouter)
+app.use('/api/games/v-teme', vTemeRouter)
 app.use(
   '/api/legal',
   createLegalRouter({

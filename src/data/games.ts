@@ -166,6 +166,17 @@ export const GAMES: Game[] = [
     image: IMAGES.eveningUnderTheTree.png,
     catalogBadge: 'hit',
   },
+  {
+    id: 'v-teme',
+    title: 'Ты вообще в теме?',
+    emoji: '🃏',
+    icon: 'users',
+    description: 'Самозванец • Ассоциации\nТема серии · 3–8 игроков',
+    status: 'ready',
+    // BASE_URL is / for WEB and /telegram-card-game/ for Mini App.
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}v-teme/assets/cards.webp`,
+    catalogBadge: 'new',
+  },
 ]
 
 export function getGameById(gameId: string): Game | undefined {

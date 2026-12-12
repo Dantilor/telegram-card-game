@@ -44,6 +44,7 @@ const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTree
 const YearReviewLayout = lazy(() => import('./pages/YearReviewLayout'))
 const NewYearMysteryLayout = lazy(() => import('./pages/NewYearMysteryLayout'))
 const LastSnowflakeLayout = lazy(() => import('./pages/LastSnowflakeLayout'))
+const VTemeLayout = lazy(() => import('./pages/VTemeLayout'))
 const CustomDeckEditor = lazy(() => import('./pages/CustomDeckEditor'))
 const AliasHome = lazy(() => import('./pages/AliasHome'))
 const AliasPlay = lazy(() => import('./pages/AliasPlay'))
@@ -113,6 +114,27 @@ function DelayedFallback({ delayMs, children }: { delayMs: number; children: Rea
   return <>{children}</>
 }
 
+/** Mini App invite t.me/bot/app?startapp=vt_CODE — prefixed to avoid clashing with other games / Premium. */
+function VTemeStartRedirect() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const param = await waitForTelegramStartParam(4000)
+      const match = /^vt_(\d{6})$/i.exec(String(param || '').trim())
+      if (cancelled || !match) return
+      const hashPath = (window.location.hash || '').split('?')[0].replace(/\/$/, '')
+      const path = window.location.pathname.replace(/\/$/, '')
+      if (hashPath === '#/v-teme' || path === '/v-teme') return
+      navigate(`/v-teme?room=${match[1]}`, { replace: true })
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
+  return null
+}
+
 function App() {
   const [isReady, setReady] = useState(false)
   useAppHeight()
@@ -158,6 +180,7 @@ function App() {
       <LegalProvider>
       <div className={`app${isReady ? ' is-ready' : ''}`}>
         <TelegramLinkStartRedirect />
+        <VTemeStartRedirect />
         <PlayErrorBoundary>
         <Suspense
           fallback={
@@ -237,6 +260,7 @@ function App() {
         <Route path="/year-review/*" element={<YearReviewLayout />} />
         <Route path="/new-year-mystery" element={<NewYearMysteryLayout />} />
         <Route path="/last-snowflake" element={<LastSnowflakeLayout />} />
+        <Route path="/v-teme" element={<VTemeLayout />} />
         <Route
           path="/play/:deckId"
           element={

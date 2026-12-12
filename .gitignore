@@ -41,3 +41,12 @@ incoming/.comics-tmp/
 
 # Local evening visual QA artifacts (large screenshots)
 qa-artifacts/
+
+_kits/
+
+# Vendored gold-standard sources. Copied into public/ and server/ on purpose.
+_vendor/
+
+artifacts/
+
+dist-web/

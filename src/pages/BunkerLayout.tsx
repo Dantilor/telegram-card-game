@@ -128,7 +128,12 @@ export default function BunkerLayout() {
   }, [navigate])
 
   useEffect(() => {
-    const tg = window.Telegram?.WebApp
+    type TgChrome = {
+      setHeaderColor?: (color: string) => void
+      setBackgroundColor?: (color: string) => void
+      BackButton?: { show?: () => void; hide?: () => void; onClick?: (cb: () => void) => void }
+    }
+    const tg = window.Telegram?.WebApp as TgChrome | undefined
     try {
       tg?.setHeaderColor?.('#091015')
       tg?.setBackgroundColor?.('#070e12')
@@ -213,7 +218,7 @@ export default function BunkerLayout() {
         </div>
       )}
       <div ref={mountRef} className="bunker-mount" hidden={status !== 'ready'} />
-      <PremiumOverlay open={premiumOpen} onClose={() => setPremiumOpen(false)} />
+      <PremiumOverlay isOpen={premiumOpen} onClose={() => setPremiumOpen(false)} />
     </div>
   )
 }

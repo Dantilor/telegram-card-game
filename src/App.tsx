@@ -40,6 +40,7 @@ const SledLayout = lazy(() => import('./pages/SledLayout'))
 const MafiaShadowsLayout = lazy(() => import('./pages/MafiaShadowsLayout'))
 const DoublesLayout = lazy(() => import('./pages/DoublesLayout'))
 const InfectedLayout = lazy(() => import('./pages/InfectedLayout'))
+const BunkerLayout = lazy(() => import('./pages/BunkerLayout'))
 const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTreeLayout'))
 const YearReviewLayout = lazy(() => import('./pages/YearReviewLayout'))
 const NewYearMysteryLayout = lazy(() => import('./pages/NewYearMysteryLayout'))
@@ -93,6 +94,27 @@ function TelegramLinkStartRedirect() {
       telegramStartRedirectHandled = true
       if (!target) return
       navigate(target, { replace: true })
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
+  return null
+}
+
+/** Mini App invite t.me/bot/app?startapp=bk_CODE */
+function BunkerStartRedirect() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const param = await waitForTelegramStartParam(4000)
+      const match = /^bk_([A-Z2-9]{6})$/i.exec(String(param || '').trim())
+      if (cancelled || !match) return
+      const hashPath = (window.location.hash || '').split('?')[0].replace(/\/$/, '')
+      const path = window.location.pathname.replace(/\/$/, '')
+      if (hashPath === '#/bunker' || path === '/bunker') return
+      navigate(`/bunker?room=${match[1].toUpperCase()}`, { replace: true })
     })()
     return () => {
       cancelled = true
@@ -158,6 +180,7 @@ function App() {
       <LegalProvider>
       <div className={`app${isReady ? ' is-ready' : ''}`}>
         <TelegramLinkStartRedirect />
+        <BunkerStartRedirect />
         <PlayErrorBoundary>
         <Suspense
           fallback={
@@ -233,6 +256,7 @@ function App() {
         <Route path="/mafia-shadows" element={<MafiaShadowsLayout />} />
         <Route path="/doubles" element={<DoublesLayout />} />
         <Route path="/infected" element={<InfectedLayout />} />
+        <Route path="/bunker" element={<BunkerLayout />} />
         <Route path="/evening-under-the-tree" element={<EveningUnderTheTreeLayout />} />
         <Route path="/year-review/*" element={<YearReviewLayout />} />
         <Route path="/new-year-mystery" element={<NewYearMysteryLayout />} />

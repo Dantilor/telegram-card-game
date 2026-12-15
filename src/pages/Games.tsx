@@ -44,6 +44,7 @@ const READY_GAME_ROUTES: Record<string, string> = {
   doubles: '/doubles',
   infected: '/infected',
   'evening-under-the-tree': '/evening-under-the-tree',
+  bunker: '/bunker',
 }
 
 function Games() {

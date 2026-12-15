@@ -28,6 +28,8 @@ export const FREE_GAMES = [
   'mafia-shadows',
   'doubles',
   'infected',
+  // Каталог открыт для входа по коду; комнату создаёт только Premium-ведущий.
+  'bunker',
   // Сезонный хаб и «Итоги года» — полностью бесплатны.
   'evening-under-the-tree',
   'year-review',

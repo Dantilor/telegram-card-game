@@ -17,6 +17,7 @@ import sledRoomsRouter from './routes/sledRooms.js'
 import mafiaShadowsRouter from './routes/mafiaShadows.js'
 import doublesRouter from './routes/doubles.js'
 import infectedRouter from './routes/infected.js'
+import vTemeRouter from './v-teme/routes.js'
 import mysteryRouter from './evening/mystery/routes.js'
 import snowflakeRouter from './evening/snowflake/routes.js'
 import webAuthRouter from './routes/webAuth.js'
@@ -192,6 +193,7 @@ app.use('/api/sled', sledRoomsRouter)
 app.use('/api/games/mafia-shadows', mafiaShadowsRouter)
 app.use('/api/games/doubles', doublesRouter)
 app.use('/api/games/infected', infectedRouter)
+app.use('/api/games/v-teme', vTemeRouter)
 app.use('/api/games/new-year-mystery', mysteryRouter)
 app.use('/api/games/last-snowflake', snowflakeRouter)
 app.use(

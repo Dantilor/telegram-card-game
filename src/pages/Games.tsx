@@ -28,6 +28,9 @@ const GRID_EXCLUDED_GAME_IDS = new Set([
   EVENING_HERO_GAME_ID,
 ])
 
+/** Pin new online games right under the Cards hero, before the rest of the grid. */
+const PINNED_GRID_GAME_IDS = ['bunker', 'v-teme'] as const
+
 const READY_GAME_ROUTES: Record<string, string> = {
   alias: '/alias',
   activity: '/activity',
@@ -47,9 +50,6 @@ const READY_GAME_ROUTES: Record<string, string> = {
   bunker: '/bunker',
   'v-teme': '/v-teme',
 }
-
-/** Pin new online games right under the Cards hero. */
-const PINNED_GRID_GAME_IDS = ['bunker', 'v-teme'] as const
 
 function Games() {
   const navigate = useNavigate()
@@ -125,6 +125,7 @@ function Games() {
           key={game.id}
           to={route}
           className={cardClass}
+          data-game-id={game.id}
           style={{ animationDelay: `${i * 0.05}s` }}
           onClick={() => {
             hapticSelection()
@@ -141,6 +142,7 @@ function Games() {
         key={game.id}
         type="button"
         className={cardClass}
+        data-game-id={game.id}
         style={{ animationDelay: `${i * 0.05}s` }}
         onClick={() => {
           hapticSelection()

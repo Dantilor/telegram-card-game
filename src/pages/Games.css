@@ -1,4 +1,4 @@
-/* Единый фон на весь viewport — без «коробки» у .games-page и без стыка с theme.css / Home */
+﻿/* Единый фон на весь viewport — без «коробки» у .games-page и без стыка с theme.css / Home */
 html:has(.games-page) {
   position: relative;
   background-color: transparent !important;
@@ -651,7 +651,7 @@ html:has(.games-page) #root {
   }
 }
 
-/* Same row as NEW, mirrored to the right � online multiplayer games */
+/* Same row as NEW, mirrored to the right � online multiplayer games */
 .games-card-badge--online,
 .games-card-badge--cards {
   left: auto;
@@ -667,3 +667,11 @@ html:has(.games-page) #root {
   color: #fff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(123, 92, 255, 0.4);
 }
+
+/* V-teme uses square catalog-cover.webp — keep composition, no crop drift */
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__img,
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-img {
+  object-fit: cover;
+  object-position: center center;
+}
+

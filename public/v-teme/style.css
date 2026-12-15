@@ -60,7 +60,31 @@ body.vteme-page{background-color:#e9ddff;background-image:radial-gradient(#9b80b
 .vteme{color:var(--paper);background-color:#e9ddff;background-image:radial-gradient(#9b80bf52 .8px,transparent 1px),linear-gradient(130deg,#d9c3ff 0%,#f8d7cb 55%,#f4e4ad 100%);background-size:8px 8px,100% 100%}
 .vteme[hidden]{display:none!important}
 body.vteme-page.vteme-miniapp{padding:var(--vteme-safe-top,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) var(--vteme-safe-bottom,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
-.vteme-feature{display:grid;align-content:end;min-height:170px;padding:22px;color:#fff4d0;text-decoration:none;border:2px solid #34233c;border-radius:20px;box-shadow:4px 5px 0 #38203f;background:linear-gradient(transparent 18%,#2a0d4ee8),url('assets/cards.webp') center 20%/cover}
+.vteme-feature{display:grid;align-content:end;min-height:170px;padding:22px;color:#fff4d0;text-decoration:none;border:2px solid #34233c;border-radius:20px;box-shadow:4px 5px 0 #38203f;background:linear-gradient(transparent 55%,#2a0d4e99 100%),url('assets/cards.webp') center 35%/cover}
 .vteme-feature strong,.vteme-feature span{display:block}
 .vteme-feature strong{font:900 clamp(26px,4vw,34px)/1.05 Display,system-ui,sans-serif;margin-bottom:6px}
 .vteme-feature span span{font:700 .92rem/1.35 system-ui,sans-serif}
+
+/* Poster banner: remove purple wash/mask that ate into characters. */
+.vteme .poster{isolation:isolate}
+.vteme .poster img{
+  mask-image:none !important;
+  -webkit-mask-image:none !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  background:transparent !important;
+}
+@media(max-width:720px){
+  .vteme .poster img{
+    height:100% !important;
+    min-height:150px !important;
+    object-fit:contain !important;
+    object-position:center center !important;
+  }
+}
+@media(min-width:721px){
+  .vteme .poster img{
+    height:clamp(220px,24vw,340px) !important;
+    width:100% !important;
+  }
+}

@@ -185,7 +185,7 @@ export const GAMES: Game[] = [
     icon: 'users',
     description: 'Самозванец • Ассоциации\nТема серии · 3–8 игроков',
     status: 'ready',
-    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}v-teme/assets/catalog-cover.webp?v=3`,
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}v-teme/assets/catalog-cover.webp?v=zip-1`,
     catalogBadge: 'new',
     catalogKey: 'online',
   },

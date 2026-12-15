@@ -207,7 +207,7 @@
       if (e.target.id === 'leave') { modal.close(); act('leave'); }
     };
     function photo(cat, topic = 'cover') { return asset('wide-' + cat + '-' + topic + '.webp'); }
-    function poster() { return '<aside class="poster"><div class="posterCopy"><span class="overline">Для компании · 3–8 игроков</span><h1>Ты вообще<br><em>в теме?</em></h1></div><img src="' + asset('cards.webp') + '" alt="Две карты переглядываются"></aside>'; }
+    function poster() { return '<aside class="poster"><img src="' + asset('hero.webp') + '?v=banner-grad-1" alt="Две карты переглядываются"><div class="posterCopy"><span class="overline">Для компании · 3–8 игроков</span><h1>Ты<br>вообще<br><em>в теме?</em></h1></div></aside>'; }
     function quickRules() { return '<aside class="rulesNote"><div><h3>Как играть</h3><button data-action="rules" class="textLink">Все правила ↗</button></div><p>Подсмотри карту, дай ассоциацию вслух и проголосуй. Самозванец знает только тему. Если его нашли, у него есть одна попытка угадать слово.</p></aside>'; }
     function roomTools() { return '<div class="roomNav"><button class="roomTools" data-action="leaveLobby">← В лобби</button><button class="roomTools" data-action="tools" aria-label="Меню комнаты">Комната ⋯</button></div>'; }
     function picture(cat, key = 'cover') { return '<picture><img src="' + photo(cat, key) + '" alt=""></picture>'; }

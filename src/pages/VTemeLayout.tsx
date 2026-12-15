@@ -97,7 +97,7 @@ function publicAsset(path: string) {
 
 export function loadVTemeAssets() {
   return Promise.all([
-    loadCss(publicAsset('v-teme/style.css?v=poster-glow-2')),
+    loadCss(publicAsset('v-teme/style.css?v=banner-grad-1')),
     loadScript(publicAsset('v-teme/app.js')),
   ]).then(() => undefined)
 }

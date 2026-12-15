@@ -668,10 +668,24 @@ html:has(.games-page) #root {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(123, 92, 255, 0.4);
 }
 
-/* V-teme uses square catalog-cover.webp — keep composition, no crop drift */
+/* V-teme zip catalog-cover is square — fill wrap, keep full characters */
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap {
+  aspect-ratio: 1 / 1;
+  background: #260629;
+}
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap > .smart-image,
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__picture {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__img,
 .games-grid__card[data-game-id='v-teme'] .games-grid__card-img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center center;
+  image-rendering: auto;
+  background: #260629;
 }
 

@@ -65,26 +65,97 @@ body.vteme-page.vteme-miniapp{padding:var(--vteme-safe-top,env(safe-area-inset-t
 .vteme-feature strong{font:900 clamp(26px,4vw,34px)/1.05 Display,system-ui,sans-serif;margin-bottom:6px}
 .vteme-feature span span{font:700 .92rem/1.35 system-ui,sans-serif}
 
-/* Poster banner: remove purple wash/mask that ate into characters. */
-.vteme .poster{isolation:isolate}
+/* In-game banner: hero.webp + left purple gradient; text ≤45%; no crop/stretch/wash on cards */
+.vteme .split{align-items:start !important}
+.vteme .poster{
+  isolation:isolate;
+  position:relative;
+  container-type:inline-size;
+  overflow:hidden;
+  background:#260629 !important;
+  display:block !important;
+  min-height:0 !important;
+  align-self:start !important;
+  width:100%;
+  aspect-ratio:1774 / 887;
+}
+.vteme .poster::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(
+    to right,
+    rgba(105,53,184,1) 0%,
+    rgba(105,53,184,1) 35%,
+    rgba(105,53,184,.75) 45%,
+    rgba(105,53,184,.2) 55%,
+    rgba(105,53,184,0) 60%
+  );
+}
 .vteme .poster img{
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  object-fit:contain !important;
+  object-position:right center !important;
+  background:#260629 !important;
   mask-image:none !important;
   -webkit-mask-image:none !important;
-  object-fit:contain !important;
-  object-position:center center !important;
-  background:transparent !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  box-shadow:none !important;
+  border:0 !important;
 }
+.vteme .posterCopy{
+  position:absolute !important;
+  z-index:2;
+  left:4%;
+  width:41%;
+  max-width:45%;
+  top:50%;
+  transform:translateY(-50%);
+  padding:0 !important;
+  pointer-events:none;
+  box-sizing:border-box;
+}
+.vteme .poster .overline{
+  display:inline-block;
+  margin:0 0 clamp(8px,2.2cqw,14px);
+  font:700 clamp(9px,2.2cqw,14px)/1.15 Display,system-ui,sans-serif !important;
+  letter-spacing:0 !important;
+  text-transform:uppercase;
+  color:#281936 !important;
+  background:#d9ff7d !important;
+  border:1.5px solid #281936 !important;
+  border-radius:20px;
+  padding:5px 11px !important;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.vteme .poster h1{
+  margin:0 !important;
+  font:900 clamp(22px,7.2cqw,72px)/.9 Display,system-ui,sans-serif !important;
+  letter-spacing:-.065em !important;
+  color:#fff4d0 !important;
+}
+.vteme .poster em{color:#ffc991 !important;font-style:normal}
 @media(max-width:720px){
-  .vteme .poster img{
-    height:100% !important;
-    min-height:150px !important;
-    object-fit:contain !important;
-    object-position:center center !important;
+  .vteme .poster{
+    display:block !important;
+    min-height:0 !important;
+    border-radius:21px;
   }
+  .vteme .posterCopy{left:3.5%;width:42%;max-width:45%}
+  .vteme .poster h1{font-size:clamp(20px,8cqw,48px) !important;margin-top:0 !important}
+  .vteme .poster .overline{font-size:clamp(8px,2.1cqw,12px) !important;padding:4px 9px !important}
 }
 @media(min-width:721px){
-  .vteme .poster img{
-    height:clamp(220px,24vw,340px) !important;
-    width:100% !important;
-  }
+  .vteme .poster{min-height:0 !important}
+  .vteme .posterCopy{left:4%;width:40%;max-width:45%}
 }

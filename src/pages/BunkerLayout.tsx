@@ -54,10 +54,10 @@ function loadCss(href: string): Promise<void> {
   })
 }
 
-function loadScript(src: string): Promise<void> {
-  const existing = document.querySelector<HTMLScriptElement>('script[data-bunker]')
+function loadScript(src: string, marker: string): Promise<void> {
+  const existing = document.querySelector<HTMLScriptElement>(`script[${marker}]`)
   if (existing) {
-    return existing.dataset.bunkerReady === '1'
+    return existing.dataset.ready === '1'
       ? Promise.resolve()
       : new Promise((resolve, reject) => {
           existing.addEventListener('load', () => resolve(), { once: true })
@@ -70,9 +70,9 @@ function loadScript(src: string): Promise<void> {
     const script = document.createElement('script')
     script.src = src
     script.async = false
-    script.dataset.bunker = ''
+    script.setAttribute(marker, '')
     script.onload = () => {
-      script.dataset.bunkerReady = '1'
+      script.dataset.ready = '1'
       resolve()
     }
     script.onerror = () => reject(new Error(`script_failed:${src}`))
@@ -88,7 +88,9 @@ function publicAsset(path: string) {
 export function loadBunkerAssets() {
   return Promise.all([
     loadCss(publicAsset('bunker/style.css')),
-    loadScript(publicAsset('bunker/catalog.js')).then(() => loadScript(publicAsset('bunker/app.js'))),
+    loadScript(publicAsset('bunker/catalog.js'), 'data-bunker-catalog').then(() =>
+      loadScript(publicAsset('bunker/app.js'), 'data-bunker-app'),
+    ),
   ])
 }
 

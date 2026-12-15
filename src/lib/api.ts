@@ -19,7 +19,8 @@ export function getBaseUrl(): string {
 }
 
 function defaultProfileFor(path: string): GetRetryProfile {
-  return CRITICAL_GET_PATHS.has(path) ? 'critical' : 'background'
+  const pathOnly = path.split('?')[0]
+  return CRITICAL_GET_PATHS.has(pathOnly) ? 'critical' : 'background'
 }
 
 async function request<T>(
@@ -28,7 +29,8 @@ async function request<T>(
 ): Promise<T> {
   const baseUrl = getBaseUrl()
   const isGet = (options.method ?? 'GET').toUpperCase() === 'GET'
-  const publicRead = isGet && PUBLIC_GET_PATHS.has(path)
+  const pathOnly = path.startsWith('http') ? path : path.split('?')[0]
+  const publicRead = isGet && PUBLIC_GET_PATHS.has(pathOnly)
   // The Telegram SDK is intentionally async. A game can be tapped before
   // initData arrives; wait for the signed session instead of returning a false
   // 401 or sending an anonymous room/payment POST. Public reads stay instant.

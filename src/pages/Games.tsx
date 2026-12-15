@@ -44,7 +44,12 @@ const READY_GAME_ROUTES: Record<string, string> = {
   doubles: '/doubles',
   infected: '/infected',
   'evening-under-the-tree': '/evening-under-the-tree',
+  bunker: '/bunker',
+  'v-teme': '/v-teme',
 }
+
+/** Pin new online games right under the Cards hero. */
+const PINNED_GRID_GAME_IDS = ['bunker', 'v-teme'] as const
 
 function Games() {
   const navigate = useNavigate()
@@ -58,7 +63,15 @@ function Games() {
   const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
   const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
   const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
-  const otherGames = GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
+  const pinnedGridIds = new Set<string>(PINNED_GRID_GAME_IDS)
+  const pinnedGames = PINNED_GRID_GAME_IDS.flatMap((id) => {
+    const game = GAMES.find((g) => g.id === id)
+    return game && !GRID_EXCLUDED_GAME_IDS.has(game.id) ? [game] : []
+  })
+  const otherGames = [
+    ...pinnedGames,
+    ...GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id) && !pinnedGridIds.has(g.id)),
+  ]
 
   const getGameRoute = (game: (typeof GAMES)[0]) => {
     if (game.id === 'card') return '/card'
@@ -88,6 +101,9 @@ function Games() {
             ) : null}
             {game.catalogBadge === 'new' && !isLocked ? (
               <span className="games-card-badge games-card-badge--new">NEW</span>
+            ) : null
+            {game.catalogKey === 'online' && !isLocked ? (
+              <span className="games-card-badge games-card-badge--online">ОНЛАЙН</span>
             ) : null}
             {isLocked ? (
               <span className="games-card-badge games-card-badge--premium">PREMIUM</span>

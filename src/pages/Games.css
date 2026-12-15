@@ -650,3 +650,20 @@ html:has(.games-page) #root {
     padding: 0.82rem 0.95rem 0.9rem;
   }
 }
+
+/* Same row as NEW, mirrored to the right — online multiplayer games */
+.games-card-badge--online,
+.games-card-badge--cards {
+  left: auto;
+  right: 0.5rem;
+}
+.games-card-badge--online {
+  background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(30, 136, 229, 0.42);
+}
+.games-card-badge--cards {
+  background: linear-gradient(135deg, #7b5cff 0%, #a78bfa 100%);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(123, 92, 255, 0.4);
+}

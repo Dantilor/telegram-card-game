@@ -11,6 +11,7 @@ export type Game = {
   status: GameStatus
   image?: string
   catalogBadge?: 'new' | 'hit'
+  catalogKey?: 'online' | 'cards'
 }
 
 export const GAMES: Game[] = [
@@ -165,6 +166,28 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.eveningUnderTheTree.png,
     catalogBadge: 'hit',
+  },
+  {
+    id: 'bunker',
+    title: 'Бункер',
+    emoji: '🏚️',
+    icon: 'users',
+    description: 'Выживание • Секреты\n4–12 игроков · 25–45 мин · 16+',
+    status: 'ready',
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}bunker/art/cover.jpg`,
+    catalogBadge: 'new',
+    catalogKey: 'online',
+  },
+  {
+    id: 'v-teme',
+    title: 'Ты вообще в теме?',
+    emoji: '🃏',
+    icon: 'users',
+    description: 'Самозванец • Ассоциации\nТема серии · 3–8 игроков',
+    status: 'ready',
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}v-teme/assets/cards.webp`,
+    catalogBadge: 'new',
+    catalogKey: 'online',
   },
 ]
 

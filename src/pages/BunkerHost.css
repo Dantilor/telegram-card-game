@@ -1,0 +1,187 @@
+/* Isolate Bunker from GNH shell / theme without changing other games. */
+html:has(.bunker-shell),
+html:has(.bunker-shell) body,
+html:has(.bunker-shell) #root,
+.app:has(.bunker-shell) {
+  background: #070e12 !important;
+  background-image: none !important;
+  color: #fff9ed;
+}
+
+.app:has(.bunker-shell)::before,
+html:has(.bunker-shell)::before {
+  display: none !important;
+}
+
+.bunker-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  min-height: 100svh;
+  /* Transparent so cover art fills edge-to-edge under nav */
+  background: transparent !important;
+  color: #fff9ed;
+  overflow: hidden;
+}
+
+.bunker-mount {
+  position: relative;
+  min-height: 100%;
+  min-height: 100svh;
+  background: transparent !important;
+}
+
+.bunker-shell .bunker-host {
+  background: transparent !important;
+}
+
+.bunker-shell .bunker-host header,
+.bunker-shell .bunker-host main,
+.bunker-shell .bunker-host dialog {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fixed nav over the cover — equal pills, no black strip behind them */
+.bunker-shell .gnh-game-nav {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: max(14px, env(safe-area-inset-left, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  z-index: 80;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.bunker-shell .gnh-game-nav > * {
+  pointer-events: auto;
+}
+
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn,
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn.home-btn,
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn--ghost {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  min-width: 46px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(8, 17, 22, 0.55) !important;
+  color: #fff9ed !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 600 14px/1 Body, Arial, sans-serif !important;
+  text-decoration: none !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn .ui-icon-with-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: inherit !important;
+  line-height: 1 !important;
+}
+
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn .ui-icon,
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: inherit !important;
+  flex-shrink: 0;
+}
+
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn:hover {
+  background: rgba(18, 28, 34, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+#root .bunker-shell .gnh-game-nav .bunker-nav-btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* No black header band — clearance only; menu icon floats on the right when in-game */
+.bunker-shell .bunker-host > header {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  pointer-events: none;
+}
+
+.bunker-shell .bunker-host > header .row {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  z-index: 70;
+  margin: 0;
+  pointer-events: auto;
+  /* Sit just left of Home when menu is shown */
+  transform: translateX(-118px);
+}
+
+.bunker-shell .bunker-host .bunker-header-spacer {
+  display: none !important;
+}
+
+/* Home main uses full viewport now that header height is gone */
+.bunker-shell .bunker-host.home main {
+  min-height: 100svh !important;
+  padding-top: calc(58px + env(safe-area-inset-top, 0px));
+}
+
+.bunker-shell .bunker-host:not(.home) main {
+  padding-top: calc(58px + env(safe-area-inset-top, 0px));
+}
+
+.bunker-status,
+.bunker-error {
+  padding: 48px 24px;
+  text-align: center;
+  color: #dce1df;
+}
+
+.bunker-error button {
+  margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+  #root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn,
+  #root .bunker-shell .gnh-game-nav .bunker-nav-btn.home-btn,
+  #root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn--ghost {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 13px !important;
+    font-size: 13px !important;
+  }
+
+  .bunker-shell .gnh-game-nav {
+    height: 42px;
+  }
+
+  .bunker-shell .bunker-host > header .row {
+    transform: translateX(-108px);
+  }
+
+}

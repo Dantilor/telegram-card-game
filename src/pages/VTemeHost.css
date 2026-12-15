@@ -1,0 +1,154 @@
+/*
+ * GNH shell around original «Ты вообще в теме?» UI.
+ * Nav = Infected/Doubles/Mafia Shadows pattern (GamePageShell pills).
+ * Does not restyle .vteme game chrome beyond host chrome + safe-area.
+ */
+
+.vteme-host.game-page {
+  --vteme-nav-top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
+      + var(--tg-content-safe-area-inset-top, var(--tg-header-offset, 56px))
+      + 8px
+  );
+  /* Match other online games’ pill chrome, tinted to VTeme purple */
+  --games-nav-btn-bg: linear-gradient(180deg, #6b45c4 0%, #4f2f9a 100%);
+  --games-nav-btn-border: #34233c;
+  --games-nav-btn-text: #fff4d0;
+  --games-nav-btn-shadow: 2px 3px 0 #38203f;
+  --games-nav-btn-hover-border: #241932;
+  --games-nav-btn-hover-shadow: 2px 3px 0 #241932;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  padding: 0 max(0px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px)) !important;
+  background: transparent;
+}
+
+/* Mini App: clear Telegram header once (same idea as evening-host / infected). */
+html:not([data-gnh-shell='web']) .vteme-host.game-page .vteme-nav .game-page__top {
+  margin-inline: 12px;
+  margin-top: 0;
+  margin-bottom: 0.45rem;
+  padding-top: max(10px, var(--vteme-nav-top));
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+
+html[data-gnh-shell='web'] .vteme-host.game-page .vteme-nav .game-page__top {
+  margin-inline: 16px;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+}
+
+.vteme-host .vteme-nav.game-page {
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
+  flex: 0 0 auto;
+  background: transparent;
+  min-height: 0;
+}
+
+.vteme-host__stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-bottom: 40vh;
+}
+
+.vteme-host__status {
+  margin: 24px 16px;
+  text-align: center;
+  color: #3a2754;
+  font-weight: 650;
+}
+
+.vteme-host__status--error {
+  color: #8a2f2f;
+}
+
+.vteme-host__mount {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.vteme-mount--pending {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vteme-mount--ready {
+  opacity: 1;
+}
+
+.vteme-host__game-root {
+  width: 100%;
+  min-height: 100%;
+}
+
+.vteme-host__game-root > .vteme {
+  min-height: 100%;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Page field: original dotted wash behind the game */
+html:has(.vteme-host) {
+  --app-page-bg-color: #e9ddff;
+  --app-page-bg-image: none;
+}
+
+html:has(.vteme-host)::before {
+  background-color: #e9ddff !important;
+  background-image:
+    radial-gradient(#9b80bf52 0.8px, transparent 1px),
+    linear-gradient(130deg, #d9c3ff 0%, #f8d7cb 55%, #f4e4ad 100%) !important;
+  background-size: 8px 8px, 100% 100% !important;
+  background-position: 0 0, 0 0 !important;
+  background-repeat: repeat, no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+/* Host owns safe-area — no double body padding from original miniapp CSS */
+body.vteme-miniapp:has(.vteme-host),
+body.vteme-page:has(.vteme-host) {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* Hold card: keep Telegram swipe-close from stealing the gesture */
+.vteme-host .vteme .secret {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.vteme-host .vteme input {
+  font-size: 16px;
+}
+
+/* Drop App.css Telegram-header offset while this game is open */
+.app:has(.vteme-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}

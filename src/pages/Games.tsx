@@ -28,6 +28,9 @@ const GRID_EXCLUDED_GAME_IDS = new Set([
   EVENING_HERO_GAME_ID,
 ])
 
+/** Pin new online games right under the Cards hero, before the rest of the grid. */
+const PINNED_GRID_GAME_IDS = ['bunker', 'v-teme'] as const
+
 const READY_GAME_ROUTES: Record<string, string> = {
   alias: '/alias',
   activity: '/activity',
@@ -44,6 +47,8 @@ const READY_GAME_ROUTES: Record<string, string> = {
   doubles: '/doubles',
   infected: '/infected',
   'evening-under-the-tree': '/evening-under-the-tree',
+  bunker: '/bunker',
+  'v-teme': '/v-teme',
 }
 
 function Games() {
@@ -58,7 +63,15 @@ function Games() {
   const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
   const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
   const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
-  const otherGames = GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
+  const pinnedGridIds = new Set<string>(PINNED_GRID_GAME_IDS)
+  const pinnedGames = PINNED_GRID_GAME_IDS.flatMap((id) => {
+    const game = GAMES.find((g) => g.id === id)
+    return game && !GRID_EXCLUDED_GAME_IDS.has(game.id) ? [game] : []
+  })
+  const otherGames = [
+    ...pinnedGames,
+    ...GAMES.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id) && !pinnedGridIds.has(g.id)),
+  ]
 
   const getGameRoute = (game: (typeof GAMES)[0]) => {
     if (game.id === 'card') return '/card'
@@ -89,6 +102,9 @@ function Games() {
             {game.catalogBadge === 'new' && !isLocked ? (
               <span className="games-card-badge games-card-badge--new">NEW</span>
             ) : null}
+            {game.catalogKey === 'online' && !isLocked ? (
+              <span className="games-card-badge games-card-badge--online">ОНЛАЙН</span>
+            ) : null}
             {isLocked ? (
               <span className="games-card-badge games-card-badge--premium">PREMIUM</span>
             ) : null}
@@ -109,6 +125,7 @@ function Games() {
           key={game.id}
           to={route}
           className={cardClass}
+          data-game-id={game.id}
           style={{ animationDelay: `${i * 0.05}s` }}
           onClick={() => {
             hapticSelection()
@@ -125,6 +142,7 @@ function Games() {
         key={game.id}
         type="button"
         className={cardClass}
+        data-game-id={game.id}
         style={{ animationDelay: `${i * 0.05}s` }}
         onClick={() => {
           hapticSelection()

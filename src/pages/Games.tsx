@@ -101,7 +101,7 @@ function Games() {
             ) : null}
             {game.catalogBadge === 'new' && !isLocked ? (
               <span className="games-card-badge games-card-badge--new">NEW</span>
-            ) : null
+            ) : null}
             {game.catalogKey === 'online' && !isLocked ? (
               <span className="games-card-badge games-card-badge--online">ОНЛАЙН</span>
             ) : null}

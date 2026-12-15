@@ -58,12 +58,7 @@ async function bunkerHandler(req: Request, res: Response) {
           : param
         : String(body.type ?? '')
     if (!type) throw new Fault('Неверный запрос.')
-    const localOpenCreate =
-      process.env.GNH_LOCAL_DATABASE === '1' &&
-      process.env.NODE_ENV !== 'production' &&
-      process.env.GNH_PRODUCTION !== '1' &&
-      process.env.GNH_PRODUCTION !== 'true'
-    if (type === 'create' && !localOpenCreate && !(await callerIsPremium(req))) {
+    if (type === 'create' && !(await callerIsPremium(req))) {
       throw new Fault('Создать комнату можно только с Premium.', 403)
     }
     const result = await withTx((client) => handleBunker(client, { ...body, type }))

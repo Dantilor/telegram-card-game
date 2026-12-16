@@ -9,9 +9,8 @@
 |------|--------|
 | Release branch | `release/web-bunker-vteme-on-c5ef1bc9` |
 | Feature commits | `84d8191b` (ship), `917af328` (V-teme chrome tsc) |
-| Base (pre-release WEB tip) | `c5ef1bc9` (`release/web-year-parents-title-on-21377db6`) |
-| Rollback tag | `rollback/web-before-bunker-vteme-c5ef1bc9` → `c5ef1bc9` |
-| Live API already had bunker | `3038965c` on `release/api-bunker-vteme-on-c5ef1bc9` (migrations 029/030 applied) |
+| Rollback (live production API) | `rollback/web-before-bunker-vteme-3038965c` → `3038965c` |
+| Note | Bunker engine/migrations match `3038965c`; create uses shared `premiumCaller` (Telegram + WEB Premium), same pattern as sled/doubles on that tip |
 
 ## What shipped (WEB)
 

@@ -1,8 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../db.js'
-import { verifyInitData } from '../telegram/verifyInitData.js'
-import { getUserPremiumWithDb } from '../premiumStore.js'
+import { callerIsPremium } from '../auth/premiumCaller.js'
 import { cleanupExpiredBunkerRooms, Fault, handleBunker } from './pgPlay.js'
 
 const router = Router()
@@ -26,21 +25,6 @@ async function withTx<T>(fn: (client: PoolClient) => Promise<T>) {
   }
 }
 
-async function callerIsPremium(req: Request) {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return false
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return false
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    const status = await getUserPremiumWithDb(parsed.telegram_id)
-    return status.premium
-  } catch {
-    return false
-  }
-}
-
 async function bunkerHandler(req: Request, res: Response) {
   try {
     const body = (req.body ?? {}) as Record<string, unknown>
@@ -58,6 +42,7 @@ async function bunkerHandler(req: Request, res: Response) {
           : param
         : String(body.type ?? '')
     if (!type) throw new Fault('Неверный запрос.')
+    // Premium create: WEB session (cookie+CSRF) or Telegram initData via shared helper.
     if (type === 'create' && !(await callerIsPremium(req))) {
       throw new Fault('Создать комнату можно только с Premium.', 403)
     }
@@ -75,7 +60,7 @@ async function bunkerHandler(req: Request, res: Response) {
   }
 }
 
-/** Mini App. Create is Premium. Join/sync/actions free for room members. */
+/** Create is Premium (WEB or Telegram). Join/sync/actions free for room members. */
 router.post('/', bunkerHandler)
 router.post('/:op', bunkerHandler)
 

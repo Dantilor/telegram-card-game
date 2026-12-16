@@ -1,0 +1,159 @@
+/*
+ * WEB-only isolation for «Бункер».
+ * Mini App selectors (no data-gnh-shell=web) stay untouched.
+ */
+
+/* Like Evening: hide site header so game Back/Home pills match Mini App. */
+html[data-gnh-shell='web']:has(.bunker-shell) .app.app--web .gnh-inside > .app-header {
+  display: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.bunker-shell) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Restore Home (inside-bridge hides a.home-btn on WEB). */
+#root .app.app--web .gnh-inside .bunker-shell a.home-btn {
+  display: inline-flex !important;
+}
+
+/* WEB has no Telegram chrome — pin pills under safe-area only. */
+html[data-gnh-shell='web'] .bunker-shell {
+  --bunker-nav-top: max(12px, env(safe-area-inset-top, 0px));
+  --tg-content-safe-area-inset-top: 0px;
+  --tg-header-offset: 0px;
+}
+
+/*
+ * Break out of the site `.content` column (max-width + side margins).
+ * Otherwise hero/shelf sit inset while #sky is full-viewport — looks shifted right.
+ */
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .content:has(.bunker-shell) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100dvh;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .bunker-shell,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .game-page-shell.bunker-shell {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  min-height: 100dvh;
+  color: #fff9ed;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-gnh-shell='web']:has(.bunker-shell),
+html[data-gnh-shell='web']:has(.bunker-shell) body,
+html[data-gnh-shell='web']:has(.bunker-shell) #root,
+html[data-gnh-shell='web'] .app.app--web:has(.bunker-shell),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.bunker-shell),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.bunker-shell) > .content {
+  background-color: #070e12 !important;
+  background-image: none !important;
+}
+
+/* Desktop WEB: keep home cover full-bleed (style.css mobile rule uses auto 64%). */
+@media (min-width: 721px) {
+  html[data-gnh-shell='web'] .bunker-shell .bunker-host.home #sky {
+    background:
+      linear-gradient(0deg, #060d11 1%, #060d11d9 13%, transparent 40%),
+      linear-gradient(90deg, #030b10a6, transparent 58%),
+      linear-gradient(#03080d55, transparent 19%),
+      url('/bunker/art/cover.jpg') 64% center / cover !important;
+  }
+}
+
+/*
+ * WEB ghost / soft-gray chrome washes out on the dark bunker cover.
+ * Force opaque game-style pills + readable scenario counter (WEB only).
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn.btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn.home-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn.btn--ghost {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #ff8555 !important;
+  background: linear-gradient(180deg, #ff6a35 0%, #e0481a 100%) !important;
+  background-color: #e0481a !important;
+  color: #140c07 !important;
+  -webkit-text-fill-color: #140c07 !important;
+  box-shadow: 0 4px 18px rgba(255, 77, 20, 0.35), 0 1px 0 rgba(255, 200, 140, 0.35) inset !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn .ui-icon-with-text,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn .ui-icon,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn svg {
+  color: #140c07 !important;
+  -webkit-text-fill-color: #140c07 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-game-nav .bunker-nav-btn:hover {
+  border-color: #ffb084 !important;
+  background: linear-gradient(180deg, #ff8251 0%, #ff602e 100%) !important;
+  color: #110f0b !important;
+  -webkit-text-fill-color: #110f0b !important;
+  box-shadow: 0 5px 22px rgba(255, 77, 20, 0.45) !important;
+}
+
+/* Scenario counter «01 / 06» + prev/next icons beside it */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf #count,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf small#count {
+  display: inline-block !important;
+  margin-right: 10px !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 133, 85, 0.55) !important;
+  background: rgba(8, 14, 19, 0.82) !important;
+  color: #ffe2b8 !important;
+  -webkit-text-fill-color: #ffe2b8 !important;
+  font: 700 15px/1.2 Title, Body, Arial, sans-serif !important;
+  letter-spacing: 0.06em !important;
+  text-shadow: 0 1px 3px #000 !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf .row .icon {
+  border: 1.5px solid #ff8555 !important;
+  background: linear-gradient(180deg, #1a2830 0%, #0c1419 100%) !important;
+  color: #ffe2b8 !important;
+  -webkit-text-fill-color: #ffe2b8 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf .row .icon svg {
+  color: #ffe2b8 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf .row .icon:hover {
+  border-color: #ffb084 !important;
+  background: linear-gradient(180deg, #243540 0%, #132028 100%) !important;
+  color: #fff3dd !important;
+  -webkit-text-fill-color: #fff3dd !important;
+}

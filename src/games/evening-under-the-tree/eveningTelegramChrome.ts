@@ -11,6 +11,8 @@ export const EVENING_TG_CHROME = {
   collection: { header: '#1c1738', background: '#1c1738' },
   mystery: { header: '#191724', background: '#191724' },
   yearReview: { header: '#f8f4e9', background: '#f8f4e9' },
+  /** «Ты вообще в теме?» — dark purple board chrome while the route is open */
+  vTeme: { header: '#1a1028', background: '#140c22' },
 } as const
 
 type Chrome = { header: string; background: string }
@@ -49,7 +51,8 @@ function isStillOnEveningRoute(): boolean {
     hit('/evening-under-the-tree') ||
     hit('/last-snowflake') ||
     hit('/new-year-mystery') ||
-    hit('/year-review')
+    hit('/year-review') ||
+    hit('/v-teme')
   )
 }
 

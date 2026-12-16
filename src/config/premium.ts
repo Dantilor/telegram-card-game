@@ -36,6 +36,8 @@ export const FREE_GAMES = [
   'mafia-shadows',
   'doubles',
   'infected',
+  'bunker',
+  'v-teme',
 ] as const
 
 /** Комиксы, доступные без подписки (отдельно от FREE_GAMES). */

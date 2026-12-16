@@ -9,7 +9,7 @@ export function resolveWebThemeColor(pathname: string): string {
   if (/^\/last-snowflake(\/|$)/.test(p)) return '#102e2a'
   if (/^\/year-review(\/|$)/.test(p)) return '#f8f4e9'
   if (/^\/(sled)(\/|$)/.test(p)) return '#090d29'
-  if (/^\/(infected|doubles|mafia-shadows)(\/|$)/.test(p)) return '#070914'
+  if (/^\/(infected|doubles|mafia-shadows|bunker|v-teme)(\/|$)/.test(p)) return '#070914'
   return '#887099'
 }
 
@@ -43,7 +43,7 @@ export function isImmersiveWebPath(pathname: string): boolean {
     return true
   }
   if (
-    /^\/(alias|activity|mafia|sabotage|quiz|truth-dare|sled|mafia-shadows|doubles|infected|who-is-who|phrase-translator|freebie-trash|card)(\/|$)/.test(
+    /^\/(alias|activity|mafia|sabotage|quiz|truth-dare|sled|mafia-shadows|doubles|infected|bunker|v-teme|who-is-who|phrase-translator|freebie-trash|card)(\/|$)/.test(
       p
     )
   ) {

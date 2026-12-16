@@ -40,6 +40,8 @@ export const APP_ROUTE_PREFIXES = [
   '/mafia-shadows',
   '/doubles',
   '/infected',
+  '/bunker',
+  '/v-teme',
   '/play',
   '/profile',
   '/premium',

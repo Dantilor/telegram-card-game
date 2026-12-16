@@ -59,6 +59,9 @@ export default function HeroGameCard({
           <span className={`hero-game-card__badge${badgeClass}`} aria-hidden>
             {badge}
           </span>
+          {game.catalogKey === 'online' && !isLocked ? (
+            <span className="games-card-badge games-card-badge--online">ОНЛАЙН</span>
+          ) : null}
           {isLocked ? (
             <span className="games-card-badge games-card-badge--premium">PREMIUM</span>
           ) : null}

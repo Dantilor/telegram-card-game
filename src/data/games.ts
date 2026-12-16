@@ -11,6 +11,8 @@ export type Game = {
   status: GameStatus
   image?: string
   catalogBadge?: 'new' | 'hit'
+  /** WEB/Mini App catalog mark for online multiplayer titles. */
+  catalogKey?: 'online'
   playersLabel?: string
 }
 
@@ -23,6 +25,28 @@ export const GAMES: Game[] = [
     description: 'Колоды • Пары • Компания',
     status: 'ready',
     image: IMAGES.cardGameHero.png,
+  },
+  {
+    id: 'bunker',
+    title: 'Бункер',
+    emoji: '🏚️',
+    icon: 'users',
+    description: 'Выживание • Дискуссии • Стратегия',
+    status: 'ready',
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}bunker/art/catalog-cover.jpg`,
+    catalogBadge: 'new',
+    catalogKey: 'online',
+  },
+  {
+    id: 'v-teme',
+    title: 'Ты вообще в теме?',
+    emoji: '🃏',
+    icon: 'users',
+    description: 'Ассоциации • Блеф • Самозванец',
+    status: 'ready',
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}v-teme/assets/catalog-cover.webp?v=zip-1`,
+    catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'mafia',
@@ -88,6 +112,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     playersLabel: '3–8 игроков',
     image: IMAGES.whoIsWho.png,
+    catalogBadge: 'new',
   },
   {
     id: 'phrase-translator',
@@ -129,6 +154,7 @@ export const GAMES: Game[] = [
     playersLabel: '3–8 игроков',
     image: IMAGES.sled.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'mafia-shadows',
@@ -140,6 +166,7 @@ export const GAMES: Game[] = [
     playersLabel: '4–14 игроков',
     image: IMAGES.mafiaShadows.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'doubles',
@@ -151,6 +178,7 @@ export const GAMES: Game[] = [
     playersLabel: '4–12 игроков',
     image: IMAGES.doubles.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'infected',
@@ -162,6 +190,7 @@ export const GAMES: Game[] = [
     playersLabel: '4–12 игроков',
     image: IMAGES.infected.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'evening-under-the-tree',
@@ -172,6 +201,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.eveningUnderTheTree.png,
     catalogBadge: 'hit',
+    catalogKey: 'online',
   },
 ]
 

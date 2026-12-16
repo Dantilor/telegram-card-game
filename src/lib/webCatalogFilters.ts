@@ -50,6 +50,8 @@ const GAME_MECHANIC_TAGS: Readonly<Record<string, readonly WebCatalogCategoryId[
   'mafia-shadows': ['online', 'company'],
   doubles: ['online', 'company'],
   infected: ['online', 'company'],
+  bunker: ['online', 'company'],
+  'v-teme': ['online', 'company'],
   /**
    * «Вечер под ёлкой» — 3 games in one card:
    * mystery (online), snowflake (bluff/online), year-review (couples/company).

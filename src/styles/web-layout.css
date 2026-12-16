@@ -460,7 +460,7 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid__ca
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) .games-grid__card-body {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -469,9 +469,10 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid__title {
-  display: block;
-  overflow: visible;
-  -webkit-line-clamp: unset;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
   min-height: 0;
   font-size: var(--web-card-title);
   line-height: 1.25;
@@ -482,14 +483,22 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid__ti
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid__desc {
-  display: block;
-  overflow: visible;
-  -webkit-line-clamp: unset;
-  min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 0;
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
   color: #f6eefc;
+}
+
+@media (max-width: 480px) {
+  html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid) .games-grid__card-body {
+    gap: 4px;
+    padding: 12px 12px 14px;
+  }
 }
 
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-card-badge {
@@ -1675,6 +1684,19 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .hero-game-card__badge--new
   animation: none;
 }
 
+/* Keep ОНЛАЙН as a compact pill — mobile left:0.42rem must not stretch it. */
+html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-card-badge--online {
+  left: auto !important;
+  right: 0.5rem !important;
+  width: max-content !important;
+  max-width: calc(100% - 1rem);
+  flex: none;
+  background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+  color: #fff;
+  border: 1px solid rgba(230, 244, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(12, 40, 72, 0.22);
+}
+
 html[data-gnh-shell="web"] .app.app--web .gnh-inside .hero-game-card__badge {
   top: 10px;
   left: 10px;
@@ -1696,6 +1718,15 @@ html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not
   width: 100% !important;
   height: 100% !important;
   transform: none !important;
+}
+
+/* Square catalog art for bunker / v-teme — fill 3:2 thumb, no letterbox bars. */
+html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='bunker'] .games-grid__card-image-wrap .smart-image__img,
+html[data-gnh-shell="web"] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__img {
+  object-fit: cover !important;
+  object-position: center center !important;
 }
 
 @media (max-width: 900px) {

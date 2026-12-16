@@ -56,6 +56,8 @@ const SledLayout = lazy(() => import('./pages/SledLayout'))
 const MafiaShadowsLayout = lazy(() => import('./pages/MafiaShadowsLayout'))
 const DoublesLayout = lazy(() => import('./pages/DoublesLayout'))
 const InfectedLayout = lazy(() => import('./pages/InfectedLayout'))
+const BunkerLayout = lazy(() => import('./pages/BunkerLayout'))
+const VTemeLayout = lazy(() => import('./pages/VTemeLayout'))
 const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTreeLayout'))
 const YearReviewLayout = lazy(() => import('./pages/YearReviewLayout'))
 const NewYearMysteryLayout = lazy(() => import('./pages/NewYearMysteryLayout'))
@@ -314,6 +316,8 @@ function App() {
         <Route path="/mafia-shadows" element={<MafiaShadowsLayout />} />
         <Route path="/doubles" element={<DoublesLayout />} />
         <Route path="/infected" element={<InfectedLayout />} />
+        <Route path="/bunker" element={<BunkerLayout />} />
+        <Route path="/v-teme" element={<VTemeLayout />} />
         <Route path="/evening-under-the-tree" element={<EveningUnderTheTreeLayout />} />
         <Route path="/year-review/*" element={<YearReviewLayout />} />
         <Route path="/new-year-mystery" element={<NewYearMysteryLayout />} />

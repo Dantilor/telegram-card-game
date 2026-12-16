@@ -30,14 +30,11 @@ import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-
 import './Games.css'
 
 const HERO_GAME_ID = 'card'
-const BOTTOM_HERO_GAME_ID = 'russia-travel'
-const FEATURED_HERO_GAME_ID = 'who-is-who'
 const EVENING_HERO_GAME_ID = 'evening-under-the-tree'
 
+/** Wide hero row only — who-is-who / russia-travel stay normal grid cards (like doubles). */
 const GRID_EXCLUDED_GAME_IDS = new Set([
   HERO_GAME_ID,
-  BOTTOM_HERO_GAME_ID,
-  FEATURED_HERO_GAME_ID,
   EVENING_HERO_GAME_ID,
 ])
 
@@ -56,6 +53,8 @@ const READY_GAME_ROUTES: Record<string, string> = {
   'mafia-shadows': '/mafia-shadows',
   doubles: '/doubles',
   infected: '/infected',
+  bunker: '/bunker',
+  'v-teme': '/v-teme',
   'evening-under-the-tree': '/evening-under-the-tree',
 }
 
@@ -127,18 +126,9 @@ function Games() {
     visibleIds.has(EVENING_HERO_GAME_ID)
       ? GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
       : undefined
-  const featuredHeroGame =
-    visibleIds.has(FEATURED_HERO_GAME_ID)
-      ? GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
-      : undefined
-  const bottomHeroGame =
-    visibleIds.has(BOTTOM_HERO_GAME_ID)
-      ? GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
-      : undefined
   const otherGames = visibleGames.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
 
   const showTopHeroes = Boolean(eveningHeroGame || heroGame)
-  const showBottomHeroes = Boolean(featuredHeroGame || bottomHeroGame)
   const showEmpty = webShell && filterActive && visibleGames.length === 0
 
   const getGameRoute = (game: (typeof GAMES)[0]) => {
@@ -162,10 +152,13 @@ function Games() {
               className="games-grid__card-img"
               priority={i < 6}
               aspectRatio=""
-              objectFit="contain"
+              objectFit={game.id === 'v-teme' || game.id === 'bunker' ? 'cover' : 'contain'}
             />
             {game.catalogBadge === 'new' && !isLocked ? (
               <span className="games-card-badge games-card-badge--new">NEW</span>
+            ) : null}
+            {game.catalogKey === 'online' ? (
+              <span className="games-card-badge games-card-badge--online">ОНЛАЙН</span>
             ) : null}
             {isLocked ? (
               <span className="games-card-badge games-card-badge--premium">PREMIUM</span>
@@ -187,6 +180,7 @@ function Games() {
           key={game.id}
           to={route}
           className={cardClass}
+          data-game-id={game.id}
           style={{ animationDelay: `${i * 0.05}s` }}
           onPointerEnter={() => {
             const warm = READY_GAME_ROUTES[game.id]
@@ -199,6 +193,8 @@ function Games() {
             else if (warm === '/quiz') void import('./QuizLayout')
             else if (warm === '/truth-dare') void import('./TruthDareLayout')
             else if (warm === '/comics') void import('./Comics')
+            else if (warm === '/bunker') void import('./BunkerLayout')
+            else if (warm === '/v-teme') void import('./VTemeLayout')
           }}
           onClick={() => {
             hapticSelection()
@@ -215,6 +211,7 @@ function Games() {
         key={game.id}
         type="button"
         className={cardClass}
+        data-game-id={game.id}
         style={{ animationDelay: `${i * 0.05}s` }}
         onClick={() => {
           hapticSelection()
@@ -300,32 +297,6 @@ function Games() {
           ) : null}
           {otherGames.length > 0 ? (
             <GamesGrid games={otherGames} renderCard={renderGameCard} />
-          ) : null}
-          {showBottomHeroes ? (
-            <div className="games-heroes games-heroes--bottom">
-              {featuredHeroGame && (
-                <HeroGameCard
-                  game={featuredHeroGame}
-                  isLocked={isGameLocked(featuredHeroGame.id, isPremium)}
-                  to="/who-is-who"
-                  badge="NEW"
-                  badgeVariant="new"
-                  position="bottom"
-                  artwork={RESPONSIVE_ARTWORK['who-is-who']}
-                />
-              )}
-              {bottomHeroGame && (
-                <HeroGameCard
-                  game={bottomHeroGame}
-                  isLocked={isGameLocked(bottomHeroGame.id, isPremium)}
-                  to="/russia-travel"
-                  badge="NEW"
-                  badgeVariant="new"
-                  position="bottom"
-                  artwork={RESPONSIVE_ARTWORK['russia-travel']}
-                />
-              )}
-            </div>
           ) : null}
         </>
       )}

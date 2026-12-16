@@ -74,13 +74,15 @@ export default function GnhInsideFrame({ children }: { children: ReactNode }) {
                 Профиль
               </Link>
             </nav>
-            <Link to="/premium" className={`premium-nav${premium ? ' active' : ''}`} onClick={() => haptic('light')}>
-              <Icon>
-                <path d="m3 8 4-5h10l4 5-9 13L3 8Z" />
-                <path d="M3 8h18M7 3l5 18 5-18" />
-              </Icon>
-              Premium
-            </Link>
+            {!isPremium ? (
+              <Link to="/premium" className={`premium-nav${premium ? ' active' : ''}`} onClick={() => haptic('light')}>
+                <Icon>
+                  <path d="m3 8 4-5h10l4 5-9 13L3 8Z" />
+                  <path d="M3 8h18M7 3l5 18 5-18" />
+                </Icon>
+                Premium
+              </Link>
+            ) : null}
           </div>
         </header>
       ) : null}
@@ -124,13 +126,15 @@ export default function GnhInsideFrame({ children }: { children: ReactNode }) {
               </Icon>
               Профиль
             </Link>
-            <Link to="/premium" className={premium ? 'active' : undefined} onClick={() => haptic('light')}>
-              <Icon>
-                <path d="m3 8 4-5h10l4 5-9 13L3 8Z" />
-                <path d="M3 8h18M7 3l5 18 5-18" />
-              </Icon>
-              Premium
-            </Link>
+            {!isPremium ? (
+              <Link to="/premium" className={premium ? 'active' : undefined} onClick={() => haptic('light')}>
+                <Icon>
+                  <path d="m3 8 4-5h10l4 5-9 13L3 8Z" />
+                  <path d="M3 8h18M7 3l5 18 5-18" />
+                </Icon>
+                Premium
+              </Link>
+            ) : null}
           </nav>
         </>
       ) : null}

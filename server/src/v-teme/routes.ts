@@ -1,8 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../db.js'
-import { verifyInitData } from '../telegram/verifyInitData.js'
-import { getUserPremiumWithDb } from '../premiumStore.js'
+import { callerIsPremium, optionalVerifiedTelegramId } from '../auth/premiumCaller.js'
 import {
   cleanupStaleVTemePlayers,
   handleVTeme,
@@ -36,38 +35,8 @@ function bearerToken(req: Request) {
   return header.startsWith('Bearer ') ? header.slice('Bearer '.length) : ''
 }
 
-async function callerIsPremium(req: Request) {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return false
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return false
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    const status = await getUserPremiumWithDb(parsed.telegram_id)
-    return status.premium
-  } catch {
-    return false
-  }
-}
-
-/** Optional verified telegram id — never from body. Guests may be anonymous. */
-async function optionalVerifiedTelegramId(req: Request): Promise<number | null> {
-  const raw = req.headers['x-telegram-init-data']
-  const initData = typeof raw === 'string' ? raw.trim() : ''
-  if (!initData) return null
-  const botToken = process.env.TELEGRAM_BOT_TOKEN ?? process.env.BOT_TOKEN ?? ''
-  if (!botToken) return null
-  try {
-    const parsed = verifyInitData(initData, botToken)
-    return parsed.telegram_id ?? null
-  } catch {
-    return null
-  }
-}
-
 /**
- * Mini App. Create is Premium (Telegram initData). Join is free.
+ * Create is Premium (WEB session or Telegram initData). Join is free.
  * Player token travels in the JSON body; guests may be anonymous.
  */
 router.post('/:op', async (req: Request, res: Response) => {

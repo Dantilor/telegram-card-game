@@ -1,0 +1,183 @@
+/*
+ * WEB-only isolation for «Ты вообще в теме?».
+ * Beats web-quality `.game-page { -webkit-text-fill-color: #fff8ff }` which
+ * washed cream panes white. Mini App unchanged.
+ */
+
+html[data-gnh-shell='web']:has(.vteme-host) .app.app--web .gnh-inside > .app-header {
+  display: none !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.vteme-host) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#root .app.app--web .gnh-inside .vteme-host a.home-btn {
+  display: inline-flex !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .vteme-host.game-page,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .content > .vteme-host.game-page:not(.play-page):not(.premium-page) {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  min-height: 100dvh;
+  color: #241932;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Reset shell fill so original v-teme CSS colors win. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme :is(
+  h1, h2, h3, h4, p, li, span, label, strong, b, small, em, a, button, div, section
+) {
+  -webkit-text-fill-color: unset;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme {
+  color: #241932;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .pane,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .stage,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .gallery,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .brief,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .roomPanel {
+  color: #241932;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .poster,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .poster :is(h1, em, span) {
+  color: #fff4d0;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme .poster .overline {
+  color: #281936 !important;
+  -webkit-text-fill-color: #281936 !important;
+}
+
+/* Undo WEB glass inputs inside the game. */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme input[type='text'],
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme input:not([type]),
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme input {
+  background: #fffdf6 !important;
+  border: 1.5px solid #6f5e73 !important;
+  border-radius: 12px !important;
+  color: #23182d !important;
+  -webkit-text-fill-color: #23182d !important;
+  caret-color: #23182d;
+  min-height: 44px;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host .vteme input::placeholder {
+  color: rgba(35, 24, 45, 0.45) !important;
+  -webkit-text-fill-color: rgba(35, 24, 45, 0.45) !important;
+}
+
+/*
+ * Full-bleed dotted wash — .vteme mounts ON the host root and brings
+ * max-width:1220px from style.css, which was clipping the page field.
+ */
+html[data-gnh-shell='web']:has(.vteme-host),
+html[data-gnh-shell='web']:has(.vteme-host) body,
+html[data-gnh-shell='web']:has(.vteme-host) #root,
+html[data-gnh-shell='web'] .app.app--web:has(.vteme-host),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.vteme-host),
+html[data-gnh-shell='web'] .app.app--web .gnh-inside:has(.vteme-host) > .content {
+  background-color: #e9ddff !important;
+  background-image:
+    radial-gradient(#9b80bf52 0.8px, transparent 1px),
+    linear-gradient(130deg, #d9c3ff 0%, #f8d7cb 55%, #f4e4ad 100%) !important;
+  background-size: 8px 8px, 100% 100% !important;
+  background-position: 0 0, 0 0 !important;
+  background-repeat: repeat, no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+html[data-gnh-shell='web'] .vteme-host.game-page,
+html[data-gnh-shell='web'] .vteme-host__stage,
+html[data-gnh-shell='web'] .vteme-host__mount,
+html[data-gnh-shell='web'] .vteme-host__game-root.vteme {
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-sizing: border-box;
+}
+
+/* Keep readable content width; background stays full-bleed on the shell. */
+html[data-gnh-shell='web'] .vteme-host__game-root.vteme > :is(.split, .lobbyGrid, .stage, .utility) {
+  max-width: 1220px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* WEB nav top: no fake Telegram offset. */
+html[data-gnh-shell='web'] .vteme-host.game-page {
+  --vteme-nav-top: max(12px, env(safe-area-inset-top, 0px));
+  --tg-content-safe-area-inset-top: 0px;
+  --tg-header-offset: 0px;
+}
+
+html[data-gnh-shell='web'] .vteme-host.game-page .vteme-nav .game-page__top {
+  margin-inline: 12px;
+  padding-top: max(10px, var(--vteme-nav-top));
+  position: relative;
+  z-index: 20;
+}
+
+/*
+ * WEB ghost buttons wash to translucent white — unreadable on the light
+ * dotted wash. Force Mini App purple pills (same tokens as VTemeHost.css).
+ */
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top .game-page__nav-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top a.home-btn,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top button.btn.btn--ghost {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 2.7rem !important;
+  padding: 0.55rem 1.15rem !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #34233c !important;
+  background: linear-gradient(180deg, #6b45c4 0%, #4f2f9a 100%) !important;
+  background-color: #4f2f9a !important;
+  color: #fff4d0 !important;
+  -webkit-text-fill-color: #fff4d0 !important;
+  box-shadow: 2px 3px 0 #38203f !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-weight: 650 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top .game-page__nav-btn .ui-icon-with-text,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top .game-page__nav-btn .ui-icon,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top .game-page__nav-btn svg {
+  color: #fff4d0 !important;
+  -webkit-text-fill-color: #fff4d0 !important;
+  opacity: 1 !important;
+}
+
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top .game-page__nav-btn:hover,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top a.home-btn:hover,
+html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .vteme-host.game-page .vteme-nav .game-page__top button.btn.btn--ghost:hover {
+  border-color: #241932 !important;
+  box-shadow: 2px 3px 0 #241932 !important;
+  background: linear-gradient(180deg, #7a52d4 0%, #5a38aa 100%) !important;
+  color: #fff8e0 !important;
+  -webkit-text-fill-color: #fff8e0 !important;
+}

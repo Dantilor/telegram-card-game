@@ -418,6 +418,54 @@ html:has(.games-page):not([data-gnh-shell="web"]) #root {
     0 4px 14px rgba(0, 200, 83, 0.45);
 }
 
+/* Online multiplayer mark — pill on the right (never stretch left↔right) */
+.games-card-badge--online {
+  left: auto !important;
+  right: 0.5rem;
+  width: max-content !important;
+  max-width: calc(100% - 1rem);
+  flex: none;
+  background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(30, 136, 229, 0.42);
+}
+
+/*
+ * Bunker + v-teme: keep catalog art filling the shared 3:2 thumb frame
+ * (same as neighbors) so a mixed row does not stretch titles apart.
+ */
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap {
+  background: #260629;
+}
+.games-grid__card[data-game-id='bunker'] .games-grid__card-image-wrap {
+  background: #140c0c;
+}
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__img,
+.games-grid__card[data-game-id='v-teme'] .games-grid__card-img,
+.games-grid__card[data-game-id='bunker'] .games-grid__card-image-wrap .smart-image__img,
+.games-grid__card[data-game-id='bunker'] .games-grid__card-img {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap {
+  background: #260629 !important;
+}
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='bunker'] .games-grid__card-image-wrap {
+  background: #140c0c !important;
+}
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='v-teme'] .games-grid__card-image-wrap .smart-image__img,
+html[data-gnh-shell='web'] .app.app--web .gnh-inside .games-page .games-grid:not(.comics-grid)
+  .games-grid__card[data-game-id='bunker'] .games-grid__card-image-wrap .smart-image__img {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .games-card-badge--new {
     animation: hero-new-badge-glow 2.2s ease-in-out infinite;
@@ -809,9 +857,17 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .games-page a.hero-ga
   }
 
   .hero-game-card__badge,
-  .games-card-badge {
+  .games-card-badge:not(.games-card-badge--online) {
     top: 0.42rem;
     left: 0.42rem;
+    font-size: 0.62rem;
+  }
+
+  .games-card-badge--online {
+    top: 0.42rem;
+    right: 0.42rem;
+    left: auto !important;
+    width: max-content !important;
     font-size: 0.62rem;
   }
 }

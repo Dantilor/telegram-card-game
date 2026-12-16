@@ -14,6 +14,27 @@ html:has(.bunker-shell)::before {
 }
 
 .bunker-shell {
+  /*
+   * Same Telegram safe-area formula as VTeme / Evening hosts:
+   * device safeArea + contentSafeArea (+ comfort gap). Nav stays local to Bunker.
+   */
+  --bunker-nav-top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
+      + var(--tg-content-safe-area-inset-top, var(--tg-header-offset, 56px))
+      + 8px
+  );
+  --bunker-nav-height: 46px;
+  --bunker-main-clearance: calc(var(--bunker-nav-top) + var(--bunker-nav-height) + 12px);
+  --bunker-dialog-inset-top: max(12px, var(--bunker-nav-top));
+  --bunker-dialog-inset-bottom: max(
+    12px,
+    calc(
+      var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+        + var(--tg-content-safe-area-inset-bottom, 0px)
+        + 8px
+    )
+  );
+
   position: relative;
   isolation: isolate;
   min-height: 100%;
@@ -21,7 +42,10 @@ html:has(.bunker-shell)::before {
   /* Transparent so cover art fills edge-to-edge under nav */
   background: transparent !important;
   color: #fff9ed;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .bunker-mount {
@@ -45,15 +69,15 @@ html:has(.bunker-shell)::before {
 /* Fixed nav over the cover — equal pills, no black strip behind them */
 .bunker-shell .gnh-game-nav {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
-  left: max(14px, env(safe-area-inset-left, 0px));
-  right: max(14px, env(safe-area-inset-right, 0px));
+  top: var(--bunker-nav-top);
+  left: max(14px, env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
   z-index: 80;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  height: 46px;
+  height: var(--bunker-nav-height);
   margin: 0;
   padding: 0;
   background: transparent !important;
@@ -131,12 +155,12 @@ html:has(.bunker-shell)::before {
 
 .bunker-shell .bunker-host > header .row {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
-  right: max(14px, env(safe-area-inset-right, 0px));
+  top: var(--bunker-nav-top);
+  right: max(14px, env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
   z-index: 70;
   margin: 0;
   pointer-events: auto;
-  /* Sit just left of Home when menu is shown */
+  /* Sit just left of Home when menu is shown (Home pill includes label width) */
   transform: translateX(-118px);
 }
 
@@ -144,14 +168,71 @@ html:has(.bunker-shell)::before {
   display: none !important;
 }
 
-/* Home main uses full viewport now that header height is gone */
+/* Home / lobby / in-game: one stable clearance under Telegram chrome + GNH nav */
 .bunker-shell .bunker-host.home main {
   min-height: 100svh !important;
-  padding-top: calc(58px + env(safe-area-inset-top, 0px));
+  padding-top: var(--bunker-main-clearance) !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box;
 }
 
 .bunker-shell .bunker-host:not(.home) main {
-  padding-top: calc(58px + env(safe-area-inset-top, 0px));
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  padding-top: var(--bunker-main-clearance) !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Lobby / room panels: drop large vh margins that jump after leaving home */
+.bunker-shell .bunker-host:not(.home) .panel {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+}
+
+.bunker-shell .bunker-host:not(.home) .panel.narrow {
+  margin-top: 12px !important;
+}
+
+/*
+ * Rules / menu dialogs: clear Telegram chrome top+bottom, keep close reachable,
+ * allow full scroll without clipping the stack.
+ */
+.bunker-shell .bunker-host dialog {
+  width: min(calc(100% - 24px), 620px) !important;
+  max-width: 620px !important;
+  max-height: calc(
+    100dvh - var(--bunker-dialog-inset-top) - var(--bunker-dialog-inset-bottom)
+  ) !important;
+  margin: var(--bunker-dialog-inset-top) auto var(--bunker-dialog-inset-bottom) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding-top: clamp(19px, 3vw, 34px) !important;
+  padding-bottom: max(
+    clamp(19px, 3vw, 34px),
+    calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)
+  ) !important;
+}
+
+.bunker-shell .bunker-host dialog > .between {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 20px;
+  padding-top: 2px;
+  padding-bottom: 10px;
+  background: linear-gradient(125deg, #18262df5, #0b1319fa);
+}
+
+.bunker-shell .bunker-host dialog > .between button {
+  flex: none;
+  min-width: 46px;
+  min-height: 46px;
 }
 
 .bunker-status,
@@ -166,6 +247,10 @@ html:has(.bunker-shell)::before {
 }
 
 @media (max-width: 720px) {
+  .bunker-shell {
+    --bunker-nav-height: 42px;
+  }
+
   #root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn,
   #root .bunker-shell .gnh-game-nav .bunker-nav-btn.home-btn,
   #root .bunker-shell .gnh-game-nav .bunker-nav-btn.btn--ghost {
@@ -177,11 +262,10 @@ html:has(.bunker-shell)::before {
   }
 
   .bunker-shell .gnh-game-nav {
-    height: 42px;
+    height: var(--bunker-nav-height);
   }
 
   .bunker-shell .bunker-host > header .row {
     transform: translateX(-108px);
   }
-
 }

@@ -33,6 +33,10 @@ const label=t=>'<div class="label"><i class="stripes"></i>'+t+'</div>'
 /** Create is Premium (same as Infected/Doubles); join stays free. */
 const hasPremium=()=>typeof opts.isPremium==='function'&&!!opts.isPremium()
 const createCta=()=>hasPremium()?'Создать комнату':'Создать комнату · Premium'
+const createHomeBtn=()=>{
+  const mark=hasPremium()?'':`<span class="cta-premium">Premium</span>`
+  return btn('create',`<span class="cta-main">${ico('play')}Создать комнату</span>${mark}`,'primary'+(hasPremium()?'':' has-premium-mark'))
+}
 function tone(){/* sound removed in GNH host */}
 const art=i=>'style="--scene:url('+asset('art/'+i+'.jpg')+')"'
 function header(){
@@ -44,7 +48,7 @@ function home(){
  return `<section class="hero">${label('Онлайн · Игра на выживание')}<h1>БУНКЕР<canvas aria-hidden="true"></canvas></h1>
  <div class="meta"><span>${ico('team')}4–12 игроков</span><span>${ico('time')}25–45 мин</span><span>16+</span></div>
  <p>Мест хватит только половине.<br>Убеди остальных, что ты им нужен.</p>
- <div class="actions">${go("create",ico("play")+createCta())}${btn("join","Войти по коду")}</div><div class="row wrap extras">${resume?btn("resume","Вернуться · "+resume.code,"text"):""}${btn("rules",ico("book")+"Правила","text")}</div></section>
+ <div class="actions">${createHomeBtn()}${btn("join","Войти по коду")}</div><div class="row wrap extras">${resume?btn("resume","Вернуться · "+resume.code,"text"):""}${btn("rules",ico("book")+"Правила","text")}</div></section>
  <section class="shelf"><div class="between"><h3>Выбери катастрофу</h3><div class="row"><small id="count"></small>${icon('prev','left','Назад по сценариям')}${icon('next','right','Вперёд по сценариям')}</div></div>
  <div class="rail">${stories.map((s,i)=>`<button class="scene" data-a="scene:${i}" ${art(i)}>${s.title}</button>`).join('')}</div></section>`
 }
@@ -290,7 +294,9 @@ document.addEventListener('click',async e=>{
  case 'home':showHome();break
  case 'scene':pick(i,true);break
  case 'next':case 'prev':pick((scenario+(a==='next'?1:5))%6,true);break
- case 'create':entry(true);break
+ case 'create':
+  if(!hasPremium()){opts.onPremiumRequired?.();break}
+  entry(true);break
  case 'join':entry(false);break
  case 'resume':request('syncEntry');break
  case 'make':request('create',{name:$('#nick').value,scenario});break

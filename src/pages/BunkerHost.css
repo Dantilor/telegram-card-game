@@ -13,10 +13,22 @@ html:has(.bunker-shell)::before {
   display: none !important;
 }
 
+/*
+ * Full-bleed host: kill .app insets so #sky/#ash stay edge-to-edge under
+ * Telegram chrome. Safe-area applies only to nav + content clearance — never
+ * to the fixed background plane (same idea as VTeme/Evening scene art).
+ */
+.app:has(.bunker-shell) {
+  padding: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
 .bunker-shell {
   /*
-   * Same Telegram safe-area formula as VTeme / Evening hosts:
-   * device safeArea + contentSafeArea (+ comfort gap). Nav stays local to Bunker.
+   * VTeme / Evening nav formula: device safeArea + contentSafeArea + gap.
+   * Used only for fixed nav / menu / content clearance — not for background.
    */
   --bunker-nav-top: calc(
     var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))
@@ -24,7 +36,7 @@ html:has(.bunker-shell)::before {
       + 8px
   );
   --bunker-nav-height: 46px;
-  --bunker-main-clearance: calc(var(--bunker-nav-top) + var(--bunker-nav-height) + 12px);
+  --bunker-content-clearance: calc(var(--bunker-nav-top) + var(--bunker-nav-height) + 12px);
   --bunker-dialog-inset-top: max(12px, var(--bunker-nav-top));
   --bunker-dialog-inset-bottom: max(
     12px,
@@ -37,26 +49,41 @@ html:has(.bunker-shell)::before {
 
   position: relative;
   isolation: isolate;
+  width: 100%;
   min-height: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   /* Transparent so cover art fills edge-to-edge under nav */
   background: transparent !important;
   color: #fff9ed;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .bunker-mount {
   position: relative;
   min-height: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   background: transparent !important;
 }
 
 .bunker-shell .bunker-host {
   background: transparent !important;
+}
+
+/* Keep scene plane pinned to the viewport — never shrink with safe-area. */
+.bunker-shell .bunker-host #sky,
+.bunker-shell .bunker-host #ash {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none;
 }
 
 .bunker-shell .bunker-host header,
@@ -160,7 +187,7 @@ html:has(.bunker-shell)::before {
   z-index: 70;
   margin: 0;
   pointer-events: auto;
-  /* Sit just left of Home when menu is shown (Home pill includes label width) */
+  /* Sit just left of Home when menu is shown */
   transform: translateX(-118px);
 }
 
@@ -168,25 +195,33 @@ html:has(.bunker-shell)::before {
   display: none !important;
 }
 
-/* Home / lobby / in-game: one stable clearance under Telegram chrome + GNH nav */
+/*
+ * Home: keep original composition. Hero already has large artistic top padding;
+ * only clear the floating pills (same 58px band as pre-#25), not a second
+ * content-safe push that collapses the cover into a black strip.
+ */
 .bunker-shell .bunker-host.home main {
   min-height: 100svh !important;
-  padding-top: var(--bunker-main-clearance) !important;
-  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) !important;
-  box-sizing: border-box;
+  min-height: 100dvh !important;
+  padding-top: calc(var(--bunker-nav-height) + 12px) !important;
 }
 
+/*
+ * Lobby / in-game: clear fixed nav + Telegram chrome so panels start stable
+ * and scroll under the pinned pills without covering them.
+ */
 .bunker-shell .bunker-host:not(.home) main {
   min-height: 0 !important;
   justify-content: flex-start !important;
-  padding-top: var(--bunker-main-clearance) !important;
+  padding-top: var(--bunker-content-clearance) !important;
   padding-bottom: max(24px, env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) !important;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
+  max-height: 100svh;
+  max-height: 100dvh;
 }
 
-/* Lobby / room panels: drop large vh margins that jump after leaving home */
 .bunker-shell .bunker-host:not(.home) .panel {
   margin-top: 0 !important;
   margin-bottom: 12px !important;
@@ -196,10 +231,7 @@ html:has(.bunker-shell)::before {
   margin-top: 12px !important;
 }
 
-/*
- * Rules / menu dialogs: clear Telegram chrome top+bottom, keep close reachable,
- * allow full scroll without clipping the stack.
- */
+/* Rules / menu: reachable close, scrollable body, below Telegram chrome */
 .bunker-shell .bunker-host dialog {
   width: min(calc(100% - 24px), 620px) !important;
   max-width: 620px !important;
@@ -212,7 +244,6 @@ html:has(.bunker-shell)::before {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   box-sizing: border-box;
-  /* Top padding lives on sticky header so scrolled text cannot bleed above the close row */
   padding-top: 0 !important;
   padding-bottom: max(
     clamp(19px, 3vw, 34px),

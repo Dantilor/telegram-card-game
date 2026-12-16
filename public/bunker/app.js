@@ -87,8 +87,10 @@ function dismissDialog(){
  mode=''
 }
 function onDialogClosed(){
+ // Only gate create/join — closing rules/menu must not swallow the next click.
+ const wasEntry=mode==='entry'
  mode=''
- entryGateUntil=Date.now()+450
+ if(wasEntry)entryGateUntil=Date.now()+450
 }
 const person=id=>state.players.find(p=>p.id===id)
 const name=id=>esc(person(id)?.name||'Игрок')
@@ -278,7 +280,15 @@ async function request(type,extra={}){
   if(ticket!==epoch)return
   if(!response.ok){
     if(response.status===403&&type==='create'){opts.onPremiumRequired?.();return}
-    if((response.status===401||response.status===404)&&resume&&type!=='join'){resume=null;store(key,'');showHome()}
+    // Drop stale resume: syncEntry any failure, or 401/404 on sync/actions (missing room/secret).
+    const dropResume=resume&&(
+      type==='syncEntry'||
+      ((response.status===401||response.status===404)&&type!=='join'&&type!=='create')
+    )
+    if(dropResume){
+      resume=null;store(key,'')
+      if(type==='syncEntry'||!state)showHome()
+    }
     if(!sync||!state){
       const err=dialog.open&&dialog.querySelector('.error');if(err)err.textContent=data.error;else toast(data.error)
     }

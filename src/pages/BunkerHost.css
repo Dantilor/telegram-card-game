@@ -212,7 +212,8 @@ html:has(.bunker-shell)::before {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   box-sizing: border-box;
-  padding-top: clamp(19px, 3vw, 34px) !important;
+  /* Top padding lives on sticky header so scrolled text cannot bleed above the close row */
+  padding-top: 0 !important;
   padding-bottom: max(
     clamp(19px, 3vw, 34px),
     calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)
@@ -224,7 +225,7 @@ html:has(.bunker-shell)::before {
   top: 0;
   z-index: 2;
   margin: 0 0 20px;
-  padding-top: 2px;
+  padding-top: clamp(19px, 3vw, 34px);
   padding-bottom: 10px;
   background: linear-gradient(125deg, #18262df5, #0b1319fa);
 }

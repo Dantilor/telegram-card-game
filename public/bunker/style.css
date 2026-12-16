@@ -66,7 +66,7 @@
 .bunker-host .hero .label{font-size:11px;letter-spacing:1.5px;color:#ff8759}
 .bunker-host h1{font-size:min(22.5vw,116px);margin-top:0;margin-bottom:12px}
 .bunker-host .meta{font-size:14px;gap:10px}.bunker-host .meta span{gap:5px}.bunker-host .meta span+span:before{margin-right:6px}.bunker-host .meta svg{width:17px}
-.bunker-host .hero p{font-size:16px;margin:17px 0 22px}.bunker-host .actions{gap:9px}.bunker-host .hero .actions{width:100%;display:grid;grid-template-columns:1.35fr 1fr}.bunker-host .actions button, .bunker-host .hero .actions button{font-size:16px;min-height:51px;gap:8px;padding:12px 10px}.bunker-host .hero .actions button:only-child{grid-column:span 2}
+.bunker-host .hero p{font-size:16px;margin:17px 0 22px}.bunker-host .actions{gap:9px}.bunker-host .hero .actions{width:100%;display:grid;grid-template-columns:1.35fr 1fr}.bunker-host .actions button, .bunker-host .hero .actions button{font-size:16px;min-height:58px;gap:8px;padding:12px 10px}.bunker-host .hero .actions button:only-child{grid-column:span 2}
 .bunker-host .shelf .between{margin-bottom:9px}.bunker-host .shelf small{display:none}.bunker-host .shelf .icon{width:34px;height:34px;min-height:34px}
 .bunker-host .scene{flex-basis:61vw;height:124px;padding:13px;font-size:21px}.bunker-host .rail{margin-right:calc(-1 * var(--pad));padding-right:var(--pad);gap:10px}
 .bunker-host:not(.home) main{padding:0 10px 24px}.bunker-host .panel{margin:6px auto}.bunker-host .panel.narrow{margin-top:5vh}.bunker-host .panel .actions button{flex:auto}
@@ -179,11 +179,39 @@
 .bunker-host small,
 .bunker-host .stack>p,
 .bunker-host .muted{color:var(--soft,#bfcbce) !important}
-/* Create CTA stays one row with join (· Premium inline when locked). */
+/* Home create CTA: icon+title row, Premium second line; no nowrap clip. */
 .bunker-host .hero .actions .primary{
-  flex-direction:row;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  text-align:center;
+}
+.bunker-host .hero .actions .primary .cta-stack{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-width:0;
+  line-height:1.12;
+}
+.bunker-host .hero .actions .primary .cta-row{
+  display:inline-flex;
   align-items:center;
   justify-content:center;
   gap:8px;
-  white-space:nowrap;
+  min-width:0;
+  line-height:1.15;
+}
+.bunker-host .hero .actions .primary .cta-main{
+  line-height:1.15;
+}
+.bunker-host .hero .actions .primary .cta-premium{
+  display:block;
+  font-size:0.72em;
+  font-weight:700;
+  letter-spacing:0.03em;
+  line-height:1.1;
+  opacity:0.92;
 }

@@ -31,7 +31,7 @@ export const GAMES: Game[] = [
     title: 'Бункер',
     emoji: '🏚️',
     icon: 'users',
-    description: 'Выживание • Дискуссии • Стратегия',
+    description: 'Выживание • Дискуссии',
     status: 'ready',
     image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}bunker/art/catalog-cover.jpg`,
     catalogBadge: 'new',

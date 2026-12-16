@@ -51,12 +51,14 @@ function home(){
 }
 function pick(i,auto=false){
  scenario=i
- document.querySelectorAll('.scene').forEach((el,j)=>{
+ const scenes=rootEl&&rootEl.querySelectorAll?rootEl.querySelectorAll('.scene'):document.querySelectorAll('.scene')
+ scenes.forEach((el,j)=>{
+ if(!stories[j])return
  el.classList.toggle('sel',i===j);el.setAttribute('aria-pressed',i===j)
  el.innerHTML=stories[j].title+(i===j?'<span class="tick">'+ico('check')+'</span>':'')
  if(i===j&&auto){const rail=el.parentElement;let dx=el.getBoundingClientRect().left-rail.getBoundingClientRect().left;if(dx<0||dx+el.offsetWidth>rail.clientWidth)rail.scrollBy({left:dx<0?dx:dx+el.offsetWidth-rail.clientWidth,behavior:'smooth'})}
  })
- $('#count').textContent='0'+(i+1)+' / 06'
+ const countEl=$('#count');if(countEl)countEl.textContent='0'+(i+1)+' / 06'
 }
 function texture(){
  const c=$('canvas');if(!c)return
@@ -75,7 +77,19 @@ function fillAsh(){
 }
 const key='gnh.bunker.online.v1', read=k=>{try{return localStorage.getItem(k)}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
 let state=null,resume=null,sound=false,audio,scenario=0,mode='',timer=90,busy=false,epoch=0,selected=-1,delta=0,stamp='',lastGood=0,connecting=false
+/** Block create/join reopen right after closing the entry dialog (ghost click / same gesture). */
+let entryGateUntil=0
 try{resume=JSON.parse(read(key))}catch{}
+function dismissDialog(){
+ try{
+  if(dialog?.open){dialog.close();return}
+ }catch{}
+ mode=''
+}
+function onDialogClosed(){
+ mode=''
+ entryGateUntil=Date.now()+450
+}
 const person=id=>state.players.find(p=>p.id===id)
 const name=id=>esc(person(id)?.name||'Игрок')
 const me=()=>person(state.me),host=()=>state.host===state.me,story=()=>stories[state.scenario]
@@ -122,10 +136,11 @@ function clearRoomFromUrl(){
 function showHome(){
  state=null;epoch++;stamp='';mode='';setShell(true)
  clearRoomFromUrl()
- try{if(dialog?.open)dialog.close()}catch{}
+ dismissDialog()
  header();main.innerHTML=home();pick(scenario,true);document.fonts.ready.then(texture);window.scrollTo(0,0)
 }
 function entry(create,code=''){
+ if(Date.now()<entryGateUntil)return
  mode='entry'
  modal(create?'Создать комнату':'Войти в комнату',`
  ${create?banner(scenario):'<label>Код комнаты<input id="code" placeholder="6 символов" maxlength="6" value="'+esc(code)+'" autocapitalize="characters" autocomplete="off"></label>'}
@@ -299,14 +314,17 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'rules':rules();break
  case 'menu':menu();break
- case 'close':try{if(dialog.open)dialog.close()}catch{}mode='';if(state)draw();break
+ case 'close':dismissDialog();if(state)draw();break
  case 'home':showHome();break
  case 'scene':pick(i,true);break
  case 'next':case 'prev':pick((scenario+(a==='next'?1:5))%6,true);break
  case 'create':
+  if(Date.now()<entryGateUntil)break
   if(!hasPremium()){opts.onPremiumRequired?.();break}
   entry(true);break
- case 'join':entry(false);break
+ case 'join':
+  if(Date.now()<entryGateUntil)break
+  entry(false);break
  case 'resume':request('syncEntry');break
  case 'make':request('create',{name:$('#nick').value,scenario});break
  case 'enter':{
@@ -348,7 +366,7 @@ let syncTimer,tickTimer
 function handleBack(){
   try{
     if(dialog?.open){
-      dialog.close();mode=''
+      dismissDialog()
       if(state)draw()
       else{header();window.scrollTo(0,0)}
       return 'handled'
@@ -365,8 +383,11 @@ function mount(el,options={}){
   apiBase=String(opts.api||'/api/games/bunker').replace(/\/$/,'')
   assetBase=String(opts.assets||'./').replace(/\/?$/,'/')
   rootEl=el
+  try{resume=JSON.parse(read(key))}catch{resume=null}
+  mode='';entryGateUntil=0;busy=false;selected=-1;stamp='';state=null
   el.innerHTML='<div id="sky"></div><div id="ash"></div><header></header><main></main><dialog></dialog>'
   main=$('main');dialog=$('dialog');fillAsh()
+  dialog.addEventListener('close',onDialogClosed)
   window.addEventListener('resize',texture)
   document.addEventListener('visibilitychange',sync)
   const invited=opts.room||new URLSearchParams(location.hash.split('?')[1]||location.search).get('room')||''
@@ -379,8 +400,10 @@ function mount(el,options={}){
       clearInterval(syncTimer);clearInterval(tickTimer)
       window.removeEventListener('resize',texture)
       document.removeEventListener('visibilitychange',sync)
+      dismissDialog()
+      try{dialog?.removeEventListener('close',onDialogClosed)}catch{}
       el.innerHTML=''
-      state=null
+      state=null;mode='';entryGateUntil=0;main=null;dialog=null
     },
   }
   return controller

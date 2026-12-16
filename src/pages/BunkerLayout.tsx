@@ -92,7 +92,7 @@ function publicAsset(path: string) {
   return `${base}${path.replace(/^\//, '')}`
 }
 
-const BUNKER_ASSET_REV = 'premium-cta-3'
+const BUNKER_ASSET_REV = 'premium-cta-4'
 
 export function loadBunkerAssets() {
   const rev = `?v=${BUNKER_ASSET_REV}`

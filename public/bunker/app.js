@@ -33,10 +33,7 @@ const label=t=>'<div class="label"><i class="stripes"></i>'+t+'</div>'
 /** Create is Premium (same as Infected/Doubles); join stays free. */
 const hasPremium=()=>typeof opts.isPremium==='function'&&!!opts.isPremium()
 const createCta=()=>hasPremium()?'Создать комнату':'Создать комнату · Premium'
-const createHomeBtn=()=>{
-  const mark=hasPremium()?'':`<span class="cta-premium">Premium</span>`
-  return btn('create',`<span class="cta-main">${ico('play')}Создать комнату</span>${mark}`,'primary'+(hasPremium()?'':' has-premium-mark'))
-}
+const createHomeBtn=()=>go('create',`${ico('play')}${createCta()}`)
 function tone(){/* sound removed in GNH host */}
 const art=i=>'style="--scene:url('+asset('art/'+i+'.jpg')+')"'
 function header(){

@@ -17,19 +17,27 @@ import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-
 import './Games.css'
 
 const HERO_GAME_ID = 'card'
-const BOTTOM_HERO_GAME_ID = 'russia-travel'
-const FEATURED_HERO_GAME_ID = 'who-is-who'
 const EVENING_HERO_GAME_ID = 'evening-under-the-tree'
 
 const GRID_EXCLUDED_GAME_IDS = new Set([
   HERO_GAME_ID,
-  BOTTOM_HERO_GAME_ID,
-  FEATURED_HERO_GAME_ID,
   EVENING_HERO_GAME_ID,
 ])
 
-/** Pin new online games right under the Cards hero, before the rest of the grid. */
-const PINNED_GRID_GAME_IDS = ['bunker', 'v-teme'] as const
+/**
+ * Pin pack right under Cards hero: bunker/v-teme first, then other online
+ * titles and the requested NEW pair — same grid card size as Bunker.
+ */
+const PINNED_GRID_GAME_IDS = [
+  'bunker',
+  'v-teme',
+  'sled',
+  'mafia-shadows',
+  'doubles',
+  'infected',
+  'phrase-translator',
+  'freebie-trash',
+] as const
 
 const READY_GAME_ROUTES: Record<string, string> = {
   alias: '/alias',
@@ -61,8 +69,6 @@ function Games() {
 
   const heroGame = GAMES.find((g) => g.id === HERO_GAME_ID)
   const eveningHeroGame = GAMES.find((g) => g.id === EVENING_HERO_GAME_ID)
-  const featuredHeroGame = GAMES.find((g) => g.id === FEATURED_HERO_GAME_ID)
-  const bottomHeroGame = GAMES.find((g) => g.id === BOTTOM_HERO_GAME_ID)
   const pinnedGridIds = new Set<string>(PINNED_GRID_GAME_IDS)
   const pinnedGames = PINNED_GRID_GAME_IDS.flatMap((id) => {
     const game = GAMES.find((g) => g.id === id)
@@ -181,26 +187,6 @@ function Games() {
         />
       )}
       <GamesGrid games={otherGames} renderCard={renderGameCard} />
-      {featuredHeroGame && (
-        <HeroGameCard
-          game={featuredHeroGame}
-          isLocked={isGameLocked(featuredHeroGame.id, isPremium)}
-          to="/who-is-who"
-          badge="NEW"
-          badgeVariant="new"
-          position="bottom"
-        />
-      )}
-      {bottomHeroGame && (
-        <HeroGameCard
-          game={bottomHeroGame}
-          isLocked={isGameLocked(bottomHeroGame.id, isPremium)}
-          to="/russia-travel"
-          badge="NEW"
-          badgeVariant="new"
-          position="bottom"
-        />
-      )}
     </div>
   )
 }

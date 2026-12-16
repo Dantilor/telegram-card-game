@@ -86,6 +86,7 @@ export const GAMES: Game[] = [
     description: 'Ситуации • Роли\nОправдания',
     status: 'ready',
     image: IMAGES.whoIsWho.png,
+    catalogBadge: 'new',
   },
   {
     id: 'phrase-translator',
@@ -126,6 +127,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.sled.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'mafia-shadows',
@@ -136,6 +138,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.mafiaShadows.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'doubles',
@@ -146,6 +149,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.doubles.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'infected',
@@ -156,6 +160,7 @@ export const GAMES: Game[] = [
     status: 'ready',
     image: IMAGES.infected.png,
     catalogBadge: 'new',
+    catalogKey: 'online',
   },
   {
     id: 'evening-under-the-tree',

@@ -179,3 +179,29 @@
 .bunker-host small,
 .bunker-host .stack>p,
 .bunker-host .muted{color:var(--soft,#bfcbce) !important}
+/* Create CTA: Premium mark under label when locked (join stays free). */
+.bunker-host .primary.has-premium-mark{
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:4px !important;
+  line-height:1.15;
+  min-height:64px !important;
+  padding-top:10px !important;
+  padding-bottom:10px !important;
+}
+.bunker-host .primary.has-premium-mark .cta-main{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.bunker-host .primary.has-premium-mark .cta-premium{
+  display:block;
+  font:800 12px/1 Body,Arial,sans-serif !important;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#fff8e8 !important;
+  background:rgba(20,10,6,.28);
+  border-radius:999px;
+  padding:3px 9px 2px;
+}

@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { ScanSearch } from "lucide-react"
+import { ReplayGlyph, ActionGlyph } from "../web-design/ActionGlyph"
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSabotageGame } from '../games/sabotage/SabotageGameContext'
@@ -47,7 +50,7 @@ function SabotageResult() {
       <div className={`sabotage-result__card game-page__panel game-page__panel--glow-b ${showReveal ? 'sabotage-result__card--reveal' : ''}`}>
         {!showReveal ? (
           <div className="sabotage-result__wait">
-            <span className="sabotage-result__wait-emoji" aria-hidden>😏</span>
+            <span className="sabotage-result__wait-emoji" aria-hidden>{isWebShell() ? <ActionGlyph icon={ScanSearch} size={48}/> : '😏'}</span>
             <p className="sabotage-result__wait-text">Раскрываем...</p>
           </div>
         ) : (
@@ -72,7 +75,7 @@ function SabotageResult() {
             className="game-page__cta"
             onClick={handlePlayAgain}
           >
-            Сыграть ещё раз
+            {isWebShell() && <ReplayGlyph/>} Сыграть ещё раз
           </button>
           <button
             type="button"

@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { BadgeCheck } from "lucide-react"
+import { ReplayGlyph, ActionGlyph } from "../web-design/ActionGlyph"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
 import { getDeckFull } from '../data/decks'
@@ -456,12 +459,12 @@ export default function Play() {
     return (
       <div className="play-page">
         <div className="play-page__state play-page__state--finish">
-          <span className="play-page__state-icon" aria-hidden>✦</span>
+          <span className="play-page__state-icon" aria-hidden>{isWebShell() ? <ActionGlyph icon={BadgeCheck} size={40} tone="gold"/> : "✦"}</span>
           <h2 className="play-page__state-title">Игра окончена</h2>
           <p className="play-page__state-hint">Можно начать заново или выбрать другую колоду</p>
           <div className="play-page__state-actions">
             <button type="button" className="play-page__cta" onClick={restart}>
-              Начать заново
+              {isWebShell() && <ReplayGlyph/>} Начать заново
             </button>
             <button
               type="button"

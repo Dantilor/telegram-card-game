@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getComicSeriesById, COMIC_SERIES } from '../data/comics'
 import { getComicPageUrl } from '../lib/comicAssets'
@@ -13,6 +13,11 @@ import PremiumOverlay from '../components/PremiumOverlay'
 import '../styles/GamePageShell.css'
 import './Games.css'
 import './ComicReader.css'
+
+import { isWebShell } from '../config/shell'
+const BookReader = lazy(() => import('../web-design/ComicBookReader').then(m => ({ default: m.BookReader })))
+const LockedComic = lazy(() => import('../web-design/ComicBookReader').then(m => ({ default: m.LockedComic })))
+const MissingComic = lazy(() => import('../web-design/ComicBookReader').then(m => ({ default: m.MissingComic })))
 
 const SWIPE_THRESHOLD_PX = 50
 
@@ -55,7 +60,7 @@ function ComicReader() {
   }, [currentPageIndex, series?.id])
 
   useEffect(() => {
-    if (!series || locked) return
+    if (!series || locked || isWebShell()) return
     const nextPageNumber = currentPageIndex + 2
     if (nextPageNumber <= series.pagesCount) {
       const img = new Image()
@@ -137,6 +142,17 @@ function ComicReader() {
     hapticSelection()
     setPremiumOverlayOpen(true)
   }, [])
+
+  if (isWebShell()) {
+    const close = () => navigate('/comics', { replace: true })
+    return <Suspense fallback={null}>
+      {!series ? <MissingComic/> : locked ? <LockedComic series={series} close={close} unlock={openPremium}/> :
+        <BookReader key={series.id} series={series} page={Math.min(currentPageIndex + 1, series.pagesCount)}
+          commit={page => { hapticSelection(); setCurrentPageIndex(page - 1) }} close={close}
+          next={goNextSeries} nextTitle={nextSeries?.title || 'К играм'} toGames={goGames}/>}
+      <PremiumOverlay isOpen={premiumOverlayOpen} onClose={() => setPremiumOverlayOpen(false)}/>
+    </Suspense>
+  }
 
   if (!series) {
     return (

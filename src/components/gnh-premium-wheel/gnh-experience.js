@@ -1,4 +1,4 @@
-import { eligibleGames, randomIndex, wheelPool, winningRotation, savings, rub, pluralGames } from './gnh-model.js';
+import { eligibleGames, randomIndex, wheelPool, shuffle, winningRotation, savings, rub, pluralGames } from './gnh-model.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons = {
@@ -39,7 +39,7 @@ export function mountGnhExperience(root, options = {}) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const plansFocus = options.initialView === 'plans';
   const defaultPlan = plans.find(p=>p.recommended) || plans.find(p=>p.days===30) || plans[0] || null;
-  const state = {view:options.initialView === 'wheel' ? 'wheel' : 'premium',players:6,mood:'any',minutes:0,rotation:0,spinning:false,result:null,pool:[],timer:null,toast:null,destroyed:false,selectedPlanId:defaultPlan?String(defaultPlan.id):null};
+  const state = {view:options.initialView === 'wheel' ? 'wheel' : 'premium',players:6,mood:'any',minutes:0,format:'any',filtersOpen:false,rotation:0,spinning:false,result:null,pool:[],timer:null,toast:null,destroyed:false,selectedPlanId:defaultPlan?String(defaultPlan.id):null};
   let dialog = null;
   let opener = null;
   const hasPremium = () => typeof options.isPremium === 'function' ? options.isPremium() : Boolean(options.isPremium);
@@ -123,7 +123,7 @@ function premium() {
       <section class="nightPass phase-plans" id="${uid}-plans" aria-labelledby="${uid}-pricing-title">
         <div class="gnh-reel-slot"></div>
         <div class="nightPanel">
-          <h1 id="${uid}-pricing-title">GameNight Premium</h1>
+          <h1 id="${uid}-pricing-title"><span class="nightReaderOnly">Тарифы GameNight Premium. </span>Ну что, <span class="nightInk">ещё одну?<svg aria-hidden="true" viewBox="0 0 202 18"><path pathLength="1" d="M3 15 Q76 0 193 8 Q176 7 141 14"/></svg></span></h1>
           <p class="nightLead">Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.</p>
           <div class="gnh-plans nightOptions">${planCards()}</div>
           ${selected ? `<button class="nightCTA" data-action="choose-plan" data-plan="${esc(selected.id)}">${hasPremium() ? 'Продлить Premium' : 'Открыть Premium'} · ${esc(rub(selected.price))}</button>` : ''}
@@ -131,44 +131,96 @@ function premium() {
           <button class="link" data-action="view-wheel">${icon('wheel')}Колесо игр</button>
         </div>
       </section>
-      <section class="gnh-section gnh-included" aria-labelledby="${uid}-included"><div class="gnh-section-heading"><div><span class="gnh-eyebrow">БОЛЬШЕ, ЧЕМ ОДНА ИГРА</span><h2 id="${uid}-included">Под настроение.<br><span>Под вашу компанию.</span></h2></div><p>Шумная вечеринка, свидание или домашний вечер.<br>Хорошая игра найдётся для каждого.</p></div><div class="gnh-game-showcase">${featured.map(game=>`<button class="gnh-showcase-card" data-action="preview-game" data-game="${esc(game.id)}"><div class="gnh-showcase-art"><img src="${esc(game.image)}" alt="" width="1536" height="1024" loading="lazy"><span>${icon('play')}</span></div><b>${esc(game.title)}</b><span>${esc(game.players[0])}–${esc(game.players[1])} игроков · ~${esc(game.minutes)} мин</span></button>`).join('')}</div><div class="gnh-benefit-row"><article>${icon('diamond')}<div><h3>Весь Premium-каталог</h3><p>Больше режимов, механик и историй в одном доступе.</p></div></article><article>${icon('spark')}<div><h3>Новые игры и обновления</h3><p>Возвращайтесь за новыми поводами собраться вместе.</p></div></article><article>${icon('heart')}<div><h3>Для пары и друзей</h3><p>Разговоры по душам, дружеский азарт и много смеха.</p></div></article></div></section>
-      <section class="gnh-how gnh-section" aria-labelledby="${uid}-how"><div><span class="gnh-eyebrow">ТРИ ПРОСТЫХ ШАГА</span><h2 id="${uid}-how">От идеи до игры —<br><span>пара минут.</span></h2></div><ol><li><span>1</span><div><h3>Выберите тариф</h3><p>30 дней, 90 дней или одна покупка навсегда.</p></div></li><li><span>2</span><div><h3>Оплатите через YooKassa</h3><p>Доступ открывается после подтверждения успешной оплаты.</p></div></li><li><span>3</span><div><h3>Соберите своих</h3><p>Пригласите друзей. В онлайн-играх они входят по коду бесплатно.</p></div></li></ol></section>
-      <section class="gnh-faq gnh-section" aria-labelledby="${uid}-faq"><div><span class="gnh-eyebrow">ВСЁ ПРОЗРАЧНО</span><h2 id="${uid}-faq">Остались <br><span>вопросы?</span></h2><p>Одна оплата, понятные условия.<br>Без неожиданных продлений.</p></div><div class="gnh-faq-list">${[
+      <div class="webPassMore">
+        <section class="shelf" aria-labelledby="${uid}-included"><div class="heading"><h2 id="${uid}-included">Во что сыграть</h2></div>
+          <div class="games">${featured.map(game => `<article class="game"><button class="tile" data-action="preview-game" data-game="${esc(game.id)}">
+            <div class="cover"><img src="${esc(game.image)}" alt="" loading="lazy"/><span class="play">${icon('play')}</span></div>
+            <strong>${esc(game.title)}</strong><small>${game.players[0]}–${game.players[1]} игроков</small></button></article>`).join('')}</div>
+        </section>
+        <section class="webPassGuide"><h2>Как открыть Premium</h2><ol>
+          <li>Выберите тариф на 30 дней, 90 дней или навсегда.</li><li>Оплатите через ЮKassa. Доступ откроется после подтверждения.</li>
+          <li>Пригласите друзей. К онлайн-играм гости подключаются по коду.</li></ol></section>
+        <section class="webPassFaq"><h2>Вопросы о Premium</h2><div>${[
         ['Premium нужен каждому игроку?','Нет. Достаточно Premium у ведущего. В играх с комнатами остальные подключаются по коду бесплатно. В играх за одним устройством вы играете вместе на устройстве ведущего.'],
         ['Будут ли автоматические списания?','Нет, автопродления нет. Вы оплачиваете только выбранный срок. Продлевать доступ или нет — решаете сами.'],
         ['Когда откроется доступ?','После подтверждения успешной оплаты. Если статус ещё обновляется, действующее приложение проверяет платёж и обновляет доступ.'],
         ['Какой тариф выбрать?', '30 дней — познакомиться с Premium. 90 дней — играть регулярно и сэкономить по сравнению с тремя отдельными покупками на 30 дней. Навсегда — оплатить доступ один раз.']
-      ].map(([q,a])=>`<details><summary>${esc(q)}${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
-      <section class="gnh-finale"><div class="gnh-finale-orb">${icon('wheel')}</div><div><span class="gnh-eyebrow">А ВО ЧТО СЫГРАТЬ?</span><h2>Пусть решит колесо.</h2><p>Укажите компанию и настроение.<br>Мы найдём игру для вашего вечера.</p></div><button class="gnh-button gnh-button-primary" data-action="view-wheel">${icon('wheel')}Подобрать игру</button></section>
+        ].map(([q,a]) => `<details><summary>${esc(q)}${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
+        <button class="webWheelBack" data-action="view-wheel">${icon('wheel')}Подобрать игру на вечер</button>
+      </div>
     </main>`;
   }
   function wheelSvg(pool) {
     const count = pool.length;
-    if (!count) return `<div class="gnh-empty-wheel">${icon('moon')}<span>Пока нет подходящих игр</span></div>`;
-    const center=300, radius=286, step=360/count;
-    const point=(degrees,r=radius)=>[center+r*Math.sin(degrees*Math.PI/180),center-r*Math.cos(degrees*Math.PI/180)];
-    const fills=['#ffc638','#9c52f6','#87e8d0','#fa658b','#ffdd59','#9ae3ff'];
-    const paths=pool.map((game,i)=>{
-      const [x1,y1]=point(i*step-step/2),[x2,y2]=point(i*step+step/2);
-      const d = count===1 ? '' : `M300 300L${x1} ${y1}A286 286 0 ${step>180?1:0} 1 ${x2} ${y2}Z`;
-      const lines=String(game.wheelLabel || game.title).split('|').slice(0,3);
-      const thumbnail=`<defs><clipPath id="${uid}-thumb-${i}"><rect x="252" y="58" width="96" height="64" rx="10"/></clipPath></defs><image href="${esc(game.image)}" x="252" y="58" width="96" height="64" preserveAspectRatio="xMidYMid meet" clip-path="url(#${uid}-thumb-${i})"/><rect x="252" y="58" width="96" height="64" rx="10" fill="none" stroke="#ecd7ff70" stroke-width="1.5"/>`;
-      return `<g>${count===1?`<circle cx="300" cy="300" r="286" fill="${fills[i%6]}"/>`:`<path d="${d}" fill="${fills[i%6]}" stroke="#e5cbff38" stroke-width="1.5"/>`}<g transform="rotate(${i*step} 300 300)">${thumbnail}<text text-anchor="middle" fill="#241536" font-size="${lines.some(s=>s.length>12)?20:24}" font-weight="650">${lines.map((line,j)=>`<tspan x="300" y="${148+j*26}">${esc(line)}</tspan>`).join('')}</text></g></g>`;
+    const ring = `url(#${uid}-gold)`;
+    const colors = ['#55308b', '#2d275f', '#653261', '#262d67'];
+    const step = 360 / Math.max(1, count);
+    const x = 144 * Math.sin(step * Math.PI / 360);
+    const y = -144 * Math.cos(step * Math.PI / 360);
+    const dots = Array.from({ length: 48 }, (_, i) =>
+      `<circle transform="rotate(${i * 7.5})" cy="-153" r="${i % 3 ? 1.25 : 2.55}" fill="${i % 3 ? '#ac8661' : '#fff1c0'}"/>`
+    ).join('');
+    const wedges = pool.map((game, i) => {
+      const color = game.id === state.result?.id ? '#a65d37' : colors[i % colors.length];
+      const sector = count === 1 ? `<circle r="144" fill="${color}"/>`
+        : `<path d="M0 0 L${-x} ${y} A144 144 0 0 1 ${x} ${y}Z" stroke="#efcea0" stroke-width=".75" fill="${color}"/>`;
+      const label = (game.wheelLabel || game.title).replaceAll('|', ' ');
+      const flip = (i * step + state.rotation) % 360 > 180;
+      return `<g data-game-id="${esc(game.id)}" transform="rotate(${i * step})"><title>${esc(game.title)}</title>${sector}
+        <path d="M0 -139L3 -135L0 -131L-3 -135Z" fill="#ffe4ab"/>
+        <text transform="rotate(${flip ? 90 : -90})" x="${flip ? -85 : 85}" y="4"
+          font-size="${Math.min(13.6, 136 / label.length)}" text-anchor="middle" fill="#fffbef" font-weight="760">${esc(label)}</text>
+      </g>`;
     }).join('');
-    return `<svg class="gnh-wheel-svg" viewBox="0 0 600 600" role="img" aria-label="Колесо: ${esc(pool.map(g=>g.title).join(', '))}" style="transform:rotate(${state.rotation}deg)"><circle cx="300" cy="300" r="299" fill="#21182e"/>${paths}<circle cx="300" cy="300" r="286" fill="none" stroke="#efceff99" stroke-width="2"/><circle cx="300" cy="300" r="294" fill="none" stroke="#e9d7ff33" stroke-width="5"/></svg>`;
+    return `<svg viewBox="-174 -174 348 348" aria-hidden="true">
+      <defs><linearGradient id="${uid}-gold" x2=".28" y2="1">
+        <stop stop-color="#fff2b7"/><stop offset=".25" stop-color="#b27940"/><stop offset=".52" stop-color="#fff3c9"/>
+        <stop offset=".75" stop-color="#95622f"/><stop offset="1" stop-color="#eec58a"/>
+      </linearGradient><radialGradient id="${uid}-velvet"><stop stop-color="#08031e" stop-opacity=".75"/>
+        <stop offset=".79" stop-color="#9b82ff" stop-opacity=".04"/><stop offset="1" stop-color="#100822" stop-opacity=".4"/>
+      </radialGradient></defs>
+      <circle r="162" fill="#231336" stroke="${ring}" stroke-width="5"/>${dots}
+      <g class="gnh-wheel-svg" style="transform:rotate(${state.rotation}deg)">${wedges}</g>
+      <circle r="144" stroke="${ring}" stroke-width="2" fill="url(#${uid}-velvet)"/>
+      <circle r="34" fill="#211332" stroke="${ring}" stroke-width="3"/>
+      <path d="M0 -24Q3 -3 23 0Q3 3 0 24Q-3 3 -23 0Q-3 -3 0 -24" fill="${ring}"/>
+      <path d="M-12 -169Q0 -174 12 -169L0 -139Z" stroke="#291327" stroke-width="2" fill="${ring}"/>
+    </svg>`;
   }
-  function wheelResult() {
-    const game=state.result;
-    if (!game && !eligibleGames(catalog,state).length) return `<div class="gnh-result gnh-result-waiting">${icon('moon')}<div><b>Немного поменяем планы?</b><p>Измените фильтры — и мы подберём варианты для вашей компании.</p></div></div>`;
-    if (!game) return state.spinning
-      ? `<div class="gnh-result gnh-result-waiting"><div><b>Выбираем вашу следующую игру…</b><p>Немного удачи. И много хорошей компании.</p></div></div>`
-      : `<p class="gnh-wheel-footnote">Нажмите «Крутить колесо» и доверьтесь случаю.</p>`;
-    return `<article class="gnh-result"><img src="${esc(game.image)}" alt="" width="1536" height="1024"><div class="gnh-result-copy"><span class="gnh-eyebrow">ВАШ ВЫБОР НА СЕГОДНЯ</span><h2>${esc(game.title)}</h2><p>${esc(game.players[0])}–${esc(game.players[1])} игроков · ~${esc(game.minutes)} мин</p><p>${esc(game.description)}</p></div><div class="gnh-result-actions">${game.premium&&!hasPremium()?'<span class="gnh-result-tag">'+icon('diamond')+'Игра с Premium</span>':''}<button class="gnh-button gnh-button-primary" data-action="start-result">${icon(game.premium&&!hasPremium()?'diamond':'play')}${game.premium&&!hasPremium()?'Открыть Premium':'Начать игру'}</button><button class="gnh-text-button" data-action="spin" ${state.spinning?'disabled':''}>${icon('refresh')}Выбрать другую</button></div></article>`;
-  }
+
   function wheel() {
-    const eligible=eligibleGames(catalog,state);
-    if (!state.pool.length) state.pool=wheelPool(eligible);
-    return `<main class="gnh-main gnh-wheel-main"><section class="gnh-wheel-intro"><span class="gnh-eyebrow">${icon('wheel')} КОГДА НЕ МОЖЕТЕ РЕШИТЬ</span><h1>Ваш вечер.<br class="gnh-mobile-break"><span>Выбор за колесом.</span></h1><p>Соберите компанию. Поймайте настроение.<br>Остальное доверьте случаю.</p></section><section class="gnh-roulette-layout" aria-label="Выбор случайной игры"><div class="gnh-filters"><span class="gnh-eyebrow">КАКОЙ У ВАС ПЛАН?</span><fieldset ${state.spinning?'disabled':''}><legend class="gnh-sr-only">Фильтры игр</legend><div class="gnh-filter-group"><h2>${icon('users')}Сколько вас?</h2><div class="gnh-player-picker"><button data-action="players-minus" aria-label="На одного игрока меньше" ${state.players<=2?'disabled':''}>−</button><div><b>${state.players}</b><span>игроков</span></div><button data-action="players-plus" aria-label="На одного игрока больше" ${state.players>=16?'disabled':''}>+</button></div></div><div class="gnh-filter-group"><h2>${icon('heart')}Настроение</h2><div class="gnh-mood-options" role="group" aria-label="Настроение">${[['any','spark','Любое'],['fun','bolt','Посмеяться'],['mystery','moon','Интрига'],['close','heart','Сблизиться'],['brain','brain','Подумать']].map(([value,symbol,label])=>`<button data-action="mood" data-value="${value}" aria-pressed="${state.mood===value}">${icon(symbol)}${label}</button>`).join('')}</div></div><div class="gnh-filter-group"><h2>${icon('clock')}Сколько времени?</h2><div class="gnh-time-options" role="group" aria-label="Время игры">${[[15,'15 мин'],[30,'30 мин'],[60,'60 мин'],[0,'Без спешки']].map(([value,label])=>`<button data-action="time" data-value="${value}" aria-pressed="${state.minutes===value}">${label}</button>`).join('')}</div></div></fieldset><div class="gnh-matches"><span>${icon('spark')}<b>${eligible.length} ${pluralGames(eligible.length)}</b> под ваши планы</span><button data-action="reset-filters" ${state.spinning?'disabled':''}>Сбросить</button></div>${!eligible.length?'<p class="gnh-empty-note">Попробуйте другое настроение, больше времени или измените число игроков.</p>':''}</div><div class="gnh-wheel-play"><div class="gnh-wheel-stage"><div class="gnh-wheel-halo"></div><div class="gnh-wheel-pointer" aria-hidden="true"></div>${wheelSvg(state.pool)}${eligible.length?`<button class="gnh-wheel-center" data-action="spin" aria-label="Крутить колесо" ${state.spinning?'disabled':''}>${icon('spark')}<span>GAME<br>NIGHT</span></button>`:''}<i class="gnh-wheel-star gnh-wheel-star-one">✦</i><i class="gnh-wheel-star gnh-wheel-star-two">✧</i></div><button class="gnh-button gnh-button-primary gnh-spin" data-action="spin" ${state.spinning||!eligible.length?'disabled':''}>${icon('wheel')}${state.spinning?'Колесо выбирает…':'Крутить колесо'}</button><p class="gnh-wheel-footnote">Все подходящие игры участвуют с равным шансом</p></div></section><div class="gnh-wheel-result-area" aria-live="polite" aria-atomic="true">${wheelResult()}</div><section class="gnh-wheel-upgrade"><span class="gnh-upgrade-icon">${icon('diamond')}</span><div><h2>Больше игр — больше вариантов вечера.</h2><p>Один Premium у ведущего. Вся компания играет вместе.</p></div><button class="gnh-button gnh-button-glass" data-action="view-premium">Посмотреть Premium</button></section></main>`;
+    const eligible = eligibleGames(catalog, state);
+    if (!state.pool.length) state.pool = wheelPool(eligible);
+    const disabled = state.spinning ? 'disabled' : '';
+    const canSpin = !state.spinning && eligible.length > 0;
+    const modes = [['any', 'Все игры'], ['table', 'За столом'], ['online', 'Онлайн']];
+    const game = state.result;
+    return `<section class="gnh-main gnh-wheel-main webWheel" aria-label="Колесо игр">
+      <div class="casino">
+        <h1>Колесо игр</h1>
+        <div class="picks" role="group" aria-label="Формат игр">
+          ${modes.map(([value, name]) => `<button data-action="format" data-value="${value}" aria-pressed="${state.format === value}" ${disabled}>${name}</button>`).join('')}
+          <button data-action="shuffle-pool" aria-label="Сменить подборку" title="Сменить подборку" ${canSpin ? '' : 'disabled'}>${icon('refresh')}</button>
+        </div>
+        <span id="${uid}-wheel-games" class="gnh-sr-only">${state.pool.map(g => esc(g.title)).join(', ')}</span>
+        <button class="spindle" aria-label="Вращать колесо" aria-describedby="${uid}-wheel-games" data-action="spin" ${canSpin ? '' : 'disabled'}>${wheelSvg(state.pool)}</button>
+        <div class="won gnh-wheel-result-area${game ? ' landed' : ''}" aria-live="polite" aria-atomic="true">
+          ${game ? `<img src="${esc(game.image)}" alt=""/><div><strong>${esc(game.title)}</strong><small>${game.players[0]}–${game.players[1]} игроков · ${game.minutes} мин</small></div>`
+            : `<span>${state.spinning ? 'Колесо выбирает…' : eligible.length ? 'Прокрути колесо и узнай, во что сыграть' : 'Подходящих игр пока нет. Измени фильтры.'}</span>`}
+        </div>
+        <div class="wheelFoot">
+          <button class="champagne" data-action="${game ? 'start-result' : 'spin'}" ${canSpin ? '' : 'disabled'}>
+            ${game ? icon('play') + (game.premium && !hasPremium() ? 'Открыть Premium' : 'Играть') : icon('wheel') + 'Крутить колесо'}
+          </button>
+          ${game ? `<button class="link" data-action="spin">Ещё раз</button>` : ''}
+        </div>
+      </div>
+      <details class="webWheelFilters" ${state.filtersOpen ? 'open' : ''}><summary>Фильтры игр <small>${eligible.length} ${pluralGames(eligible.length)}</small></summary>
+        <fieldset ${state.spinning?'disabled':''}><legend class="gnh-sr-only">Фильтры игр</legend><div class="gnh-filter-group"><h2>${icon('users')}Сколько вас?</h2><div class="gnh-player-picker"><button data-action="players-minus" aria-label="На одного игрока меньше" ${state.players<=2?'disabled':''}>−</button><div><b>${state.players}</b><span>игроков</span></div><button data-action="players-plus" aria-label="На одного игрока больше" ${state.players>=16?'disabled':''}>+</button></div></div><div class="gnh-filter-group"><h2>${icon('heart')}Настроение</h2><div class="gnh-mood-options" role="group" aria-label="Настроение">${[['any','spark','Любое'],['fun','bolt','Посмеяться'],['mystery','moon','Интрига'],['close','heart','Сблизиться'],['brain','brain','Подумать']].map(([value,symbol,label])=>`<button data-action="mood" data-value="${value}" aria-pressed="${state.mood===value}">${icon(symbol)}${label}</button>`).join('')}</div></div><div class="gnh-filter-group"><h2>${icon('clock')}Сколько времени?</h2><div class="gnh-time-options" role="group" aria-label="Время игры">${[[15,'15 мин'],[30,'30 мин'],[60,'60 мин'],[0,'Без спешки']].map(([value,label])=>`<button data-action="time" data-value="${value}" aria-pressed="${state.minutes===value}">${label}</button>`).join('')}</div></div></fieldset>
+        <button data-action="reset-filters" ${disabled}>Сбросить фильтры</button>
+      </details>
+      <button class="webWheelBack" data-action="view-premium">${icon('diamond')}GameNight Premium</button>
+    </section>`;
   }
   function render(focusAction=null) {
     if (state.destroyed) return;
@@ -186,12 +238,16 @@ function premium() {
   }
   function updateFilter(action, value) {
     if (state.spinning) return;
+    state.filtersOpen = Boolean(root.querySelector('.webWheelFilters')?.open);
+    if (action==='format') state.format = value;
     if (action==='mood') state.mood=value;
     if (action==='time') state.minutes=Number(value);
     if (action==='players-minus'||action==='cost-minus') state.players=Math.max(2,state.players-1);
     if (action==='players-plus'||action==='cost-plus') state.players=Math.min(16,state.players+1);
-    if (action==='reset-filters') Object.assign(state,{players:6,mood:'any',minutes:0});
-    state.pool=[];state.result=null;state.rotation=0;
+    if (action==='reset-filters') Object.assign(state,{players:6,mood:'any',minutes:0,format:'any'});
+    state.pool = action === 'shuffle-pool' ? wheelPool(shuffle(eligibleGames(catalog, state))) : [];
+    state.result = null;
+    state.rotation = 0;
     render();
     let candidate=root.querySelector(`[data-action="${action}"]${value!==undefined?`[data-value="${value}"]`:''}`);
     if (candidate?.disabled) candidate=root.querySelector(`[data-action="${action.endsWith('-plus')?action.replace('plus','minus'):action.replace('minus','plus')}"]`);
@@ -201,6 +257,7 @@ function premium() {
     if (state.spinning) return;
     const eligible=eligibleGames(catalog,state);
     if (!eligible.length) return;
+    state.filtersOpen = Boolean(root.querySelector('.webWheelFilters')?.open);
     const selected=eligible[randomIndex(eligible.length)];
     state.pool=wheelPool(eligible,selected);
     const next=winningRotation(state.rotation,state.pool.findIndex(g=>g.id===selected.id),state.pool.length);
@@ -272,7 +329,7 @@ function premium() {
     if(action==='view-premium')return go('premium');
     if(action==='view-wheel')return go('wheel');
     if(action==='scroll-plans')return root.querySelector(`#${uid}-plans`)?.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'start'});
-    if(['mood','time','players-minus','players-plus','cost-minus','cost-plus','reset-filters'].includes(action))return updateFilter(action,value);
+    if(['mood','time','players-minus','players-plus','cost-minus','cost-plus','reset-filters','format','shuffle-pool'].includes(action))return updateFilter(action,value);
     if(action==='spin')return spin();
     if(action==='select-plan')return selectPlan(plan);
     if(action==='choose-plan')return void choosePlan(plan);

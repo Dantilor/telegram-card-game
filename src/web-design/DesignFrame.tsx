@@ -5,6 +5,8 @@ import { usePremium } from '../contexts/PremiumContext'
 import { isFavoritesLocked } from '../utils/access'
 import { hapticSelection } from '../utils/haptics'
 import { requestFullscreenOnUserGesture } from '../lib/telegramTheme'
+import { GNH_OPERATOR } from '../lib/gnhOperator'
+import { useWebAppearance } from './appearance'
 import { asset } from './assets'
 import './fonts/web-fonts.css'
 import './styles.css'
@@ -24,23 +26,27 @@ const tabs = [
 ] as const
 
 export default function DesignFrame({ children }: { children: ReactNode }) {
-  const { pathname, hash } = useLocation()
-  const { isPremium } = usePremium()
+  const { pathname, hash, state } = useLocation()
+  const { isPremium, loading, authError, authError401, serverError503 } = usePremium()
+  const { portrait } = useWebAppearance()
   const scroll = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    if (pathname === '/profile' && hash && state?.profileTab) return
     const target = hash === '#faq' ? 'profile-faq' : hash.slice(1)
     if (target) document.getElementById(target)?.scrollIntoView()
     else scroll.current?.scrollTo(0, 0)
-  }, [pathname, hash])
+  }, [pathname, hash, state])
+  const profileRoute = ['/profile', '/recover', '/login', '/link-web', '/email/confirm'].includes(pathname)
+  const showFooter = profileRoute || ['/games', '/comics', '/card', '/decks', '/decks/custom', '/favorites', '/wheel'].includes(pathname)
   function nav(mobile: boolean) {
     return tabs.map(([path, label, Icon]) => {
-      const active = path === pathname || (path === '/games' && pathname.startsWith('/comics'))
-      const to = path === '/favorites' && isFavoritesLocked(isPremium) ? '/premium?focus=plans' : path
+      const active = path === pathname || (path === '/profile' && profileRoute) || (path === '/games' && pathname.startsWith('/comics'))
+      const to = path === '/favorites' && !loading && !authError && !authError401 && !serverError503 && isFavoritesLocked(isPremium) ? '/premium?focus=plans' : path
       return <Link key={path} to={to} aria-current={active ? 'page' : undefined} onClick={() => {
         hapticSelection()
         if (path === '/games') requestFullscreenOnUserGesture()
       }}>
-        {mobile && path === '/profile' ? <span className="navPic"><img src={asset('/art/avatar0.webp')} alt="" /></span> : <Icon/>}
+        {mobile && path === '/profile' ? <span className="navPic"><img src={portrait} alt="" /></span> : <Icon/>}
         {label}
       </Link>
     })
@@ -55,6 +61,10 @@ export default function DesignFrame({ children }: { children: ReactNode }) {
         {!isPremium && <Link className="premiumLink" to="/premium"><span>Premium</span></Link>}
       </div></header>
       <main>{children}</main>
+      {showFooter && <footer className="wrap webInteriorFooter">
+        <span>GameNight Host</span><Link to="/profile#help">Помощь</Link>
+        <a href={GNH_OPERATOR.supportUrl} target="_blank" rel="noopener noreferrer">Поддержка</a>
+      </footer>}
     </div>
     <nav className="bottom" aria-label="Навигация на телефоне">{nav(true)}</nav>
   </div>

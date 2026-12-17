@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { ReplayGlyph } from "../web-design/ActionGlyph"
+import { pointsLabel } from "../web-design/pointsLabel"
 import { useNavigate } from 'react-router-dom'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
 import { haptic } from '../utils/telegram'
@@ -44,7 +47,7 @@ function QuizFinal() {
           <div className="quiz-final__winner">
             <span className="quiz-final__winner-label">Победитель</span>
             <span className="quiz-final__winner-name">{winner.name}</span>
-            <span className="quiz-final__winner-score">{winner.correctCount} верно · {winner.score} очков</span>
+            <span className="quiz-final__winner-score">{winner.correctCount} верно · {isWebShell() ? pointsLabel(winner?.score ?? 0) : String(winner?.score ?? "") + " очков"}</span>
           </div>
         )}
       </header>
@@ -69,7 +72,7 @@ function QuizFinal() {
 
       <div className="quiz-final__actions">
         <button type="button" className="game-page__cta" onClick={handlePlayAgain}>
-          Играть ещё
+          {isWebShell() && <ReplayGlyph/>} Играть ещё
         </button>
         <button type="button" className="game-page__btn game-page__btn--secondary" onClick={handleBackToMenu}>
           Назад в меню

@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { Backpack, Compass, Flag, Map as MapIcon } from "lucide-react"
+import { ActionGlyph, ReplayGlyph } from "../web-design/ActionGlyph"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
@@ -190,7 +193,7 @@ export default function RussiaTravelPlay() {
 
       {progress && cards.length > 0 ? (
         <div className="rt-play__progress" aria-label="Прогресс маршрута">
-          <span className="rt-deco rt-deco--compass rt-play__progress-compass" aria-hidden />
+          {isWebShell() ? <ActionGlyph icon={Compass} size={20} tone="pine"/> : <span className="rt-deco rt-deco--compass rt-play__progress-compass" aria-hidden />}
           <div className="rt-play__progress-track">
             <span className="rt-play__progress-dot" aria-hidden />
             <div className="rt-play__progress-bar">
@@ -199,7 +202,7 @@ export default function RussiaTravelPlay() {
                 style={{ width: `${Math.min(100, (playedCount / cards.length) * 100)}%` }}
               />
             </div>
-            <span className="rt-play__progress-flag" aria-hidden>★</span>
+            <span className="rt-play__progress-flag" aria-hidden>{isWebShell() ? <ActionGlyph icon={Flag} size={16} tone="gold"/> : '★'}</span>
           </div>
           <span className="rt-play__progress-text">
             {deckComplete ? 'Маршрут пройден' : `${playedCount}/${cards.length}`}
@@ -209,12 +212,12 @@ export default function RussiaTravelPlay() {
 
       {deckComplete && !currentCard ? (
         <div className="rt-play__complete rt-travel-card">
-          <span className="rt-play__complete-icon" aria-hidden>🎒</span>
+          <span className="rt-play__complete-icon" aria-hidden>{isWebShell() ? <ActionGlyph icon={Backpack} size={44} tone="pine"/> : '🎒'}</span>
           <h2 className="rt-play__complete-title">Маршрут пройден!</h2>
           <p className="game-page__hint">Все карточки этой колоды уже были в игре.</p>
           <div className="rt-play__actions">
             <button type="button" className="game-page__cta" onClick={handleRestart}>
-              Пройти снова
+              {isWebShell() && <ReplayGlyph/>} Пройти снова
             </button>
             <button type="button" className="rt-play__secondary" onClick={handleBack}>
               Назад к маршрутам
@@ -225,7 +228,7 @@ export default function RussiaTravelPlay() {
         <>
           <article className="rt-play__card rt-postcard">
             <span className="rt-deco rt-deco--stamp rt-postcard__stamp" aria-hidden />
-            <span className="rt-deco rt-deco--map rt-postcard__map" aria-hidden />
+            {isWebShell() ? <ActionGlyph icon={MapIcon} size={22} tone="pine"/> : <span className="rt-deco rt-deco--map rt-postcard__map" aria-hidden />}
             <div className="rt-postcard__inner">
             <div className="rt-play__card-tags">
               <span className="rt-play__tag">{TYPE_LABEL[currentCard.type]}</span>

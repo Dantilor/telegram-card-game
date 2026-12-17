@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { Beer, Brain, BriefcaseBusiness, Croissant, Drama, Gem, HeartCrack, House, MessageCircleHeart, MessagesSquare, Mic2, PackageOpen, PartyPopper, Trophy } from "lucide-react"
+import { ActionGlyph, ReplayGlyph } from "../web-design/ActionGlyph"
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { haptic } from '../utils/telegram'
@@ -40,6 +43,7 @@ const MAX_PLAYERS = 10
 
 type AnswerMode = 'write' | 'speak'
 
+const categoryGlyphs = [Beer, Drama, Gem, BriefcaseBusiness, Brain, HeartCrack, PackageOpen, House, MessageCircleHeart, PartyPopper]
 const CATEGORY_ICONS = ['🍻', '🐍', '🗿', '👔', '🤯', '💔', '📦', '🏡', '💕', '🎉'] as const
 
 const INITIAL_GAME: TranslatorGameState = {
@@ -371,8 +375,8 @@ export default function PhraseTranslator() {
             />
 
             <div className="pt__intro-hero" aria-hidden>
-              {CATEGORY_ICONS.map((icon) => (
-                <span key={icon} className="pt__intro-icon">{icon}</span>
+              {CATEGORY_ICONS.map((icon, index) => (
+                <span key={icon} className="pt__intro-icon">{isWebShell() ? <ActionGlyph icon={categoryGlyphs[index]}/> : icon}</span>
               ))}
             </div>
 
@@ -511,7 +515,7 @@ export default function PhraseTranslator() {
               />
             ) : (
               <div className="pt__answer-speak game-page__panel game-page__panel--glow-b">
-                <span className="pt__answer-speak-icon" aria-hidden>🎤</span>
+                <span className="pt__answer-speak-icon" aria-hidden>{isWebShell() ? <ActionGlyph icon={Mic2} size={34}/> : '🎤'}</span>
                 <p className="pt__answer-speak-title">Скажи перевод вслух</p>
                 <p className="pt__answer-speak-text">
                   Все в комнате услышат твой вариант. Когда закончишь — нажми «Готово, сказал».
@@ -616,18 +620,18 @@ export default function PhraseTranslator() {
             <div className="pt__nominations">
               {finalStats.winner && (
                 <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  🏆 Мастер подтекста: <strong>{finalStats.winner.name}</strong>
+                  {isWebShell() ? <ActionGlyph icon={Trophy} tone="gold"/> : "🏆"} Мастер подтекста: <strong>{finalStats.winner.name}</strong>
                 </div>
               )}
               {finalStats.mostVoted && (
                 <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  💬 Самый жизненный: <strong>{finalStats.mostVoted.name}</strong> (
+                  {isWebShell() ? <ActionGlyph icon={MessagesSquare}/> : "💬"} Самый жизненный: <strong>{finalStats.mostVoted.name}</strong> (
                   {game.totalVotesReceived[finalStats.mostVoted.id] ?? 0} голосов)
                 </div>
               )}
               {finalStats.mostAutoAnswers && (
                 <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  🍞 Хлебушек вечера: <strong>{finalStats.mostAutoAnswers.name}</strong> (
+                  {isWebShell() ? <ActionGlyph icon={Croissant} tone="gold"/> : "🍞"} Хлебушек вечера: <strong>{finalStats.mostAutoAnswers.name}</strong> (
                   {game.autoAnswerCounts[finalStats.mostAutoAnswers.id] ?? 0} автоответов)
                 </div>
               )}
@@ -652,7 +656,7 @@ export default function PhraseTranslator() {
 
           <div className="game-page__actions pt__final-actions">
             <button type="button" className="game-page__cta" onClick={handleNewGame}>
-              Новая игра
+              {isWebShell() && <ReplayGlyph/>} Новая игра
             </button>
             <button
               type="button"

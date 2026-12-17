@@ -1,5 +1,6 @@
-import { Fragment, useState, useCallback, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { isStandaloneDisplay } from '../lib/webInstall'
 import { useBack } from '../hooks/useBack'
 import { usePremium } from '../contexts/PremiumContext'
 import { getTelegramWebApp } from '../lib/telegram'
@@ -33,10 +34,11 @@ import './Profile.css'
 import EmailSyncStatus from '../components/EmailSyncStatus'
 import { useEmailAccountSync } from '../hooks/useEmailAccountSync'
 import type { EmailSyncPhase } from '../lib/emailAccountSync'
-import ProfileFaq from '../components/web/ProfileFaq'
-import { openWebInstallPrompt } from '../components/web/WebInstallBanner'
+import { Crown, RefreshCw, Mail, Send, Unlink, FileText, LogOut, Monitor, Smartphone } from 'lucide-react'
+import { ProfileLine } from '../web-design/ProfileLine'
 import { readWebDisplayName, writeWebDisplayName } from '../lib/webDisplayName'
-import { isStandaloneDisplay } from '../lib/webInstall'
+
+const WebProfile = lazy(() => import('../web-design/WebProfile'))
 
 const SUPPORT_BOT_URL = 'https://t.me/GameNightHelp'
 
@@ -124,8 +126,6 @@ function Profile() {
   const location = useLocation()
   const web = isWebShell()
   const [localDisplayName, setLocalDisplayName] = useState(() => readWebDisplayName())
-  const [nameDraft, setNameDraft] = useState(() => readWebDisplayName())
-  const [nameStatus, setNameStatus] = useState<string | null>(null)
   const localName = localDisplayName
   const user = web
     ? (() => {
@@ -738,7 +738,127 @@ function Profile() {
       </div>
     ) : null
 
-  const AccountGroup = web ? 'div' : Fragment
+  if (web) {
+    const membership = isPremium ? isLifetime ? 'Premium навсегда' : premiumUntilDate
+      ? 'Premium до ' + premiumUntilDate : 'Premium активен' : premiumExpired ? 'Срок Premium закончился' : 'Бесплатный доступ'
+    return <Suspense fallback={null}><WebProfile
+      name={[user?.first_name, user?.last_name].filter(Boolean).join(' ') || 'Игрок'}
+      email={profileEmail} verified={emailVerified} localName={localDisplayName}
+      canRename={!tgLinked && userId == null} changeName={name => setLocalDisplayName(writeWebDisplayName(name))}
+      premium={isPremium} membership={membership} support={handleSupport}
+      openEmailOnReturn={Boolean(emailStatus || emailSync.phase !== 'idle' || location.state?.emailAuthToast || location.state?.emailSyncPhase)}
+      status={errorMessage && <p className="note" role="alert">{errorMessage}</p>}
+      emailForm={<div className="webProfileForm">
+        {profileEmail && <p className="note"><strong>{profileEmail}</strong><br/>{emailVerified ? 'Почта подтверждена' : 'Почта сохранена'}</p>}
+        {!emailVerified && <form className="webCodeForm" onSubmit={event => { event.preventDefault(); void handleEmailConfirm() }}>
+          <p className="note">{isPremium
+            ? 'Сохраните почту, чтобы вернуть Premium на другом устройстве.'
+            : 'Если на эту почту оформлен Premium, пришлём код для восстановления доступа.'}</p>
+          <label>Ваш email
+            <input type="email" placeholder="name@example.com" autoComplete="email" value={emailDraft}
+              onChange={event => setEmailDraft(event.target.value)} required/>
+          </label>
+          <button type="submit" className="primary full" disabled={emailBusy || !emailDraft.trim()}>
+            {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : isPremium ? 'Сохранить email' : 'Сохранить и проверить Premium'}
+          </button>
+        </form>}
+        <EmailSyncStatus phase={emailSync.phase} error={emailSync.error} email={emailSync.pendingEmail}/>
+        {emailSync.phase === 'confirm' && emailSync.challengeId && <form className="webCodeForm" onSubmit={event => {
+          event.preventDefault()
+          void emailSync.verifyCode(emailCode).then(ok => { if (ok) setEmailCode('') })
+        }}>
+          <label>Код из письма
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+              placeholder="000000" value={emailCode} required data-testid="profile-email-code"
+              onChange={event => setEmailCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))}/>
+          </label>
+          {emailSync.codeError && <p className="note" role="alert">{emailSync.codeError}</p>}
+          <button type="submit" className="primary full" disabled={emailSync.verifying || emailCode.length !== 6}>
+            {emailSync.verifying ? 'Проверяем код…' : 'Подтвердить и открыть Premium'}
+          </button>
+        </form>}
+        {emailStatus && emailSync.phase === 'idle' && <span role="status">{emailStatus}</span>}
+      </div>}
+      account={<>
+        <ProfileLine icon={Crown} detail="Управление Premium" onClick={() => navigate('/premium')}>{membership}</ProfileLine>
+        <ProfileLine icon={RefreshCw} onClick={handleRestorePurchase} disabled={restoreLoading}>
+          {restoreLoading ? 'Проверяем доступ…' : 'Обновить статус Premium'}
+        </ProfileLine>
+        {restoreStatus && <p className="note" role="status">{restoreStatus}</p>}
+        <ProfileLine icon={Mail} onClick={() => navigate('/recover')}>Восстановить по почте</ProfileLine>
+        {tgLinked ? <>
+          <p className="note">Telegram подключён. {isPremium ? 'Premium синхронизирован.' : tgLinkPremium ? 'В Telegram есть Premium. Обновите статус на сайте.' : 'Premium пока не активен.'}</p>
+          <ProfileLine icon={Unlink} disabled={restoreLoading} onClick={handleUnlinkTelegram}>Отвязать Telegram</ProfileLine>
+        </> : tgRestore?.phase !== 'error' && tgRestore?.phase !== 'expired' &&
+          <ProfileLine icon={Send} disabled={restoreLoading || tgRestore?.phase === 'waiting'} onClick={handleLinkTelegram}>
+            {tgRestore?.phase === 'waiting' ? 'Ожидаем подтверждение…' : 'Восстановить через Telegram'}
+          </ProfileLine>}
+        {tgRestorePanel}
+        {tgLinked ? (
+          <section className="profileDeviceList" aria-label="Мои устройства" data-testid="profile-devices">
+            <h3>Мои устройства</h3>
+            <p className="note">
+              Подключено: {devicesUsed} из {devicesLimit}
+            </p>
+            {devicesError ? <p className="note">{devicesError}</p> : null}
+            <div className="profileDeviceRows">
+              {devices.length === 0 && !devicesBusy ? (
+                <p className="note">Пока нет зарегистрированных устройств.</p>
+              ) : null}
+              {devices.map((device) => (
+                <div key={device.id} className="line deviceLine">
+                  {device.isCurrent ? <Monitor aria-hidden/> : <Smartphone aria-hidden/>}
+                  <span className="deviceLabel">
+                    <span>
+                      {resolveDeviceDisplayLabel(device.label, { isCurrent: device.isCurrent })}
+                    </span>
+                    <small>
+                      {device.isCurrent
+                        ? 'Это устройство'
+                        : `Активность: ${new Date(device.lastActiveAt).toLocaleDateString('ru-RU')}`}
+                    </small>
+                  </span>
+                  {!device.isCurrent && (
+                    <button
+                      type="button"
+                      className="deviceAction"
+                      disabled={devicesBusy || logoutBusy}
+                      onClick={() => {
+                        haptic('light')
+                        const shown = resolveDeviceDisplayLabel(device.label, { isCurrent: false })
+                        const ok = window.confirm(
+                          `Отключить «${shown}»? Подтверждение откроется в Telegram.`
+                        )
+                        if (!ok) return
+                        const tg = getTelegramWebApp()
+                        const url = 'https://t.me/GameNightHostBot?startapp=devices'
+                        if (tg?.openTelegramLink) tg.openTelegramLink(url)
+                        else window.open(url, '_blank', 'noopener,noreferrer')
+                      }}
+                    >
+                      Отключить
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        <div data-testid="profile-signout">
+          <ProfileLine icon={LogOut} danger disabled={logoutBusy} onClick={handleLogout}>{logoutBusy ? 'Выходим…' : 'Выйти из аккаунта'}</ProfileLine>
+          {devicesError && <p className="note" role="alert">{devicesError}</p>}
+        </div>
+      </>}
+      settings={<>
+        <h3 id="documents">Документы</h3>
+        {PROFILE_DOCUMENTS.map(item => <ProfileLine key={item.id} icon={FileText}
+          onClick={() => { haptic('light'); legal.openDocument(item.id) }}>{item.label}</ProfileLine>)}
+        <ConsentsPanel/>
+        {(isWebMetrikaFeatureEnabled() || isVkPixelFeatureEnabled()) && <MetrikaConsentControls/>}
+      </>}
+    /></Suspense>
+  }
+
   return (
     <div className="profile-page" aria-label="Профиль">
       <div className="profile-page__header">
@@ -748,7 +868,6 @@ function Profile() {
 
       <div className="profile-shell">
         <section className="profile-identity">
-          {web && <h1 className="webProfileTitle">Профиль</h1>}
           <div className="profile-identity__glow" aria-hidden />
           <div className="profile-identity__avatar-wrap">
             {user?.photo_url ? (
@@ -779,166 +898,19 @@ function Profile() {
             </>
           ) : (
             <p className="profile-identity__guest">
-              {web
-                ? 'Анонимный WEB-профиль. Покупки сохраняются в cookie этого устройства.'
-                : 'Откройте приложение внутри Telegram, чтобы увидеть профиль и статус Premium'}
+              Откройте приложение внутри Telegram, чтобы увидеть профиль и статус Premium
             </p>
           )}
-          {web && webAccountId && (
-            <p className="profile-identity__username">WEB · покупки на этом устройстве</p>
-          )}
-          {web && userId != null && (
-            <p className="profile-identity__username">Telegram ID {userId}</p>
-          )}
-
-          {web && !tgLinked && userId == null && (
-            <div className="profile-identity__name-edit">
-              <label className="profile-pass__email-label">
-                Как к вам обращаться?
-                <input
-                  type="text"
-                  className="profile-pass__email-input"
-                  value={nameDraft}
-                  maxLength={40}
-                  placeholder="Необязательно"
-                  autoComplete="nickname"
-                  onChange={(e) => setNameDraft(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                className="profile-pass__restore"
-                onClick={() => {
-                  haptic('light')
-                  const saved = writeWebDisplayName(nameDraft)
-                  setLocalDisplayName(saved)
-                  setNameDraft(saved)
-                  setNameStatus(saved ? 'Имя сохранено на этом устройстве' : 'Имя очищено')
-                  window.setTimeout(() => setNameStatus(null), 2000)
-                }}
-              >
-                Сохранить имя
-              </button>
-              {nameStatus && <span className="profile-pass__toast">{nameStatus}</span>}
-            </div>
-          )}
-
           <span className={`profile-identity__badge${isPremium ? ' profile-identity__badge--pro' : ''}`}>
             {isPremium ? 'Premium активен' : 'Free'}
           </span>
         </section>
 
-        {web && <nav className="webProfileNav" aria-label="Разделы профиля">
-          <a href="#account">Аккаунт</a><a href="#membership">Premium</a>
-          <a href="#profile-faq">Вопросы</a><a href="#documents">Документы</a>
-        </nav>}
-        <AccountGroup {...(web ? { className: "webProfileAccount" } : {})}>
         {errorMessage && (
           <p className="profile-alert profile-alert--error">{errorMessage}</p>
         )}
 
-        {web && (
-          <section id="account" className="profile-pass profile-pass--email">
-            <p className="profile-pass__eyebrow">Аккаунт</p>
-            {profileEmail ? (
-              <>
-                <p className="profile-pass__desc">
-                  {profileEmail}
-                  <br />
-                  Статус: {emailVerified ? 'Авторизован' : 'Email сохранён'}
-                </p>
-                {!emailVerified && (
-                  <>
-                    <p className="profile-pass__desc">
-                      {isPremium
-                        ? 'Premium активен в этом аккаунте. Дополнительно подтверждать почту для игры не нужно.'
-                        : 'Если Premium куплен на эту почту в другом браузере, нажмите ниже. Мы пришлём шестизначный код для восстановления здесь же.'}
-                    </p>
-                    <label className="profile-pass__email-label">
-                      Email для аккаунта
-                      <input
-                        type="email"
-                        className="profile-pass__email-input"
-                        value={emailDraft}
-                        onChange={(e) => setEmailDraft(e.target.value)}
-                        placeholder="name@example.com"
-                        autoComplete="email"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="profile-pass__cta"
-                      onClick={() => void handleEmailConfirm()}
-                      disabled={emailBusy || !emailDraft.trim()}
-                    >
-                      <span className="profile-pass__cta-shine" aria-hidden />
-                      {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : isPremium ? 'Сохранить email' : 'Проверить Premium'}
-                    </button>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="profile-pass__desc">
-                  Статус: Гость. Введите email. Если Premium уже куплен здесь, он останется
-                  активным без письма. Если покупка была на другом устройстве, пришлём код автоматически.
-                </p>
-                <label className="profile-pass__email-label">
-                  Ваш email
-                  <input
-                    type="email"
-                    className="profile-pass__email-input"
-                    value={emailDraft}
-                    onChange={(e) => setEmailDraft(e.target.value)}
-                    placeholder="name@example.com"
-                    autoComplete="email"
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="profile-pass__cta"
-                  onClick={() => void handleEmailConfirm()}
-                  disabled={emailBusy || !emailDraft.trim()}
-                >
-                  <span className="profile-pass__cta-shine" aria-hidden />
-                  {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : 'Сохранить и проверить Premium'}
-                </button>
-              </>
-            )}
-            <EmailSyncStatus phase={emailSync.phase} error={emailSync.error} email={emailSync.pendingEmail} />
-            {emailSync.phase === 'confirm' && emailSync.challengeId && (
-              <form className="profile-pass__email-form" onSubmit={(e) => {
-                e.preventDefault()
-                void emailSync.verifyCode(emailCode).then((ok) => { if (ok) setEmailCode('') })
-              }}>
-                <label className="profile-pass__email-label">
-                  Код из письма
-                  <input
-                    type="text"
-                    className="profile-pass__email-input"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    value={emailCode}
-                    onChange={(e) => setEmailCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-                    placeholder="000000"
-                    required
-                    data-testid="profile-email-code"
-                  />
-                </label>
-                {emailSync.codeError && <p className="profile-pass__desc" role="alert">{emailSync.codeError}</p>}
-                <button type="submit" className="profile-pass__cta"
-                  disabled={emailSync.verifying || emailCode.length !== 6}>
-                  {emailSync.verifying ? 'Проверяем код…' : 'Подтвердить и открыть Premium'}
-                </button>
-              </form>
-            )}
-            {emailStatus && emailSync.phase === 'idle' && <span className="profile-pass__toast">{emailStatus}</span>}
-          </section>
-        )}
-
-        <section id={web ? 'membership' : undefined} className={`profile-pass${isPremium ? ' profile-pass--active' : ''}`}>
+        <section className={`profile-pass${isPremium ? ' profile-pass--active' : ''}`}>
           {isPremium ? (
             <div className="profile-pass__active">
               <div className="profile-pass__active-head">
@@ -968,42 +940,10 @@ function Profile() {
               >
                 {restoreLoading ? 'Загрузка…' : 'Обновить статус Premium'}
               </button>
-              {web && !tgLinked && userId == null && (
-                <button
-                  type="button"
-                  className="profile-pass__restore"
-                  onClick={() => void handleLinkTelegram()}
-                  disabled={restoreLoading || tgRestore?.phase === 'waiting'}
-                >
-                  {tgRestore?.phase === 'waiting'
-                    ? 'Ожидаем подтверждение…'
-                    : 'Восстановить через Telegram'}
-                </button>
-              )}
-              {web && tgLinked && !tgRestore && (
-                <>
-                  <p className="profile-pass__desc profile-pass__desc--ok">
-                    Telegram подключён
-                    {tgLinkPremium || isPremium
-                      ? '. Premium синхронизирован.'
-                      : '. Premium пока не активен.'}
-                  </p>
-                  <button
-                    type="button"
-                    className="profile-pass__restore"
-                    onClick={() => void handleUnlinkTelegram()}
-                    disabled={restoreLoading}
-                  >
-                    Отвязать Telegram
-                  </button>
-                </>
-              )}
-              {tgRestorePanel}
-              {!web && (
                 <Link to="/link-web" className="profile-pass__restore" onClick={() => haptic('light')}>
                   Связать с сайтом
                 </Link>
-              )}
+
               {restoreStatus && (
                 <span className="profile-pass__toast">{restoreStatus}</span>
               )}
@@ -1021,9 +961,6 @@ function Profile() {
               </div>
               <p className="profile-pass__desc">
                 Все игры, колоды, избранное и 18+ режимы — без автосписаний.
-                {web
-                  ? ' Покупка привязана к аккаунту на этом устройстве. Сохраните email в профиле, чтобы не потерять доступ.'
-                  : ''}
               </p>
               <div className="profile-pass__perks">
                 {PREMIUM_PERKS.map((perk) => (
@@ -1035,8 +972,7 @@ function Profile() {
                 className="profile-pass__cta"
                 onClick={() => {
                   haptic('medium')
-                  if (web) navigate('/premium')
-                  else setPremiumOverlayOpen(true)
+                  setPremiumOverlayOpen(true)
                 }}
               >
                 <span className="profile-pass__cta-shine" aria-hidden />
@@ -1050,42 +986,10 @@ function Profile() {
               >
                 {restoreLoading ? 'Загрузка…' : 'Обновить статус Premium'}
               </button>
-              {web && !tgLinked && (
-                <button
-                  type="button"
-                  className="profile-pass__restore"
-                  onClick={() => void handleLinkTelegram()}
-                  disabled={restoreLoading || tgRestore?.phase === 'waiting'}
-                >
-                  {tgRestore?.phase === 'waiting'
-                    ? 'Ожидаем подтверждение…'
-                    : 'Восстановить через Telegram'}
-                </button>
-              )}
-              {web && tgLinked && !tgRestore && (
-                <>
-                  <p className="profile-pass__desc profile-pass__desc--ok">
-                    Telegram подключён
-                    {tgLinkPremium || isPremium
-                      ? '. Premium синхронизирован.'
-                      : '. Premium пока не активен.'}
-                  </p>
-                  <button
-                    type="button"
-                    className="profile-pass__restore"
-                    onClick={() => void handleUnlinkTelegram()}
-                    disabled={restoreLoading}
-                  >
-                    Отвязать Telegram
-                  </button>
-                </>
-              )}
-              {tgRestorePanel}
-              {!web && (
                 <Link to="/link-web" className="profile-pass__restore" onClick={() => haptic('light')}>
                   Связать с сайтом
                 </Link>
-              )}
+
               {restoreStatus && (
                 <span className="profile-pass__toast">{restoreStatus}</span>
               )}
@@ -1093,10 +997,8 @@ function Profile() {
           )}
         </section>
 
-        </AccountGroup>
         <div className="profile-aside">
-        {web && <ProfileFaq />}
-        <section id={web ? 'documents' : undefined} className="profile-menu">
+        <section className="profile-menu">
           <h2 className="profile-menu__title">Документы</h2>
           <div className="profile-menu__panel">
             {PROFILE_DOCUMENTS.map((item) => (
@@ -1117,102 +1019,9 @@ function Profile() {
         </section>
 
         <ConsentsPanel />
-        {web && (isWebMetrikaFeatureEnabled() || isVkPixelFeatureEnabled()) ? <MetrikaConsentControls /> : null}
-
-        {web && (
-          <section className="profile-menu" aria-label="Сеанс" data-testid="profile-signout">
-            <h2 className="profile-menu__title">Сеанс на этом устройстве</h2>
-            <div className="profile-menu__panel">
-              <button
-                type="button"
-                className="profile-menu__row"
-                disabled={logoutBusy}
-                onClick={() => void handleLogout()}
-              >
-                <span className="profile-menu__icon" aria-hidden>🚪</span>
-                <span className="profile-menu__label">
-                  <span className="profile-menu__label-main">{logoutBusy ? 'Выходим…' : 'Выйти из аккаунта'}</span>
-                </span>
-                <span className="profile-menu__chev" aria-hidden>›</span>
-              </button>
-            </div>
-            {devicesError && <p className="profile-pass__desc" role="alert">{devicesError}</p>}
-          </section>
-        )}
-
-        {web && tgLinked ? (
-          <section className="profile-menu profile-devices" aria-label="Мои устройства" data-testid="profile-devices">
-            <h2 className="profile-menu__title">Мои устройства</h2>
-            <p className="profile-pass__desc">
-              Подключено: {devicesUsed} из {devicesLimit}
-            </p>
-            {devicesError ? <p className="profile-pass__desc">{devicesError}</p> : null}
-            <div className="profile-menu__panel">
-              {devices.length === 0 && !devicesBusy ? (
-                <p className="profile-pass__desc">Пока нет зарегистрированных устройств.</p>
-              ) : null}
-              {devices.map((device) => (
-                <div key={device.id} className="profile-menu__row profile-devices__row">
-                  <span className="profile-menu__icon" aria-hidden>
-                    {device.isCurrent ? '●' : '○'}
-                  </span>
-                  <span className="profile-menu__label">
-                    <span className="profile-menu__label-main">
-                      {resolveDeviceDisplayLabel(device.label, { isCurrent: device.isCurrent })}
-                    </span>
-                    <span className="profile-menu__label-sub">
-                      {device.isCurrent
-                        ? 'Это устройство'
-                        : `Активность: ${new Date(device.lastActiveAt).toLocaleDateString('ru-RU')}`}
-                    </span>
-                  </span>
-                  {!device.isCurrent && (
-                    <button
-                      type="button"
-                      className="profile-devices__action profile-devices__action--ghost"
-                      disabled={devicesBusy || logoutBusy}
-                      onClick={() => {
-                        haptic('light')
-                        const shown = resolveDeviceDisplayLabel(device.label, { isCurrent: false })
-                        const ok = window.confirm(
-                          `Отключить «${shown}»? Подтверждение откроется в Telegram.`
-                        )
-                        if (!ok) return
-                        const tg = getTelegramWebApp()
-                        const url = 'https://t.me/GameNightHostBot?startapp=devices'
-                        if (tg?.openTelegramLink) tg.openTelegramLink(url)
-                        else window.open(url, '_blank', 'noopener,noreferrer')
-                      }}
-                    >
-                      Отключить
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         <section className="profile-menu profile-menu--support">
           <h2 className="profile-menu__title">Поддержка</h2>
           <div className="profile-menu__panel">
-            {web && !isStandaloneDisplay() && (
-              <button
-                type="button"
-                className="profile-menu__row"
-                onClick={() => {
-                  haptic('light')
-                  openWebInstallPrompt()
-                }}
-              >
-                <span className="profile-menu__icon" aria-hidden>📲</span>
-                <span className="profile-menu__label">
-                  <span className="profile-menu__label-main">Установить приложение</span>
-                  <span className="profile-menu__label-sub">На главный экран телефона</span>
-                </span>
-                <span className="profile-menu__chev" aria-hidden>›</span>
-              </button>
-            )}
             <button
               type="button"
               className="profile-menu__row profile-menu__row--support"

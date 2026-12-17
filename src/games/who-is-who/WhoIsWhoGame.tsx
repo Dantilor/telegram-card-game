@@ -1,3 +1,6 @@
+import { isWebShell } from "../../config/shell"
+import { AudioLines, Beer, Brain, Camera, CarFront, Dices, DoorOpen, Drama, EyeOff, Flame, Footprints, Ghost, HeartCrack, Hourglass, House, Lightbulb, LockKeyhole, MapPin, MessageCircleWarning, MessagesSquare, Mic2, MoonStar, Music2, PartyPopper, Plane, Popcorn, ReceiptText, ShoppingCart, Smartphone, Sparkles, Sunrise, Timer, Trees, Trophy, UserRoundPlus, UsersRound, Utensils, Wallet, Zap, type LucideIcon } from "lucide-react"
+import { ActionGlyph, ReplayGlyph } from "../../web-design/ActionGlyph"
 import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { scrollWebShellToTop } from "../../lib/webChrome";
 import type { Assignments, PackProgress, Player, Screen, Situation, SituationPack } from "./whoIsWhoTypes";
@@ -446,7 +449,7 @@ function SetupScreen({
               disabled={!startLocked && !canStartNames}
               onClick={onReplayPack}
             >
-              Пройти сезон заново
+              {isWebShell() && <ReplayGlyph/>} Пройти сезон заново
             </button>
             <p className="wiw-setup-actions__hint game-page__hint">
               Или выберите другой сезон ниже
@@ -556,7 +559,7 @@ function SetupScreen({
                 ) : (
                   <>
                     <span className="wiw-pack-card__emoji" aria-hidden>
-                      {pack.emoji}
+                      {isWebShell() ? <ActionGlyph icon={seasonIcons[pack.number] ?? Drama} size={24}/> : pack.emoji}
                     </span>
                     <span className="wiw-pack-card__num">{pack.number}</span>
                     <span className="wiw-pack-card__title">{pack.title}</span>
@@ -675,7 +678,7 @@ function RoundScreen({
       <div className="wiw-pack-run-progress game-page__panel game-page__panel--glow-a">
         <div className="wiw-pack-run-progress__head">
           <span>
-            {pack.emoji} Сезон {pack.number}
+            {isWebShell() ? <ActionGlyph icon={seasonIcons[pack.number] ?? Drama} size={18}/> : pack.emoji} Сезон {pack.number}
           </span>
           <span>
             {packPlayed}/{SITUATIONS_PER_PACK}
@@ -708,7 +711,7 @@ function RoundScreen({
               >
                 <div className="wiw-role__head">
                   <span className={`wiw-role__emoji wiw-role__emoji--${icon.variant}`}>
-                    {roleEmoji(icon.icon)}
+                    {isWebShell() ? <ActionGlyph icon={roleIcons[icon.icon] ?? Drama} size={22}/> : roleEmoji(icon.icon)}
                   </span>
                   <span className="wiw-role__name">{role}</span>
                 </div>
@@ -734,6 +737,50 @@ function RoundScreen({
     </GamePage>
   );
 }
+
+const seasonIcons: Record<number, LucideIcon> = {
+  1: Trees,
+  2: Hourglass,
+  3: Utensils,
+  4: Sunrise,
+  5: Plane,
+  6: Popcorn,
+  7: MessagesSquare,
+  8: HeartCrack,
+  9: MapPin,
+  10: House,
+  11: Lightbulb,
+  12: ShoppingCart,
+  13: CarFront,
+  14: AudioLines,
+  15: Sparkles,
+  16: Camera,
+  17: Dices,
+  18: MessageCircleWarning,
+  19: Footprints,
+  20: ReceiptText,
+  21: UserRoundPlus,
+  22: MoonStar,
+  23: Smartphone,
+  24: Zap,
+  25: Music2,
+  26: PartyPopper,
+  27: LockKeyhole,
+  28: EyeOff,
+  29: Wallet,
+  30: DoorOpen,
+};
+
+const roleIcons: Record<string, LucideIcon> = {
+  local_fire_department: Flame,
+  psychology: Brain,
+  visibility_off: Ghost,
+  photo_camera: Camera,
+  emoji_people: UsersRound,
+  nightlife: PartyPopper,
+  mic: Mic2,
+  sports_bar: Beer,
+};
 
 function roleEmoji(icon: string): string {
   const map: Record<string, string> = {
@@ -805,7 +852,7 @@ function ResultScreen({
             <li key={index} className="wiw-verdict__item game-page__panel game-page__panel--glow-a">
               <div className="wiw-verdict__role">
                 <span className={`wiw-role__emoji wiw-role__emoji--${icon.variant}`}>
-                  {roleEmoji(icon.icon)}
+                  {isWebShell() ? <ActionGlyph icon={roleIcons[icon.icon] ?? Drama} size={22}/> : roleEmoji(icon.icon)}
                 </span>
                 <span>{role}</span>
               </div>
@@ -816,7 +863,7 @@ function ResultScreen({
       </ul>
 
       <p className="wiw-timer-hint game-page__panel game-page__panel--glow-b">
-        ⏱️ Каждый выбранный игрок оправдывается за {JUSTIFY_SECONDS} секунд
+        {isWebShell() ? <ActionGlyph icon={Timer} size={19} tone="ink"/> : "⏱️"} Каждый выбранный игрок оправдывается за {JUSTIFY_SECONDS} секунд
       </p>
     </GamePage>
   );
@@ -851,7 +898,7 @@ function SeasonCompleteScreen({
 
       <div className="wiw-celebrate game-page__panel game-page__panel--glow-b">
         <span className="wiw-celebrate__emoji" aria-hidden>
-          {pack.emoji}
+          {isWebShell() ? <ActionGlyph icon={Trophy} size={48} tone="gold"/> : pack.emoji}
         </span>
         <p className="wiw-celebrate__label">Сезон пройден</p>
         <h2 className="wiw-celebrate__title">
@@ -876,7 +923,7 @@ function SeasonCompleteScreen({
           </button>
         )}
         <button type="button" className="game-page__btn game-page__btn--secondary" onClick={onReplay}>
-          Пройти этот сезон заново
+          {isWebShell() && <ReplayGlyph/>} Пройти этот сезон заново
         </button>
         <button type="button" className="game-page__btn game-page__btn--secondary" onClick={onPickAnother}>
           Выбрать другой сезон

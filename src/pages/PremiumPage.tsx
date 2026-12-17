@@ -5,7 +5,8 @@ import { usePremium } from '../contexts/PremiumContext'
 import { haptic } from '../utils/telegram'
 import { isWebShell } from '../config/shell'
 import { formatPremiumUntilLabel } from '../utils/planLabel'
-import crystalUrl from './gnh-inside/assets/reference-crystal.webp'
+import { Crown } from 'lucide-react'
+import { StatePanel, StateBack } from '../web-design/WebStates'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import PremiumOverlay from '../components/PremiumOverlay'
@@ -60,48 +61,25 @@ function PremiumPage() {
     }
   }, [navigate, refreshPremium])
 
-  if (isWebShell() && isPremium) {
-    return (
-      <div className="premium-page">
-        <div className="page-top">
-          <div className="breadcrumb">
-            <button type="button" className="ghost-link" onClick={handleBack}>
-              Назад
-            </button>
-          </div>
-        </div>
-        <div className="premium-heading">
-          <img className="crystal" src={crystalUrl} alt="" width={120} height={120} />
-          <div>
-            <h1 className="page-title">Premium-доступ</h1>
-            <p className="lead">{formatPremiumUntilLabel(activeUntil)}</p>
-          </div>
-        </div>
-        {paymentBanner}
-        <section className="glass benefit-card">
-          <div className="premium-page__actions">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={handleRestorePurchase}
-              disabled={restoreLoading}
-            >
-              {restoreLoading ? 'Загрузка…' : isWebShell() ? 'Войти по email' : 'Восстановить покупки'}
-            </button>
-            {restoreStatus && <span className="premium-page__toast">{restoreStatus}</span>}
-          </div>
-        </section>
-      </div>
-    )
-  }
-
   if (isWebShell()) {
-    return (
-      <div className="premium-page premium-page--web-experience">
-        {paymentBanner}
-        {paymentPhase === 'checking' ? null : <WebPremiumExperience initialView="premium" />}
-      </div>
-    )
+    if (paymentPhase !== 'idle' && paymentPhase !== 'canceled') return <div className="wrap">{paymentBanner}</div>
+    if (isPremium) return <div className="wrap">{paymentBanner}<div className="gState">
+      <StateBack onBack={handleBack}>Назад</StateBack>
+      <StatePanel art="premium-host" icon={Crown} kicker="GameNight Premium" title="Premium активен" tone="good"
+        description={formatPremiumUntilLabel(activeUntil)}>
+        <div className="gState-actions">
+          <button className="primary" onClick={() => navigate('/games')}>К играм</button>
+          <button className="gState-link" onClick={handleRestorePurchase} disabled={restoreLoading}>
+            {restoreLoading ? 'Проверяем…' : 'Обновить статус Premium'}
+          </button>
+          <button className="gState-link" onClick={() => navigate('/login')}>Войти по email</button>
+        </div>
+        {restoreStatus && <p role="status">{restoreStatus}</p>}
+      </StatePanel></div></div>
+    return <div className="premium-page premium-page--web-experience">
+      {paymentPhase === 'canceled' && <div className="wrap">{paymentBanner}</div>}
+      <WebPremiumExperience initialView="premium"/>
+    </div>
   }
 
   if (isPremium) {

@@ -4,7 +4,7 @@ import { WebGameStage } from './WebGameStage'
 
 export default function Interior() {
   const { pathname } = useLocation()
-  return <DesignFrame>{['/games', '/premium', '/wheel'].includes(pathname) ? <Outlet/> :
+  return <DesignFrame>{['/games', '/premium', '/wheel', '/profile', '/comics'].includes(pathname) ? <Outlet/> :
     <div className="webInterior"><WebGameStage><Outlet/></WebGameStage></div>}
   </DesignFrame>
 }

@@ -1,5 +1,8 @@
 import { useParams } from 'react-router-dom'
 import { getGameById } from '../data/games'
+import { Gamepad2 } from 'lucide-react'
+import { StatePanel } from '../web-design/WebStates'
+import { isWebShell } from '../config/shell'
 import { useBack } from '../hooks/useBack'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
@@ -11,6 +14,10 @@ function GameStub() {
   const handleBack = useBack('/games')
   const { gameId } = useParams<{ gameId: string }>()
   const game = gameId ? getGameById(gameId) : null
+
+  if (isWebShell()) return <div className="gState"><StatePanel art="portal-sm" icon={Gamepad2} kicker="Каталог игр"
+    title={game?.title || 'Игра не найдена'} description={game ? 'Игра в разработке. Следите за обновлениями в каталоге.' : 'Проверьте ссылку или выберите другую игру в каталоге.'}
+    action="Назад к играм" onAction={handleBack}/></div>
 
   return (
     <div className="game-page game-stub-page game-page--enter">

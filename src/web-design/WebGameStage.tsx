@@ -157,11 +157,14 @@ const paths: Record<string, Record<string, string>> = {
 };
 export function WebGameStage({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const [, root, sub = ""] = pathname.split("/");
+  const [, root, sub = "", detail] = pathname.split("/");
+  const savedQuestions =
+    root === "favorites" || (root === "decks" && sub === "custom" && !detail);
   const isDeck =
     root === "mode" ||
     root === "play" ||
-    pathname === "/decks";
+    savedQuestions ||
+    (root === "decks" && !sub);
   const slug = isDeck ? "card" : root;
   const kind = isDeck ? (root === "play" ? "play" : "mode") : sub;
   const meta = Object.prototype.hasOwnProperty.call(games, slug)
@@ -189,7 +192,7 @@ export function WebGameStage({ children }: { children: ReactNode }) {
           : slug === "mafia" || slug === "truth-dare"
             ? UsersRound
             : Lightbulb));
-  const phase = steps?.[kind];
+  const phase = savedQuestions ? "Избранное" : steps?.[kind];
   return (
     <div
       className="webStage"

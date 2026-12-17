@@ -443,3 +443,8 @@
     font-size: clamp(0.72rem, 3.4vw, 0.88rem);
   }
 }
+
+.gnh .reader .bookLoad { position: absolute; inset: 45% auto auto; font-size: .88rem; color: #f8edff; }
+.gnh .reader .readTop > strong { flex: 1; }
+.gnh .reader .bookToGames { width: 100%; padding: 8px; color: #efdcff; background: #241a32; }
+.gnh .reader .readSurface > button { padding: 12px 20px; border-radius: 12px; color: #26153e; background: #fff3cc; }

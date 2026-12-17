@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { lazy, Suspense, useMemo, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocalState } from '../hooks/useLocalState'
 import { useBack } from '../hooks/useBack'
@@ -22,7 +22,10 @@ import iconLightChevron from '../assets/icons/gnh-light-pro/light-chevron-right-
 import iconSunsetChevron from '../assets/icons/gnh-sunset-pro/sunset-chevron-right-pro.svg'
 import iconCalmChevron from '../assets/icons/gnh-calm-pro/calm-chevron-right-pro.svg'
 import PremiumOverlay from '../components/PremiumOverlay'
+import { isWebShell } from '../config/shell'
 import './Favorites.css'
+
+const SavedQuestions = lazy(() => import('../web-design/SavedQuestions'))
 
 const STAR_BY_THEME = {
   'neon-dark': iconFavoriteStar,
@@ -69,15 +72,18 @@ function getDeckBadge(deckId: string, modeId: ModeId) {
 function Favorites() {
   const handleBack = useBack('/')
   const [theme] = useTheme()
-  const { isPremium } = usePremium()
+  const { isPremium, loading, authError, authError401, serverError503, refetch } = usePremium()
   const favoritesLocked = isFavoritesLocked(isPremium)
+  const waitingForAccess = isWebShell() && loading
+  const accessUnavailable = isWebShell() && (authError || authError401 || serverError503)
+  const showPaywall = favoritesLocked && !waitingForAccess && !accessUnavailable
   const [premiumOverlayOpen, setPremiumOverlayOpen] = useState(false)
   const [state, setState] = useLocalState<UserState>('tcg_state', defaultUserState)
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    if (favoritesLocked) setPremiumOverlayOpen(true)
-  }, [favoritesLocked])
+    if (showPaywall) setPremiumOverlayOpen(true)
+  }, [showPaywall])
 
   const starIcon = STAR_BY_THEME[theme]
   const chevronIcon = CHEVRON_BY_THEME[theme]
@@ -142,6 +148,16 @@ function Favorites() {
       return { ...prev, favorites: nextFav }
     })
   }
+
+  if (isWebShell()) return <div className="deck-select-page">
+    <div className="deck-select-page__top"><HomeButton/><BackButton onClick={handleBack} className="deck-select-page__back"/></div>
+    {favoritesLocked && waitingForAccess && <p className="ws-saved-status" role="status">Проверяем доступ…</p>}
+    {favoritesLocked && accessUnavailable && !waitingForAccess && <div className="ws-saved"><div className="ws-saved-empty">
+      <p role="alert">Не удалось проверить доступ к избранному.</p><button onClick={refetch}>Повторить проверку</button>
+    </div></div>}
+    {!favoritesLocked && <Suspense fallback={null}><SavedQuestions entries={items} query={search} search={setSearch} remove={handleRemove}/></Suspense>}
+    <PremiumOverlay isOpen={showPaywall && premiumOverlayOpen} onClose={() => setPremiumOverlayOpen(false)}/>
+  </div>
 
   return (
     <div className="favorites-page">

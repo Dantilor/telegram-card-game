@@ -1,0 +1,81 @@
+.webStage .ws-glyph,
+.webStage .ws-deck-glyph {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  pointer-events: none;
+}
+
+.webStage .ws-glyph--ink {
+  color: #402456;
+}
+.webStage .ws-glyph--plum {
+  color: #6432a2;
+}
+.webStage .ws-glyph--gold {
+  color: #9c5d0e;
+}
+.webStage .ws-glyph--pine {
+  color: #215e50;
+}
+
+.webStage .ws-glyph:not(.ws-glyph--replay) {
+  fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.webStage .deck-select-page__chip {
+  line-height: 0;
+  flex: none;
+}
+
+.webStage .ws-deck-glyph {
+  filter: drop-shadow(0 1.5px 1px rgb(46 22 89 / 12%));
+}
+
+.webStage .rt-page__deck-emoji,
+.webStage .rt-page__hero-icon,
+.webStage .rt-play__complete-icon,
+.webStage .play-page__state--finish .play-page__state-icon {
+  filter: none;
+}
+
+.webStage .rt-page__section-title .ws-glyph {
+  margin-inline-end: 0.4em;
+}
+
+.webStage .quiz-result__status > svg {
+  display: block;
+  margin: auto;
+}
+
+.webStage .pt__nomination .ws-glyph,
+.webStage .wiw-timer-hint .ws-glyph,
+.webStage .wiw-pack-run-progress__head .ws-glyph {
+  margin-inline-end: 0.18em;
+  vertical-align: -0.28em;
+}
+
+/* A replay action uses the circular arrow instead of a second forward cue. */
+.webStage button:has(> .ws-glyph--replay)::after {
+  content: none;
+}
+
+.webStage .wiw-pack-card .wiw-pack-card__badge,
+.webStage .wiw-pack-done-banner .wiw-pack-done-banner__icon {
+  background: #42215d;
+  border: 1px solid #e8c782;
+  color: #ffe3a1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .webStage .ws-deck-glyph,
+  .webStage .ws-glyph--replay {
+    transition: transform 230ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  .webStage .deck-select-page__card-link:hover .ws-deck-glyph {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  .webStage button:enabled:hover > .ws-glyph--replay {
+    transform: rotate(-35deg);
+  }
+}

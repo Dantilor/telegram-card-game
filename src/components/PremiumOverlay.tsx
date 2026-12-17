@@ -789,6 +789,10 @@ export default function PremiumOverlay({
       data-testid="premium-checkout"
       onClick={asPage ? undefined : (e: React.MouseEvent) => e.stopPropagation()}
     >
+      {isWebShell() && <aside className="webCheckoutPoster" aria-hidden="true">
+        <div>Один Premium <em>на всю компанию</em></div>
+        <p>Покупка одна на всех.<br/>Гости играют по коду бесплатно.</p>
+      </aside>}
       <div className="premium-checkout__top">
         <button type="button" className="premium-checkout__home" onClick={goHome}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

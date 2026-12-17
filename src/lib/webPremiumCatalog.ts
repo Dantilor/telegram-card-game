@@ -55,16 +55,9 @@ export const WEB_PREMIUM_FEATURED_IDS = [
   'russia-travel',
 ] as const
 
-function wheelLabel(title: string): string | undefined {
-  if (title.includes(':')) {
-    const [a, b] = title.split(':')
-    return `${a.trim()}|${(b || '').trim()}`
-  }
-  if (title.length > 16) {
-    const parts = title.split(' ')
-    if (parts.length >= 2) return `${parts[0]}|${parts.slice(1).join(' ')}`
-  }
-  return undefined
+const wheelNames: Record<string, string> = {
+  'v-teme': 'В теме?', 'truth-dare': 'Правда', 'phrase-translator': 'Фразы',
+  'freebie-trash': 'Подарки', 'mafia-shadows': 'Мафия', card: 'Cards', 'evening-under-the-tree': 'Под ёлкой',
 }
 
 export function buildWheelCatalog(games: Game[] = GAMES): CatalogGame[] {
@@ -79,7 +72,8 @@ export function buildWheelCatalog(games: Game[] = GAMES): CatalogGame[] {
       moods: moodsFor(g),
       premium: !FREE.has(g.id),
       description: (g.description || '').replace(/\n/g, ' '),
-      wheelLabel: wheelLabel(g.title),
+      online: g.catalogKey === 'online',
+      wheelLabel: wheelNames[g.id] || g.title,
     }))
 }
 

@@ -5,6 +5,8 @@ import { completeEmailMagicLink } from '../lib/webAuth'
 import { premiumPhase } from '../lib/emailAccountSync'
 import { useWebSession } from '../shell/WebSessionContext'
 import { usePremium } from '../contexts/PremiumContext'
+import { MailCheck } from 'lucide-react'
+import { StatePanel } from '../web-design/WebStates'
 import HomeButton from '../components/HomeButton'
 import './Profile.css'
 
@@ -114,37 +116,15 @@ export default function WebEmailConfirm() {
     )
   }
 
+  const processing = busy || (!showFallback && !status)
   return (
-    <div className="profile-page">
-      <div className="profile-top">
-        <HomeButton />
-      </div>
-      <section className="profile-pass" aria-live="polite">
-        <p className="profile-pass__eyebrow">GameNight Host</p>
-        <p className="profile-pass__title">{busy || (!showFallback && !status) ? 'Входим…' : 'Вход по ссылке'}</p>
-        <p className="profile-pass__desc">
-          {busy || (!showFallback && !status)
-            ? 'Секунду — завершаем вход без лишних шагов.'
-            : 'Если вход не начался автоматически, продолжите одной кнопкой. Письмо само по себе ничего не активирует.'}
-        </p>
-        {(showFallback || status) && !done ? (
-          <button
-            type="button"
-            className="profile-pass__cta"
-            disabled={busy || !token}
-            onClick={() => {
-              startedRef.current = true
-              void confirm()
-            }}
-          >
-            {busy ? 'Вход…' : 'Продолжить вход'}
-          </button>
-        ) : null}
-        {status && <span className="profile-pass__toast">{status}</span>}
-        <p className="profile-pass__desc">
-          <Link to="/login">Запросить новую ссылку</Link>
-        </p>
-      </section>
-    </div>
+    <div className="gState"><StatePanel art="theme1" icon={MailCheck} kicker="Аккаунт"
+      title={processing ? 'Входим…' : 'Вход по ссылке'}
+      description={processing ? 'Завершаем вход в ваш аккаунт.' : 'Если вход не начался автоматически, продолжите одной кнопкой.'}>
+      {(showFallback || status) && !done && <button className="primary" disabled={busy || !token}
+        onClick={() => { startedRef.current = true; void confirm() }}>{busy ? 'Вход…' : 'Продолжить вход'}</button>}
+      {status && <p role="status">{status}</p>}
+      <Link to="/login" className="gState-link">Запросить новую ссылку</Link>
+    </StatePanel></div>
   )
 }

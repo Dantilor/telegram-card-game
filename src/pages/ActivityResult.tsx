@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { ReplayGlyph } from "../web-design/ActionGlyph"
+import { pointsLabel } from "../web-design/pointsLabel"
 import { useNavigate } from 'react-router-dom'
 import { useActivityStateContext } from '../games/activity/ActivityStateContext'
 import { saveActivityState, getInitialActivityState } from '../games/activity/state'
@@ -54,7 +57,7 @@ function ActivityResult() {
           <div className="activity-result__winner">
             <span className="activity-result__winner-label">Победитель</span>
             <span className="activity-result__winner-name">{winner?.name}</span>
-            <span className="activity-result__winner-score">{winner?.score} очков</span>
+            <span className="activity-result__winner-score">{isWebShell() ? pointsLabel(winner?.score ?? 0) : String(winner?.score ?? "") + " очков"}</span>
           </div>
         )}
       </header>
@@ -84,7 +87,7 @@ function ActivityResult() {
           className="game-page__cta"
           onClick={handlePlayAgain}
         >
-          Играть ещё
+          {isWebShell() && <ReplayGlyph/>} Играть ещё
         </button>
         <button
           type="button"

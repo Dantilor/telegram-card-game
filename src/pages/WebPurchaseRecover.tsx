@@ -1,12 +1,13 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { isWebShell } from '../config/shell'
 import { completeEmailCode, ensureWebSession, startEmailCode } from '../lib/webAuth'
 import { premiumPhase } from '../lib/emailAccountSync'
 import { useWebSession } from '../shell/WebSessionContext'
 import { usePremium } from '../contexts/PremiumContext'
 import HomeButton from '../components/HomeButton'
-import './Profile.css'
+import { Mail, MailCheck, KeyRound } from 'lucide-react'
+import { StatePanel, StateBack } from '../web-design/WebStates'
 
 const AUTH_ERROR_HINTS: Record<string, string> = {
   owner_only: 'Этот вход через Telegram сейчас недоступен. Войдите по email.',
@@ -21,6 +22,7 @@ const AUTH_ERROR_HINTS: Record<string, string> = {
  */
 export default function WebPurchaseRecover() {
   const [params] = useSearchParams()
+  const recovering = useLocation().pathname === '/recover'
   const navigate = useNavigate()
   const webSession = useWebSession()
   const { refreshPremium } = usePremium()
@@ -90,23 +92,20 @@ export default function WebPurchaseRecover() {
   }
 
   return (
-    <div className="profile-page webAccess">
-      <div className="profile-top"><HomeButton /></div>
-      <section className="profile-pass webAccessPanel">
-        <div className="webAccessArt" aria-hidden="true"/>
-        <div className="webAccessFields">
-        <p className="profile-pass__eyebrow">Вход</p>
-        <h1 className="profile-pass__title">Войти по email</h1>
-        <p className="profile-pass__desc">
-          Введите адрес, получите шестизначный код и подтвердите его прямо здесь.
-          Все действующие покупки Premium на эту почту появятся автоматически.
-        </p>
-        <form className="profile-pass__email-form" onSubmit={onSend}>
-          <label className="profile-pass__email-label">
+    <div className="gState">
+      <StateBack onBack={() => navigate('/profile')}>В профиль</StateBack>
+      <StatePanel art={recovering ? 'salon' : 'portal-sm'} icon={challengeId ? MailCheck : recovering ? KeyRound : Mail}
+        kicker={challengeId ? 'Проверка почты' : recovering ? 'Доступ к играм' : 'Аккаунт'}
+        title={challengeId ? 'Введите код' : recovering ? 'Вернуть Premium' : 'Войти по email'}
+        description={challengeId ? 'Введите шесть цифр из письма или запросите новый код.' :
+          recovering ? 'Укажите почту, которую использовали при покупке. Пришлём код для восстановления доступа.' :
+          'Пришлём шестизначный код на вашу почту. Действующие покупки на этот адрес появятся после входа.'}>
+        <form className="gState-form" onSubmit={onSend}>
+          <label >
             Ваш email
             <input
               type="email"
-              className="profile-pass__email-input"
+
               value={email}
               onChange={(e) => { setEmail(e.target.value); setChallengeId(null); setCode('') }}
               placeholder="name@example.com"
@@ -117,18 +116,18 @@ export default function WebPurchaseRecover() {
             />
           </label>
           {!challengeId && (
-            <button type="submit" className="profile-pass__cta" disabled={busy || !webSession.ready || !email.trim()}>
+            <button type="submit" className="primary" disabled={busy || !webSession.ready || !email.trim()}>
               {busy ? 'Отправка…' : 'Получить код'}
             </button>
           )}
         </form>
         {challengeId && (
-          <form className="profile-pass__email-form" onSubmit={onVerify}>
-            <label className="profile-pass__email-label">
+          <form className="gState-form" onSubmit={onVerify}>
+            <label >
               Код из письма
               <input
                 type="text"
-                className="profile-pass__email-input"
+
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                 placeholder="000000"
@@ -137,24 +136,23 @@ export default function WebPurchaseRecover() {
                 maxLength={6}
                 pattern="[0-9]{6}"
                 required
-                data-testid="login-email-code"
+                className="gState-code" data-testid="login-email-code"
               />
             </label>
-            <button className="profile-pass__cta" type="submit"
+            <button className="primary" type="submit"
               disabled={busy || code.length !== 6}>
               {busy ? 'Проверка…' : 'Войти и открыть Premium'}
             </button>
-            <button className="profile-pass__restore" type="button" onClick={() => void start()} disabled={busy}>
+            <button className="gState-link" type="button" onClick={() => void start()} disabled={busy}>
               Отправить новый код
             </button>
           </form>
         )}
-        {status && <p className="profile-pass__desc" role="status">{status}</p>}
-        <p className="profile-pass__desc">
+        {status && <p className="gState-note" role="status">{status}</p>}
+        <p className="gState-note">
           <Link to="/">На главную</Link> · <Link to="/profile">Профиль</Link>
         </p>
-        </div>
-      </section>
+      </StatePanel>
     </div>
   )
 }

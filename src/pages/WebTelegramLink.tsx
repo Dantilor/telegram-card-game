@@ -6,6 +6,8 @@ import { waitForTelegramStartParam } from '../lib/telegram'
 import { waitForInitData } from '../lib/waitForInitData'
 import { haptic } from '../utils/telegram'
 import { usePremium } from '../contexts/PremiumContext'
+import { Send } from 'lucide-react'
+import { StatePanel } from '../web-design/WebStates'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import { useBack } from '../hooks/useBack'
@@ -119,6 +121,10 @@ export default function WebTelegramLink() {
     autoStarted.current = true
     void onConfirm()
   }, [web, token, initReady, done, busy, onConfirm])
+
+  if (web) return <div className="gState"><StatePanel art="theme0" icon={Send} kicker="Telegram"
+    title="Восстановить Premium" description="Откройте профиль на сайте, нажмите «Восстановить через Telegram» и подтвердите связь в Mini App."
+    action="Открыть профиль" onAction={() => navigate('/profile')}/></div>
 
   return (
     <div className="web-tg-link">

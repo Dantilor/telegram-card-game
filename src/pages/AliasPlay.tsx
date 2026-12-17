@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { Check, SkipForward } from "lucide-react"
+import { ReplayGlyph } from "../web-design/ActionGlyph"
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAliasStateContext } from '../games/alias/AliasStateContext'
@@ -280,7 +283,7 @@ function TeamInRoundScreen({
             dispatch({ type: 'GUESSED' })
           }}
         >
-          ✅ Угадали
+          {isWebShell() ? <Check size={20} aria-hidden/> : '✅'} Угадали
         </button>
         <button
           type="button"
@@ -290,7 +293,7 @@ function TeamInRoundScreen({
             dispatch({ type: 'SKIPPED' })
           }}
         >
-          ⏭️ Пропуск
+          {isWebShell() ? <SkipForward size={20} aria-hidden/> : '⏭️'} Пропуск
         </button>
       </div>
     </>
@@ -335,7 +338,7 @@ function FullRoundSummaryScreen({
             dispatch({ type: 'PASS_TURN' })
           }}
         >
-          Начать раунд заново
+          {isWebShell() && <ReplayGlyph/>} Начать раунд заново
         </button>
         <button
           type="button"

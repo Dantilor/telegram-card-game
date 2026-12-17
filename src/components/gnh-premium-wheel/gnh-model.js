@@ -1,6 +1,7 @@
 // Pure helpers shared by the browser widget and the integration checks.
 export function eligibleGames(catalog, filters) {
   return catalog.filter(game => game.players[0] <= filters.players && game.players[1] >= filters.players &&
+    (!filters.format || filters.format === 'any' || (filters.format === 'online') === Boolean(game.online)) &&
     (filters.mood === 'any' || game.moods.includes(filters.mood)) &&
     (filters.minutes === 0 || game.minutes <= filters.minutes));
 }

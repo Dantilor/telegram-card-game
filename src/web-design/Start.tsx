@@ -1,25 +1,11 @@
 import { collection } from "./data";
 import { InkHeading } from "./InkHeading";
 import { asset } from "./assets";
-import { Sparkle, Users, LayoutGrid } from "lucide-react";
+import { Users, LayoutGrid } from "lucide-react";
 import { Vista } from "./Front";
 
-function Sparks() {
-  return (
-    <div className="sparks" aria-hidden="true">
-      {Array.from({ length: 15 }, (_, i) => (
-        <Sparkle
-          key={i}
-          style={{
-            left: ((i * 37 + 3) % 100) + "%",
-            top: ((i * 59 + 2) % 100) + "%",
-            animationDelay: -i * 0.72 + "s",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+import { Sparks } from "./Sparks";
+
 export function Start({
   modes,
   catalog,

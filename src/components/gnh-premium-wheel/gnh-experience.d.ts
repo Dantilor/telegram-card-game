@@ -5,6 +5,7 @@ export type CatalogGame = {
   players: [number, number];
   minutes: number;
   moods: Array<'fun' | 'brain' | 'mystery' | 'close'>;
+  online?: boolean;
   premium: boolean;
   description: string;
   /** Optional manually wrapped label, e.g. 'Мафия:|Тени города'. */

@@ -1,3 +1,5 @@
+import { isWebShell } from "../../config/shell"
+import { ReplayGlyph } from "../../web-design/ActionGlyph"
 import GameTopicIcon from '../../components/GameTopicIcon'
 import { useCallback, useMemo, useState } from 'react'
 import {
@@ -235,7 +237,7 @@ export default function FreebieTrashGame() {
               onClick={() => gatedStart(startCategory)}
             >
               {categoryProgress.completed
-                ? 'Пройти категорию заново'
+                ? <>{isWebShell() && <ReplayGlyph/>} Пройти категорию заново</>
                 : playedCount > 0
                   ? `Продолжить · ${playedCount}/${categoryCards.length}`
                   : 'Открыть карточку'}

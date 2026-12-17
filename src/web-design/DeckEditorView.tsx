@@ -23,7 +23,9 @@ export default function DeckEditorView(p: Props) {
       <div className="cdv-questions"><h2>Вопросы <span aria-live="polite">{p.questions.length}</span></h2>
         <form className="cdv-composer" onSubmit={e => { e.preventDefault(); p.add() }}>
           <input aria-label="Новый вопрос" placeholder="Новый вопрос" value={p.draft} onChange={e => p.setDraft(e.target.value)}/>
-          <button type="submit" className="cdv-add" disabled={!p.draft.trim()}><Plus/> Добавить</button>
+          <button type="submit" className="cdv-add" aria-label="Добавить вопрос" disabled={!p.draft.trim()}>
+            <Plus aria-hidden/><span>Добавить</span>
+          </button>
         </form>
         {p.questions.length === 0 ? <p className="cdv-empty">Добавь хотя бы один вопрос, чтобы сохранить колоду.</p> :
           <ol className="cdv-list">{p.questions.map((q,i) => <li key={i}>

@@ -1,3 +1,5 @@
+import { isWebShell } from "../config/shell"
+import { DeckGlyph } from "../web-design/ActionGlyph"
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { decks } from '../data/decks'
@@ -139,7 +141,7 @@ function Decks() {
 
           const inner = (
             <>
-              <span className="deck-select-page__chip" aria-hidden>{DECK_ICONS[deck.id] ?? '📇'}</span>
+              <span className="deck-select-page__chip" aria-hidden>{isWebShell() ? <DeckGlyph id={deck.id}/> : (DECK_ICONS[deck.id] ?? '📇')}</span>
               <div className="deck-select-page__card-body">
                 <h2 className="deck-select-page__card-title">{deck.title}</h2>
                 <p className="deck-select-page__card-desc">{deck.description}</p>

@@ -34,7 +34,7 @@ function Comics() {
   }
 
   if (isWebShell()) return <>
-    <Suspense fallback={null}><ComicsLibrary premium={isPremium} open={handleSeriesClick}/></Suspense>
+    <Suspense fallback={null}><ComicsLibrary premium={isPremium} open={id => { hapticSelection(); navigate('/comics/' + id) }}/></Suspense>
     <PremiumOverlay isOpen={premiumOverlayOpen} onClose={() => setPremiumOverlayOpen(false)}/>
   </>
 

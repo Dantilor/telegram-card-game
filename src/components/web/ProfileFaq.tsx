@@ -1,7 +1,6 @@
-﻿import { useEffect, useId, useState } from 'react'
-import { GNH_OPERATOR } from '../../lib/gnhOperator'
+import { useEffect, useId, useState } from 'react'
+import { Plus, Minus } from 'lucide-react'
 import { haptic } from '../../utils/telegram'
-import './ProfileFaq.css'
 
 type FaqItem = { q: string; a: string }
 
@@ -20,7 +19,7 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Как связать сайт и Telegram?',
-    a: 'Откройте профиль сайта, нажмите «Связать с Telegram» и подтвердите привязку в Mini App.\n\nПосле этого доступ Premium будет общим для связанных аккаунтов.',
+    a: 'Откройте профиль сайта, нажмите «Восстановить через Telegram» и подтвердите привязку в Mini App.\n\nПосле этого доступ Premium будет общим для связанных аккаунтов.',
   },
   {
     q: 'Как восстановить покупки?',
@@ -43,23 +42,11 @@ const FAQ_ITEMS: FaqItem[] = [
 function FaqRow({ item, open, onToggle }: { item: FaqItem; open: boolean; onToggle: () => void }) {
   const panelId = useId()
   return (
-    <div className={`profile-faq__item${open ? ' is-open' : ''}`}>
-      <button
-        type="button"
-        className="profile-faq__q"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          haptic('light')
-          onToggle()
-        }}
-      >
-        <span>{item.q}</span>
-        <span className="profile-faq__chev" aria-hidden>
-          {open ? '−' : '+'}
-        </span>
+    <div className="webHelpItem">
+      <button type="button" className="line" aria-expanded={open} aria-controls={panelId} onClick={() => { haptic('light'); onToggle() }}>
+        <span>{item.q}</span>{open ? <Minus aria-hidden/> : <Plus aria-hidden/>}
       </button>
-      <div id={panelId} className="profile-faq__a" hidden={!open}>
+      <div id={panelId} className="webHelpAnswer" hidden={!open}>
         {item.a.split('\n\n').map((p) => (
           <p key={p.slice(0, 24)}>{p}</p>
         ))}
@@ -80,10 +67,8 @@ export default function ProfileFaq() {
 
   return (
     <section className="profile-faq" id="profile-faq" aria-labelledby="profile-faq-title">
-      <h2 className="profile-menu__title" id="profile-faq-title">
-        Частые вопросы
-      </h2>
-      <div className="profile-menu__panel profile-faq__panel">
+      <h3 id="profile-faq-title">Частые вопросы</h3>
+      <div className="webHelpList">
         {FAQ_ITEMS.map((item, idx) => (
           <FaqRow
             key={item.q}
@@ -93,15 +78,7 @@ export default function ProfileFaq() {
           />
         ))}
       </div>
-      <a
-        className="profile-faq__support"
-        href={GNH_OPERATOR.supportUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => haptic('light')}
-      >
-        Не нашли ответ? Напишите нам
-      </a>
+
     </section>
   )
 }

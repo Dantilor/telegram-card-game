@@ -1,0 +1,31 @@
+.gnh .webPersona { padding-bottom: 32px; }
+.gnh .webPersona.still .profileArt * { animation: none !important; transition: none !important; }
+.gnh .profile .line { width: 100%; text-align: left; }
+.gnh .profile .line > span { min-width: 0; overflow-wrap: anywhere; }
+.gnh .profile .line > svg { flex: none; }
+.gnh .profile .line:disabled { opacity: .6; }
+.gnh .profile .line.danger { color: #983b58; }
+.gnh .webProfileToggle { width: 36px; height: 22px; background: #92879f; padding: 3px; border-radius: 100px; flex: none; margin-inline-start: auto; }
+.gnh .webProfileToggle::after { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; }
+.gnh .webProfileToggle.on { background: #7136c8; }
+.gnh .webProfileToggle.on::after { transform: translateX(14px); }
+.gnh .profileDeviceList .deviceAction { margin-left: auto; border-radius: 12px; padding: 6px 12px; color: #6930ab; background: #eee5fa; }
+.gnh .profile :is(.profile-consents__block--framed, .profile-faq__panel) { margin: 15px 0; background: transparent; color: #302142; border: 0; box-shadow: none; }
+.gnh .profile .profile-faq { width: 100%; padding: 0; }
+.gnh .profile :is(.profile-faq__q,.profile-faq__a,.profile-menu__title,.profile-pass__tg-restore p) { color: #39294d; }
+.gnh .profile .profile-faq__support,.gnh .profile :is(.profile-faq__chev,.profile-faq__q:hover) { color: #6930ab; }
+.gnh .profile .profile-pass__tg-restore { padding: 14px; border-radius: 14px; background: #f0e5ff; border: 1px solid #d5c1ef; }
+.gnh .webProfileForm,.gnh .webCodeForm { display: grid; gap: 12px; }
+.gnh .webProfileForm .note { margin: 0; }
+.gnh .webProfileForm label { margin: 0; }
+.gnh .webProfileSheet { max-height: min(85dvh,780px); overflow: auto; overscroll-behavior: contain; }
+.gnh .webProfileSheet input { width: 100%; min-width: 0; }
+.gnh .webProfileSheet .choices img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+.gnh .profile .lines .note { color: #614f71; margin: 10px 0; }
+.gnh .profile .deviceLine { align-items: center; flex-wrap: wrap; }
+.gnh .profile .deviceLine small { display: block; }
+.gnh .profile .webHelpItem + .webHelpItem { border-top: 1px solid var(--rule); }
+.gnh .profile .webHelpItem button { border: 0; justify-content: space-between; }
+.gnh .profile .webHelpAnswer p { margin: 0 0 14px; color: #543f65; }
+.gnh .profile .lines :is(.profile-consents__block--framed,.profile-menu__panel) { color: var(--gn-ink); background: #f7f1fc; border: 1px solid var(--gn-line); border-radius: 16px; padding: 14px; box-shadow: none; }
+.gnh .profile .lines .profile-consents__actions button { border: 1px solid var(--gn-line); border-radius: 12px; color: #55316d; background: #fff; }

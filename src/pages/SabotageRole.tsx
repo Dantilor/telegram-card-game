@@ -1,3 +1,5 @@
+import { isWebShell } from "../config/shell"
+import { WorkshopPin } from "../web-design/WorkshopPin"
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSabotageGame } from '../games/sabotage/SabotageGameContext'
@@ -88,7 +90,7 @@ function SabotageRole() {
         ) : (
           <div className={`sabotage-role__reveal ${isSaboteur ? 'sabotage-role__reveal--saboteur' : ''}`}>
             <p className="sabotage-role__player-name">Игрок: {player.name}</p>
-            <span className="sabotage-role__emoji" aria-hidden>{isSaboteur ? '😈' : '👤'}</span>
+            <span className="sabotage-role__emoji" aria-hidden>{isWebShell() ? <WorkshopPin saboteur={isSaboteur}/> : (isSaboteur ? '😈' : '👤')}</span>
             <h2 className="sabotage-role__role">{ROLE_LABELS[player.role]}</h2>
             {isSaboteur && (
               <p className="sabotage-role__hint-text">Мешай аккуратно: сомневайся, отвлекай, усложняй</p>

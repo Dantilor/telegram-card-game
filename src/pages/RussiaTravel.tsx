@@ -1,3 +1,6 @@
+import { isWebShell } from "../config/shell"
+import { Building2, Compass, Landmark, Map as MapIcon, MapPin, Route, ScrollText, Trees, type LucideIcon } from "lucide-react"
+import { ActionGlyph } from "../web-design/ActionGlyph"
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
@@ -15,6 +18,14 @@ import GamesPageHeader from '../components/GamesPageHeader'
 import PremiumOverlay from '../components/PremiumOverlay'
 import '../styles/GamePageShell.css'
 import './RussiaTravel.css'
+
+const routeIcons: Record<string, LucideIcon> = {
+  cities: Building2,
+  landmarks: Landmark,
+  'hidden-russia': Trees,
+  'true-or-myth': ScrollText,
+  'dream-route': Route,
+}
 
 const DECK_EMOJI: Record<string, string> = {
   cities: '🏙️',
@@ -52,7 +63,7 @@ export default function RussiaTravel() {
       <div className="rt-page__hero rt-travel-card">
         <div className="rt-page__hero-body">
           <span className="rt-page__hero-icon" aria-hidden>
-            🧭
+            {isWebShell() ? <ActionGlyph icon={Compass} size={32} tone="gold"/> : "🧭"}
           </span>
           <p className="rt-page__hero-text">
             Выберите маршрут — угадывайте города, открывайте места и спорьте о фактах вместе с
@@ -64,7 +75,7 @@ export default function RussiaTravel() {
 
       <section className="game-page__section rt-page__section">
         <h2 className="game-page__section-title rt-page__section-title">
-          <span className="rt-deco rt-deco--star" aria-hidden />
+          {isWebShell() ? <ActionGlyph icon={MapIcon} size={19} tone="gold"/> : <span className="rt-deco rt-deco--star" aria-hidden />}
           Маршруты
         </h2>
         <ul className="rt-page__decks">
@@ -82,7 +93,7 @@ export default function RussiaTravel() {
                   <span className="rt-route-line rt-page__deck-route" aria-hidden />
                   <div className="rt-page__deck-top">
                     <span className="rt-page__deck-emoji" aria-hidden>
-                      {DECK_EMOJI[deck.id] ?? '📍'}
+                      {isWebShell() ? <ActionGlyph icon={routeIcons[deck.id] ?? MapPin} size={30} tone="pine"/> : (DECK_EMOJI[deck.id] ?? '📍')}
                     </span>
                     <div className="rt-page__deck-head">
                       <h3 className="rt-page__deck-title">{deck.title}</h3>

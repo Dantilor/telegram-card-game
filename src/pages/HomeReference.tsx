@@ -15,6 +15,7 @@ import { Modes, ComicInvite } from '../web-design/Front'
 import { Start } from '../web-design/Start'
 import { InkHeading } from '../web-design/InkHeading'
 import { Offer } from '../web-design/Offer'
+import { useGamePreview } from '../web-design/useGamePreview'
 import { ArtCard, DrawDialog } from '../web-design/DesignCatalog'
 import { artKeys } from '../web-design/data'
 
@@ -72,9 +73,11 @@ export default function HomeReference(props: Props) {
     else if (id === 'adult') setAdultOpen(true)
     else navigate('/mode/' + id)
   }
+  const { inspect, preview } = useGamePreview(game => props.onPick('/' + game.id))
   const pick = (index: number) => {
     setDrawing(false)
-    props.onPick('/' + artKeys[index])
+    const game = getGameById(artKeys[index])
+    if (game) inspect(game)
   }
   return <DesignFrame>
     <Start catalog={() => {
@@ -88,7 +91,7 @@ export default function HomeReference(props: Props) {
       {props.showPremium && <Offer label={props.plansLoading ? 'Проверяем…' : props.plansPriceLabel} open={props.onPremium}/>}
       <section className="shelf"><div className="heading"><InkHeading kind="fresh"/><Link className="link" to="/games">Весь каталог</Link></div>
         <div className="games rail">{['who-is-who','russia-travel','infected','sled'].map(key =>
-          <ArtCard key={key} game={getGameById(key)!} premium={isPremium} open={() => props.onPick('/'+key)}/>
+          <ArtCard key={key} game={getGameById(key)!} premium={isPremium} open={() => inspect(getGameById(key)!)}/>
         )}</div>
       </section>
       <ComicInvite comics={() => navigate('/comics')}/>
@@ -96,6 +99,7 @@ export default function HomeReference(props: Props) {
       <HomeCommunitySection/>
     </div>
     <WebSiteFooter/>
+    {preview}
     {drawing && <DrawDialog pool={artKeys.map((_, i) => i)} close={() => setDrawing(false)} select={pick}/>}
     {adultOpen && <Suspense fallback={null}><AdultConfirmModal isOpen onConfirm={() => {
       setAdultOpen(false)

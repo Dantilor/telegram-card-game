@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { isWebShell } from '../config/shell'
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useMafiaGame } from '../games/mafia/MafiaGameContext'
 import { ROLE_LABELS, type Role } from '../games/mafia/types'
@@ -66,7 +67,11 @@ function useHoldReveal(onComplete: () => void, holdMs: number) {
   return { progress, start, cancel }
 }
 
+const NightSeal = lazy(() => import('../web-design/NightSeal'))
+const WebPortrait = lazy(() => import('../web-design/MafiaPortrait'))
+
 function MafiaRoles() {
+  const web = isWebShell()
   const navigate = useNavigate()
   const { state, dispatch } = useMafiaGame()
   const [roleRevealed, setRoleRevealed] = useState(false)
@@ -204,6 +209,7 @@ function MafiaRoles() {
     ? (player.civilianImageIndex === 1 ? IMAGES.mafiaCivilian2.png : IMAGES.mafiaCivilian1.png)
     : null
 
+  const showRole = !web || (roleRevealed && !roleDimmed && !passing && !startingRound)
   const progressPct = ((playerIndex + (roleRevealed ? 1 : 0)) / state.players.length) * 100
 
   return (
@@ -237,7 +243,7 @@ function MafiaRoles() {
       </div>
 
       <div
-        className={`mafia-roles__card mafia-page__panel mafia-page__panel--glow-a mafia-roles__card--${player.role}${roleRevealed ? ' mafia-roles__card--revealed' : ''}${swapAnim ? ' mafia-roles__card--swap' : ''}`}
+        className={`mafia-roles__card mafia-page__panel mafia-page__panel--glow-a mafia-roles__card--${showRole ? player.role : 'sealed'}${roleRevealed ? ' mafia-roles__card--revealed' : ''}${swapAnim ? ' mafia-roles__card--swap' : ''}`}
       >
         <div className="mafia-roles__card-shimmer" aria-hidden />
 
@@ -246,7 +252,7 @@ function MafiaRoles() {
             <div className="mafia-roles__face mafia-roles__face--front">
               <p className="mafia-roles__player-name">{player.name}</p>
               <div className="mafia-roles__sealed">
-                <span className="mafia-roles__sealed-icon" aria-hidden>🃏</span>
+                {web ? <Suspense fallback={null}><NightSeal/></Suspense> : <span className="mafia-roles__sealed-icon" aria-hidden>🃏</span>}
                 <p className="mafia-roles__sealed-title">Секретная карта</p>
                 <p className="mafia-roles__sealed-text">
                   Только для глаз {player.name.split(' ')[0] || 'игрока'}.
@@ -289,7 +295,7 @@ function MafiaRoles() {
             </div>
 
             <div className="mafia-roles__face mafia-roles__face--back">
-              <div
+              {showRole ? <div
                 className={`mafia-roles__reveal ${roleDimmed ? 'mafia-roles__reveal--dimmed' : ''} ${
                   roleRevealed ? 'mafia-roles__reveal--glow' : ''
                 }`}
@@ -299,7 +305,7 @@ function MafiaRoles() {
                 <p className="mafia-roles__role-hint">{roleHint}</p>
 
                 <div className="mafia-roles__portrait">
-                  {isDoctor ? (
+                  {web ? <Suspense fallback={null}><WebPortrait role={player.role} variant={player.civilianImageIndex}/></Suspense> : isDoctor ? (
                     <img src={IMAGES.mafiaDoctor.png} alt="" className="mafia-roles__role-img" decoding="async" loading="eager" />
                   ) : isMafia ? (
                     <img src={IMAGES.mafiaRole.png} alt="" className="mafia-roles__role-img" decoding="async" loading="eager" />
@@ -324,7 +330,7 @@ function MafiaRoles() {
                 {roleDimmed && (
                   <p className="mafia-roles__dimmed-hint">Роль скрыта. Можно передать телефон.</p>
                 )}
-              </div>
+              </div> : roleDimmed ? <p className="mafia-roles__dimmed-hint">Роль скрыта. Можно передать телефон.</p> : null}
             </div>
           </div>
         </div>

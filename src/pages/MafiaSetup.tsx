@@ -14,6 +14,8 @@ import MafiaPageNav from '../components/MafiaPageNav'
 import GamesPageHeader from '../components/GamesPageHeader'
 import PremiumOverlay from '../components/PremiumOverlay'
 import { useGameStartGate } from '../hooks/useGameStartGate'
+import { isWebShell } from '../config/shell'
+import webHostPortrait from '../web-design/mafia/mafia_host.webp'
 import { IMAGES } from '../assets/images'
 import './MafiaSetup.css'
 
@@ -119,7 +121,7 @@ function MafiaSetup() {
           <p className="mafia-setup__section-note">Не играет — ведёт игру</p>
         </div>
         <div className="mafia-setup__host">
-          <img src={IMAGES.mafiaHost.png} alt="" className="mafia-setup__host-thumb" decoding="async" loading="eager" />
+          <img src={isWebShell() ? webHostPortrait : IMAGES.mafiaHost.png} alt="" className="mafia-setup__host-thumb" decoding="async" loading="eager" />
           <input
             type="text"
             className="mafia-page__input mafia-setup__host-input"

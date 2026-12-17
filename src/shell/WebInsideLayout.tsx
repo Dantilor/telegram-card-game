@@ -1,10 +1,20 @@
-﻿import { Outlet } from 'react-router-dom'
+﻿import { lazy, Suspense } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { isWebShell } from '../config/shell'
 import GnhInsideFrame from '../pages/gnh-inside/GnhInsideFrame'
 
+const Interior = lazy(() => import('../web-design/Interior'))
+const designRoutes = new Set([
+  'premium', 'wheel', 'games', 'game', 'comics', 'decks', 'favorites', 'mode', 'card', 'play', 'profile', 'login',
+  'recover', 'email', 'link-web', 'alias', 'activity', 'quiz', 'mafia', 'sabotage', 'truth-dare',
+  'who-is-who', 'phrase-translator', 'freebie-trash', 'russia-travel',
+])
+
 /** WEB interiors get the GNH chrome; Mini App stays as-is. */
 export default function WebInsideLayout() {
+  const { pathname } = useLocation()
   if (!isWebShell()) return <Outlet />
+  if (designRoutes.has(pathname.split('/')[1])) return <Suspense fallback={null}><Interior/></Suspense>
   return (
     <GnhInsideFrame>
       <Outlet />

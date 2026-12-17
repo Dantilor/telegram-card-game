@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GAMES } from '../data/games'
-import { PRELOAD_GAMES_CATALOG_URLS, RESPONSIVE_ARTWORK } from '../assets/images'
+import { RESPONSIVE_ARTWORK } from '../assets/images'
 import { useBack } from '../hooks/useBack'
 import { requestFullscreenOnUserGesture } from '../lib/telegramTheme'
 import { usePremium } from '../contexts/PremiumContext'
 import { isWebShell } from '../config/shell'
 import {
   filterWebCatalogGames,
-  isWebCatalogFilterActive,
   readStoredWebCatalogCategory,
   storeWebCatalogCategory,
   type WebCatalogCategoryId,
@@ -16,18 +15,18 @@ import {
 import { isGameLocked } from '../utils/access'
 import { hapticSelection } from '../utils/haptics'
 import { scheduleIdleImports, scheduleWhenIdle } from '../utils/scheduleWhenIdle'
-import { preloadImages } from '../utils/preloadImages'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import HeroGameCard from '../components/HeroGameCard'
 import GamesGrid from '../components/GamesGrid'
 import GamesPageHeader from '../components/GamesPageHeader'
 import CatalogTabs from '../components/CatalogTabs'
-import WebCatalogFilters from '../components/WebCatalogFilters'
 import SmartImage from '../components/SmartImage'
 import { formatGameTags } from '../utils/gameTags'
 import { unlockEveningCollectionMusicFromGesture } from '../games/evening-under-the-tree/eveningCollectionMusic'
 import './Games.css'
+
+const WebCatalog = lazy(() => import('../web-design/WebCatalog'))
 
 const HERO_GAME_ID = 'card'
 const EVENING_HERO_GAME_ID = 'evening-under-the-tree'
@@ -67,13 +66,9 @@ function Games() {
   const [category, setCategory] = useState<WebCatalogCategoryId>(() =>
     webShell ? readStoredWebCatalogCategory() : 'all'
   )
-  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     if (!isWebShell()) return
-    // First-row covers only — full catalog preload starved 3G and caused scroll jank.
-    preloadImages(PRELOAD_GAMES_CATALOG_URLS.slice(0, 8))
-
     // Warm only high-traffic next hops; the rest load on navigation/hover.
     const cancelWarm = scheduleIdleImports(
       [
@@ -101,22 +96,9 @@ function Games() {
     storeWebCatalogCategory(id)
   }, [])
 
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value)
-  }, [])
-
-  const handleResetFilters = useCallback(() => {
-    setCategory('all')
-    storeWebCatalogCategory('all')
-    setSearchQuery('')
-  }, [])
-
-  const filterActive = webShell && isWebCatalogFilterActive(category, searchQuery)
-
-  const visibleGames = useMemo(() => {
-    if (!webShell || !filterActive) return GAMES
-    return filterWebCatalogGames(GAMES, category, searchQuery)
-  }, [webShell, filterActive, category, searchQuery])
+  const visibleGames = useMemo(() =>
+    webShell ? filterWebCatalogGames(GAMES, category, '') : GAMES,
+  [webShell, category])
 
   const visibleIds = useMemo(() => new Set(visibleGames.map((g) => g.id)), [visibleGames])
 
@@ -129,7 +111,6 @@ function Games() {
   const otherGames = visibleGames.filter((g) => !GRID_EXCLUDED_GAME_IDS.has(g.id))
 
   const showTopHeroes = Boolean(eveningHeroGame || heroGame)
-  const showEmpty = webShell && filterActive && visibleGames.length === 0
 
   const getGameRoute = (game: (typeof GAMES)[0]) => {
     if (game.id === 'card') return '/card'
@@ -224,6 +205,16 @@ function Games() {
     )
   }
 
+  if (webShell) return <Suspense fallback={null}>
+    <WebCatalog games={visibleGames} category={category} premium={isPremium} changeCategory={handleCategoryChange}
+      open={game => {
+        hapticSelection()
+        if (game.id === 'card') requestFullscreenOnUserGesture()
+        if (game.id === EVENING_HERO_GAME_ID) unlockEveningCollectionMusicFromGesture()
+        navigate(getGameRoute(game))
+      }}/>
+  </Suspense>
+
   return (
     <div className="games-page">
       <div className="games-page__top">
@@ -231,75 +222,32 @@ function Games() {
         <BackButton onClick={handleBack} className="games-page__nav-btn games-page__back" />
       </div>
       <GamesPageHeader tagline="что запускаем сегодня?" />
-      {webShell ? (
-        <div className="games-catalog-toolbar">
-          <CatalogTabs active="games" />
-          <WebCatalogFilters
-            category={category}
-            searchQuery={searchQuery}
-            onCategoryChange={handleCategoryChange}
-            onSearchChange={handleSearchChange}
-            resultCount={visibleGames.length}
-            filterActive={Boolean(filterActive)}
-          />
+      <CatalogTabs active="games" />
+      {showTopHeroes ? (
+        <div className="games-heroes games-heroes--top">
+          {eveningHeroGame && (
+            <HeroGameCard
+              game={eveningHeroGame}
+              isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
+              to="/evening-under-the-tree"
+              badge="3 ИГРЫ"
+              badgeVariant="season"
+              imageFit="contain"
+              onNavigate={unlockEveningCollectionMusicFromGesture}
+            />
+          )}
+          {heroGame && (
+            <HeroGameCard
+              game={heroGame}
+              isLocked={isGameLocked(heroGame.id, isPremium)}
+              artwork={RESPONSIVE_ARTWORK.card}
+            />
+          )}
         </div>
-      ) : (
-        <CatalogTabs active="games" />
-      )}
-      {showEmpty ? (
-        <div className="web-catalog-empty" role="status">
-          <p className="web-catalog-empty__title">Ничего не найдено</p>
-          <p className="web-catalog-empty__text">
-            Попробуйте другой запрос или сбросьте категорию — каталог снова покажет все игры.
-          </p>
-          <button
-            type="button"
-            className="web-catalog-empty__reset"
-            onClick={() => {
-              hapticSelection()
-              handleResetFilters()
-            }}
-          >
-            Сбросить фильтры
-          </button>
-        </div>
-      ) : (
-        <>
-          {showTopHeroes ? (
-            <div className="games-heroes games-heroes--top">
-              {eveningHeroGame && (
-                <HeroGameCard
-                  game={eveningHeroGame}
-                  isLocked={isGameLocked(eveningHeroGame.id, isPremium)}
-                  to="/evening-under-the-tree"
-                  badge="3 ИГРЫ"
-                  badgeVariant="season"
-                  imageFit="contain"
-                  artwork={
-                    webShell
-                      ? {
-                          ...RESPONSIVE_ARTWORK['evening-under-the-tree'],
-                          mobileMaxWidth: 899,
-                        }
-                      : undefined
-                  }
-                  onNavigate={unlockEveningCollectionMusicFromGesture}
-                />
-              )}
-              {heroGame && (
-                <HeroGameCard
-                  game={heroGame}
-                  isLocked={isGameLocked(heroGame.id, isPremium)}
-                  artwork={RESPONSIVE_ARTWORK.card}
-                />
-              )}
-            </div>
-          ) : null}
-          {otherGames.length > 0 ? (
-            <GamesGrid games={otherGames} renderCard={renderGameCard} />
-          ) : null}
-        </>
-      )}
+      ) : null}
+      {otherGames.length > 0 ? (
+        <GamesGrid games={otherGames} renderCard={renderGameCard} />
+      ) : null}
     </div>
   )
 }

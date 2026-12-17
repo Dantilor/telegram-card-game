@@ -1,3 +1,4 @@
+import GameTopicIcon from '../../components/GameTopicIcon'
 import { useCallback, useMemo, useState } from 'react'
 import {
   FREEBIE_CATEGORIES,
@@ -212,7 +213,7 @@ export default function FreebieTrashGame() {
                     onClick={() => handleSelectCategory(category)}
                     aria-pressed={isSelected}
                   >
-                    <span className="ft__category-emoji" aria-hidden>{category.emoji}</span>
+                    <span className="ft__category-emoji" aria-hidden><GameTopicIcon topic={category.id} fallback={category.emoji}/></span>
                     <span className="ft__category-body">
                       <span className="ft__category-title game-page__category-title">{category.title}</span>
                       <span className="ft__category-sub">{category.subtitle}</span>

@@ -40,6 +40,7 @@ export type ExperienceOptions = {
   showHeader?: boolean;
   showFooter?: boolean;
   isPremium?: boolean | (() => boolean);
+  onPosterMount?: (element: HTMLElement | null) => void;
   onCheckout?: (plan: PremiumPlan, context: ReturnContext) => void | Promise<void>;
   onStartGame?: (gameId: string) => void | Promise<void>;
   onNeedPremium?: (gameId: string) => void;

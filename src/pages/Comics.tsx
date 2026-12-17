@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { isWebShell } from '../config/shell'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
 import { usePremium } from '../contexts/PremiumContext'
@@ -15,6 +16,8 @@ import SmartImage from '../components/SmartImage'
 import './Games.css'
 import './Comics.css'
 
+const ComicsLibrary = lazy(() => import('../web-design/ComicsLibrary'))
+
 function Comics() {
   const navigate = useNavigate()
   const handleBack = useBack('/')
@@ -29,6 +32,11 @@ function Comics() {
     }
     navigate(`/comics/${seriesId}`)
   }
+
+  if (isWebShell()) return <>
+    <Suspense fallback={null}><ComicsLibrary premium={isPremium} open={handleSeriesClick}/></Suspense>
+    <PremiumOverlay isOpen={premiumOverlayOpen} onClose={() => setPremiumOverlayOpen(false)}/>
+  </>
 
   return (
     <div className="games-page comics-page">

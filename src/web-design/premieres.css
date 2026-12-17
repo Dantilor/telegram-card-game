@@ -1,0 +1,630 @@
+.gnh .libraryBar {
+  background: #dfd3f6;
+  box-shadow: inset 0 1px 3px #55348512;
+  padding: 5px;
+  max-width: 490px;
+}
+.gnh .libraryBar a {
+  min-height: 49px;
+  gap: 10px;
+  font-weight: 800;
+}
+.gnh .libraryBar a[aria-current="page"] {
+  background: linear-gradient(140deg, #452679, #301950);
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 3px 6px #36136436;
+}
+.gnh .libraryBar .libraryIcon {
+  width: 36px;
+  height: 32px;
+  stroke-width: 2.6;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px #35164e30);
+  transition: transform 0.32s cubic-bezier(0.15, 0.55, 0.3, 1.65);
+}
+.gnh .libraryBar a[aria-current="page"] .libraryIcon {
+  filter: drop-shadow(0 1px 0 #e7deffb0) drop-shadow(0 1px 5px #0002);
+}
+@media (hover: hover) {
+  .gnh .libraryBar a:hover .pad {
+    transform: translateY(-2px) rotate(13deg);
+  }
+  .gnh .libraryBar a:hover .volume {
+    transform: translateY(-2px) rotate(-13deg);
+  }
+}
+.gnh .premieres {
+  --accent: #ffcf77;
+  --thumb: clamp(64px, 6.45vw, 82px);
+  --inset: clamp(28px, 4.1vw, 56px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(330px, 29vw, 402px);
+  padding: 36px var(--inset);
+  margin: 0 0 32px;
+  overflow: hidden;
+  border: 2px solid #27193d;
+  border-radius: 27px;
+  box-shadow:
+    0 5px #27193d,
+    0 14px 28px -17px #35166d71;
+  background: #101923;
+  color: #fff;
+  touch-action: pan-y pinch-zoom;
+}
+.gnh .premieres.masquerade {
+  --accent: #ffe194;
+}
+.gnh .premieres.winter {
+  --accent: #adf2ff;
+}
+.gnh .reelScene {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.66s ease-in-out;
+  pointer-events: none;
+}
+.gnh .reelScene.showing {
+  opacity: 1;
+  z-index: -2;
+}
+.gnh .reelScene img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 53%;
+  transform: scale(1.055);
+  transform-origin: 75% 42%;
+  transition: transform 1.15s ease;
+}
+.gnh .reelScene.showing img {
+  transform: scale(1);
+}
+.gnh .reelScene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #05111ef2 0%, #05122199 33%, transparent 65%),
+    linear-gradient(0deg, #060717af, transparent 37%);
+}
+.gnh .reelScene.masquerade {
+  background: #092521;
+}
+.gnh .reelScene.winter {
+  background: #07192d;
+}
+.gnh .reelScene:is(.masquerade, .winter) img {
+  width: 67%;
+  object-position: 48% 46%;
+  mask-image: linear-gradient(90deg, transparent, #000 32%);
+}
+.gnh .reelScene.masquerade img {
+  width: 64%;
+  object-position: 55% 43%;
+}
+.gnh .reelScene.masquerade:after {
+  background:
+    linear-gradient(90deg, #061d1f99, #051b1bb0 31%, transparent 61%),
+    linear-gradient(0deg, #031917da, transparent 38%);
+}
+.gnh .atmosphere {
+  position: absolute;
+  inset: 0 0 0 39%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.gnh .atmosphere i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  color: #ffb044;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+  opacity: 0;
+  animation: driftEmbers 6s ease-in infinite;
+}
+.gnh .atmosphere i:nth-child(3n) {
+  scale: 0.6;
+}
+.gnh .atmosphere i:nth-child(5n) {
+  scale: 1.55;
+  filter: blur(0.5px);
+}
+.gnh .atmosphere.masquerade i {
+  color: #ffd05c;
+  width: 5px;
+  height: 8px;
+  box-shadow: none;
+  border-radius: 1px;
+  animation-name: fallFoil;
+}
+.gnh .atmosphere.winter i {
+  color: #fff;
+  animation-name: fallSnow;
+  animation-timing-function: linear;
+}
+.gnh .atmosphere.winter i:nth-child(2n) {
+  animation-direction: reverse;
+  animation-name: fallSnowRight;
+}
+.gnh .atmosphere.winter:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 29% 42% at 63% 51%,
+    #ffc56455,
+    transparent
+  );
+  mix-blend-mode: screen;
+  animation: hearth 3.8s ease-in-out infinite alternate;
+}
+@keyframes hearth {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.72;
+  }
+}
+@keyframes driftEmbers {
+  0% {
+    transform: translate(-20px, 90px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -42px);
+  }
+}
+@keyframes fallFoil {
+  0% {
+    transform: translate(12px, -135px) rotate(18deg);
+  }
+  34% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-45px, 105px) rotate(266deg) rotateY(500deg);
+  }
+}
+@keyframes fallSnow {
+  0% {
+    transform: translate(22px, -140px);
+  }
+  32%,
+  62% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-28px, 140px);
+  }
+}
+@keyframes fallSnowRight {
+  0% {
+    transform: translate(18px, 147px);
+  }
+  32%,
+  62% {
+    opacity: 0.64;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-24px, -140px);
+  }
+}
+.gnh .reelCopy {
+  max-width: 60%;
+  text-shadow: 0 2px 12px #08071866;
+}
+.gnh .releaseLabel {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.146em;
+  font-size: 0.82rem;
+  font-weight: 840;
+}
+.gnh .releaseLabel svg {
+  height: 17px;
+  width: 17px;
+}
+.gnh .releaseLabel i {
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.63;
+}
+.gnh .releaseLabel span {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.gnh .releaseLabel b {
+  font-weight: 620;
+  color: #fffc;
+}
+.gnh .releaseInfo {
+  animation: letterArrival 0.52s cubic-bezier(0.15, 0.68, 0.26, 1) both;
+}
+@keyframes letterArrival {
+  from {
+    opacity: 0;
+    transform: translate(0, 9px);
+  }
+}
+.gnh .reelCopy h2 {
+  font-size: clamp(2rem, 3.55vw, 3.28rem);
+  font-weight: 770;
+  letter-spacing: -0.043em;
+  margin: 14px 0;
+  line-height: 1.12;
+}
+.gnh .premieres:not(.shelter) h2 {
+  font-size: clamp(1.7rem, 2.95vw, 2.85rem);
+}
+.gnh .reelCopy p {
+  color: #f8f6ff;
+  text-shadow: 0 1px 5px #020415;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(0.88rem, 1.22vw, 1.04rem);
+  font-weight: 630;
+}
+.gnh .reelCopy p i {
+  background: var(--accent);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  margin: 0 1px;
+}
+.gnh .reelCopy .actions {
+  margin-top: 24px;
+  gap: 11px;
+}
+.gnh .reelCopy .primary {
+  color: #201730;
+  background: white;
+  border: 1px solid #fffd;
+  border-radius: 15px;
+  min-height: 49px;
+  box-shadow:
+    0 3px 0 #c9c4da,
+    0 5px 16px #0e0e253d;
+}
+.gnh .reelCopy .heart,
+.gnh .reelToggle,
+.gnh .stepGame {
+  color: white;
+  border: 1.35px solid #ffffff95;
+  background: #0b0f21a3;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 1px #ffffff38,
+    0 3px 9px #08081d33;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.gnh .reelCopy .heart {
+  border-radius: 15px;
+  width: 49px;
+  height: 49px;
+}
+.gnh .reelCopy .heart svg {
+  width: 23px;
+  height: 23px;
+}
+.gnh .reelToggle {
+  position: absolute;
+  right: 19px;
+  top: 17px;
+  width: 36px;
+  height: 36px;
+  border-color: #fff7;
+}
+.gnh .reelToggle:after,
+.gnh .stepGame:after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.gnh .reelToggle svg {
+  width: 15px;
+  height: 15px;
+}
+.gnh .reelControls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: absolute;
+  bottom: 25px;
+  right: clamp(22px, 2.5vw, 36px);
+}
+.gnh .reelFrames {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.gnh .stepGame {
+  width: 42px;
+  height: 42px;
+  position: relative;
+  background: linear-gradient(160deg, #ffffff, #f0e9fb);
+  color: #211733;
+  border-color: #fff;
+  box-shadow:
+    inset 0 -2px 1px #d5c9e6,
+    0 3px 9px #0706114a;
+}
+.gnh .stepGame svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.45;
+  transition: transform 0.25s ease;
+}
+.gnh .reelFrame {
+  width: var(--thumb);
+  aspect-ratio: 8/5;
+  position: relative;
+  border-radius: 14% / 22%;
+  background: #0c0b10cc;
+  box-shadow:
+    0 0 0 1px #fff6,
+    0 4px 12px #07071561;
+  padding: 0;
+  transition:
+    transform 0.32s ease,
+    box-shadow 0.22s;
+}
+.gnh .reelFrame:before {
+  content: "";
+  position: absolute;
+  inset: -5px -2px;
+}
+.gnh .reelFrame img {
+  border-radius: inherit;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.74;
+  transition: opacity 0.26s;
+}
+.gnh .reelFrame[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 1.5px #171125e8,
+    0 5px 16px #0a031f70;
+  transform: translateY(-3px);
+}
+.gnh .reelFrame[aria-pressed="true"] img,
+.gnh .reelFrame:hover img {
+  opacity: 1;
+}
+.gnh .reelFrame .edgeTrace {
+  position: absolute;
+  overflow: visible;
+  top: -6%;
+  left: -4%;
+  width: 108%;
+  height: 112%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.75;
+  filter: drop-shadow(0 0 3px #21123788);
+}
+.gnh .edgeTrace rect:first-child {
+  stroke: white;
+  stroke-opacity: 0.59;
+}
+.gnh .traceTime {
+  stroke-width: 3.35;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: traceRelease 8s linear both;
+}
+@keyframes traceRelease {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gnh .premieres[data-stopped="true"] :is(.traceTime, .atmosphere i) {
+  animation-play-state: paused;
+}
+.gnh .premieres[data-stopped="true"] .atmosphere:after {
+  animation-play-state: paused;
+}
+.gnh .premieres :focus-visible {
+  outline: 3px solid #ffda7c;
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .gnh .reelFrame:hover {
+    transform: translateY(-4px);
+  }
+  .gnh .stepGame:hover {
+    background: #fff;
+    transform: scale(1.07);
+  }
+  .gnh .stepGame:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+  .gnh .stepGame:last-child:hover svg {
+    transform: translateX(2px);
+  }
+  .gnh .reelToggle:hover,
+  .gnh .reelCopy .heart:hover {
+    background: #17112ade;
+  }
+}
+.gnh .stepGame:active {
+  transform: scale(0.94);
+}
+@media (max-width: 980px) {
+  .gnh .premieres {
+    --thumb: 60px;
+  }
+  .gnh .reelControls {
+    gap: 11px;
+  }
+  .gnh .reelFrames {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .gnh .premieres {
+    --thumb: clamp(47px, 15.2vw, 72px);
+    --inset: clamp(15px, 4.8vw, 28px);
+    align-items: end;
+    min-height: clamp(343px, 76vw, 399px);
+    padding: 98px var(--inset) 78px;
+    border-radius: 23px;
+    margin-bottom: 22px;
+  }
+  .gnh .reelCopy {
+    max-width: none;
+  }
+  .gnh .reelScene img,
+  .gnh .reelScene:is(.masquerade, .winter) img {
+    height: 78%;
+    width: 100%;
+    object-position: 89% 45%;
+    mask-image: linear-gradient(black 63%, transparent);
+  }
+  .gnh .reelScene.masquerade img {
+    object-position: 52% 38%;
+    height: 69%;
+  }
+  .gnh .reelScene.winter img {
+    object-position: 50% 32%;
+    height: 68%;
+  }
+  .gnh .premieres .reelScene:after {
+    background:
+      linear-gradient(0deg, #0d101de6 0%, #101324a6 38%, transparent 76%),
+      linear-gradient(90deg, #09102388, transparent 91%);
+  }
+  .gnh .atmosphere {
+    inset: 0 0 36%;
+    mask-image: none;
+  }
+  .gnh .releaseLabel {
+    font-size: 0.7rem;
+    gap: 7px;
+  }
+  .gnh .releaseLabel svg {
+    width: 14px;
+    height: 14px;
+  }
+  .gnh .premieres .reelCopy h2,
+  .gnh .premieres:not(.shelter) h2 {
+    font-size: clamp(1.27rem, 5.55vw, 1.95rem);
+    margin: 9px 0;
+  }
+  .gnh .reelCopy p {
+    font-size: clamp(0.73rem, 3.26vw, 0.91rem);
+    gap: 6px;
+  }
+  .gnh .reelCopy p svg {
+    height: 1.1em;
+    width: 1.1em;
+  }
+  .gnh .reelCopy .actions {
+    margin-top: 15px;
+  }
+  .gnh .reelCopy .primary {
+    min-height: 43px;
+    min-width: 122px;
+    font-size: 0.9rem;
+    flex: none;
+  }
+  .gnh .reelCopy .heart {
+    height: 43px;
+    width: 44px;
+    flex: none;
+  }
+  .gnh .reelToggle {
+    right: 13px;
+    top: 13px;
+    width: 34px;
+    height: 34px;
+  }
+  .gnh .reelControls {
+    inset: auto var(--inset) 16px;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .gnh .stepGame {
+    width: 38px;
+    height: 38px;
+  }
+  .gnh .reelFrames {
+    gap: clamp(7px, 2.3vw, 12px);
+  }
+  .gnh .reelFrame[aria-pressed="true"] {
+    transform: none;
+  }
+  .gnh .libraryBar a {
+    gap: 7px;
+    min-height: 44px;
+  }
+  .gnh .libraryBar .libraryIcon {
+    width: 31px;
+    height: 28px;
+  }
+  .gnh .catalog:has(.premieres) .heading {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .gnh .premieres {
+    --thumb: 14.5vw;
+    --inset: 12px;
+  }
+  .gnh .stepGame {
+    width: 35px;
+    height: 35px;
+  }
+  .gnh .reelControls {
+    gap: 5px;
+  }
+  .gnh .reelCopy p {
+    gap: 4px;
+    font-size: 0.7rem;
+  }
+  .gnh .libraryBar a {
+    gap: 5px;
+    font-size: 0.83rem;
+  }
+  .gnh .libraryBar .libraryIcon {
+    width: 28px;
+    height: 25px;
+  }
+}

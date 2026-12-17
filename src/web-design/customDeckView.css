@@ -1,0 +1,380 @@
+.gnh .cdv {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-block: clamp(16px, 2vw, 30px) 8px;
+  overflow-wrap: anywhere;
+}
+.gnh .cdv-titlebar,
+.gnh .cdv-kicker,
+.gnh .cdv-empty,
+.gnh .cdv-saved,
+.gnh .cdv-questions h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gnh .cdv-titlebar {
+  margin-bottom: clamp(16px, 2.1vw, 26px);
+}
+.gnh .cdv-titlebar h1 {
+  font-size: clamp(1.25rem, 3.8vw, 2.1rem);
+  letter-spacing: -0.043em;
+}
+.gnh .cdv-back {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--ink);
+  background: #fffcff;
+  border-radius: 14px;
+  border: 1px solid #d6c6ee;
+  box-shadow: 0 2px #d6c6ee;
+}
+.gnh .cdv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  align-items: start;
+  gap: clamp(18px, 2vw, 26px);
+}
+.gnh .cdv-art,
+.gnh .cdv-sheet {
+  min-width: 0;
+  border-radius: 25px;
+}
+.gnh .cdv-art {
+  margin: 0;
+  position: relative;
+  isolation: isolate;
+  background: #102922;
+  overflow: hidden;
+  color: #fffdf6;
+  box-shadow:
+    0 4px #0e1626,
+    0 12px 24px #2919451a;
+}
+.gnh .cdv-art img {
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.gnh .cdv-caption {
+  position: relative;
+  padding: 0 clamp(18px, 2.2vw, 28px) 25px;
+  margin-top: -30px;
+}
+.gnh .cdv-kicker {
+  gap: 7px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  font-weight: 840;
+  color: #ffd98e;
+}
+.gnh .cdv-art h2 {
+  margin-block: 10px;
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  letter-spacing: -0.043em;
+}
+.gnh .cdv-caption > span {
+  color: #dcf6e1;
+  display: block;
+  font-weight: 680;
+  font-size: 0.9375rem;
+}
+.gnh .cdv-sheet {
+  padding: clamp(20px, 2.5vw, 32px);
+  background: #fffefe;
+  border: 1px solid #d9cfe9;
+  box-shadow:
+    0 3px #d8cbea,
+    0 13px 36px #4331700c;
+}
+.gnh .cdv-fields label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.gnh .cdv-fields label + label {
+  margin-top: 16px;
+}
+.gnh .cdv-fields label span {
+  color: var(--sub);
+  font-weight: 620;
+  font-size: 0.8125rem;
+  margin-left: 4px;
+}
+.gnh .cdv-fields :is(input, textarea) {
+  display: block;
+  margin-top: 6px;
+}
+.gnh .cdv :is(input, textarea) {
+  font-weight: 580;
+  min-width: 0;
+  padding: 0 14px;
+  min-height: 50px;
+  border-radius: 13px;
+  border: 1px solid #d9cfe9;
+  background: #faf7fe;
+}
+.gnh .cdv :is(input, textarea):focus-visible {
+  outline: 3px solid #e6d5ff;
+  outline-offset: 0;
+  border-color: var(--purple);
+  background: white;
+}
+.gnh .cdv-questions {
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+.gnh .cdv-questions h2 {
+  font-size: clamp(1rem, 2vw, 1.1875rem);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.gnh .cdv-questions h2 span,
+.gnh .cdv-number {
+  display: grid;
+  place-items: center;
+  padding: 0 7px;
+  min-width: 27px;
+  min-height: 27px;
+  border-radius: 9px;
+  color: #5c26b0;
+  font:
+    800 0.8125rem/1 "Manrope Variable",
+    sans-serif;
+  background: #efe5ff;
+}
+.gnh .cdv-composer,
+.gnh .cdv-list li,
+.gnh .cdv-controls {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.gnh .cdv-add {
+  height: 48px;
+  padding-inline: 16px;
+  border: 1px solid #cab4ef;
+  background: #efe6ff;
+  color: #5721a6;
+  box-shadow: 0 2px #daccf1;
+  border-radius: 13px;
+  gap: 6px;
+}
+.gnh .cdv-add:disabled {
+  background: #f5f0fa;
+  color: #766989;
+  border-color: #e3daf0;
+  opacity: 1;
+  box-shadow: none;
+}
+.gnh .cdv-list {
+  list-style: none;
+  padding: 0;
+  margin: 13px 0 0;
+}
+.gnh .cdv-list li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: 6px;
+  min-height: 57px;
+  font-weight: 640;
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+.gnh .cdv-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.gnh .cdv-number {
+  background: #f6f1ff;
+}
+.gnh .cdv-remove {
+  width: 44px;
+  height: 44px;
+  color: #8a4161;
+  border-radius: 12px;
+  justify-self: end;
+}
+.gnh .cdv-empty,
+.gnh .cdv-saved {
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.gnh .cdv-empty {
+  margin-top: 16px;
+  background: #f8f4fd;
+}
+.gnh .cdv-empty p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.gnh .cdv-empty .stage-icon {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.7;
+}
+.gnh .cdv-saved {
+  background: #e2f6ee;
+  color: #155646;
+}
+.gnh .cdv-saved > svg {
+  width: 30px;
+  height: 30px;
+}
+.gnh .cdv-saved small {
+  color: #2e6354;
+}
+.gnh .cdv-description {
+  margin-top: 14px;
+}
+.gnh .cdv-controls {
+  margin-block: 22px 4px;
+  gap: 12px;
+}
+.gnh .cdv-controls :is(.primary, .glass) {
+  border: 1px solid #5720b7;
+  border-radius: 14px;
+  font-size: 1rem;
+  min-height: 50px;
+  padding: 11px 20px;
+  box-shadow: 0 3px #4f17a4;
+}
+.gnh .cdv-controls .glass {
+  border-color: #d6cae6;
+  box-shadow: 0 3px #e2d9ef;
+}
+.gnh .cdv-controls .primary:disabled {
+  opacity: 1;
+  box-shadow: 0 3px #d9cde9;
+  background: #efe9f9;
+  color: #766989;
+  border-color: #dfd3f0;
+}
+.gnh .cdv-controls button:active {
+  box-shadow: none;
+}
+.gnh .cdv-note {
+  text-align: center;
+  font-size: 0.8rem;
+  margin-top: 15px;
+}
+@media (hover: hover) {
+  .gnh .cdv-remove:hover {
+    background: #ffedf3;
+    color: #b11f4b;
+  }
+  .gnh .cdv-add:enabled:hover,
+  .gnh .cdv-back:hover {
+    background: #eaddff;
+    color: var(--plum);
+  }
+  .gnh .cdv-controls button:enabled:hover {
+    transform: translateY(-1px);
+  }
+}
+@media (max-width: 800px) {
+  .gnh .cdv {
+    max-width: 610px;
+  }
+  .gnh .cdv-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gnh .cdv-sheet,
+  .gnh .cdv-art {
+    border-radius: 20px;
+  }
+  .gnh .cdv-art {
+    display: flex;
+    align-items: center;
+    min-height: min(32vw, 155px);
+  }
+  .gnh .cdv-art img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    height: 100%;
+    width: auto;
+    max-width: 55%;
+    object-position: right center;
+    mask-image: linear-gradient(90deg, transparent 0%, black 32%);
+    object-fit: cover;
+  }
+  .gnh .cdv-caption {
+    width: 53%;
+    padding: 14px 0 14px clamp(14px, 4vw, 25px);
+    margin-top: 0;
+  }
+  .gnh .cdv-art h2 {
+    font-size: clamp(1rem, 4.6vw, 1.6rem);
+    margin-block: 6px;
+  }
+  .gnh .cdv-kicker {
+    font-size: clamp(0.53rem, 2.2vw, 0.675rem);
+    gap: 4px;
+    letter-spacing: 0.055em;
+  }
+  .gnh .cdv-caption > span {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 520px) {
+  .gnh .cdv-sheet {
+    padding: 17px 15px 20px;
+  }
+  .gnh .cdv-composer {
+    gap: 8px;
+  }
+  .gnh .cdv-add {
+    width: 48px;
+    padding: 0;
+  }
+  .gnh .cdv-add svg {
+    width: 23px;
+    height: 23px;
+  }
+  .gnh .cdv-add span {
+    display: none;
+  }
+  .gnh .cdv-list li {
+    gap: 7px;
+    font-size: 0.9rem;
+  }
+  .gnh .cdv-empty {
+    padding: 12px;
+  }
+  .gnh .cdv-list .cdv-remove {
+    margin-right: -5px;
+  }
+  .gnh .cdv-controls :is(.primary, .glass) {
+    padding: 10px 12px;
+    gap: 6px;
+    min-height: 48px;
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 355px) {
+  .gnh .cdv-controls {
+    gap: 8px;
+  }
+  .gnh .cdv-controls :is(.primary, .glass) {
+    font-size: 0.875rem;
+    padding-inline: 8px;
+  }
+  .gnh .cdv-caption {
+    width: 55%;
+  }
+}
+
+.gnh .cdv textarea {
+  font:
+    580 16px/1.45 "Manrope Variable",
+    system-ui;
+  width: 100%;
+  padding: 11px 14px;
+  resize: vertical;
+  min-height: 76px;
+  color: inherit;
+}

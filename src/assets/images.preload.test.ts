@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { HOME_PICK_THUMBS, PRELOAD_CRITICAL_URLS, PRELOAD_GAMES_CATALOG_URLS, PRELOAD_HOME_URLS } from './images'
@@ -29,7 +29,14 @@ describe('startup asset guards', () => {
     expect(telegramHome).not.toMatch(/mafia_shadows_hero\.png|infected_cover\.png/)
     expect(webHome).not.toMatch(/mafia_shadows_hero\.png|infected_cover\.png/)
     expect(telegramHome).toMatch(/optimized\/home-hero-/)
-    expect(webHome).toMatch(/optimized\/home-pick-/)
+    // The WEB portal has its own responsive WebP pair and lazy game covers.
+    const portal = source('src/web-design/Front.tsx')
+    for (const size of ['mobile', 'desktop']) {
+      const file = 'view-' + size + '.webp'
+      expect(portal).toContain(file)
+      expect(statSync(join(process.cwd(), 'src/web-design/art', file)).size).toBeLessThan(512 * 1024)
+    }
+    expect(source('src/web-design/Start.tsx')).toContain('loading="lazy"')
   })
 
   it('Premium banner and overlay use the compressed gem', () => {

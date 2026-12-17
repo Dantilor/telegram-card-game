@@ -96,15 +96,14 @@ export function mountGnhExperience(root, options = {}) {
       const cta = premiumOn
         ? (plan.days === null ? 'Продлить навсегда' : ('Продлить · ' + plan.days + ' дней'))
         : (plan.cta || 'Выбрать тариф');
-      return '<article class="' + classes.join(' ') + '" data-action="select-plan" data-plan="' + esc(plan.id) + '" role="button" tabindex="0" aria-pressed="' + (selected?'true':'false') + '">'
-        + (premiumOn && selected ? '<span class="gnh-plan-owned-badge">Premium активен</span>' : '')
-        + '<div class="gnh-plan-top"><div class="gnh-plan-mark"><span class="gnh-plan-icon">' + icon(plan.days===null?'diamond':plan.days===90?'spark':'moon') + '</span>' + (plan.badge ? '<span class="gnh-plan-badge">' + esc(plan.badge) + '</span>' : '') + '</div><h3>' + esc(plan.label) + '</h3><p>' + esc(plan.description) + '</p></div>'
-        + '<p class="gnh-price">' + esc(rub(plan.price)) + '</p>'
-        + '<p class="gnh-price-term">' + (plan.days===null?'одна покупка · без продлений':('за ' + plan.days + ' дней · без автопродления')) + '</p>'
-        + '<div class="gnh-saving">' + (saving ? ('<del>' + esc(rub(short.price * plan.days / short.days)) + '</del><span>Экономия ' + esc(rub(saving)) + '</span>') : (plan.days===null?'':(icon('heart') + ' Подойдёт, чтобы попробовать'))) + '</div>'
-        + '<ul class="gnh-plan-list"><li>' + icon('check') + 'Все Premium-игры и режимы</li><li>' + icon('check') + 'Гости играют бесплатно</li><li>' + icon('check') + 'Новые игры и обновления</li></ul>'
-        + '<button class="gnh-button ' + (plan.recommended || selected?'gnh-button-primary':'gnh-button-glass') + '" data-action="choose-plan" data-plan="' + esc(plan.id) + '">' + esc(cta) + '</button>'
-        + '<span class="gnh-plan-foot">Оплата через YooKassa</span></article>';
+      return `<article class="${classes.join(' ')}">
+        <button class="gnh-plan-choice" data-action="select-plan" data-plan="${esc(plan.id)}" aria-pressed="${selected}">
+          <span class="nightRadio">${selected ? icon('check') : ''}</span>
+          <span class="nightPeriod">${esc(plan.label)}<small>${saving ? 'Экономия ' + esc(rub(saving)) : esc(plan.description)}</small></span>
+          <span class="nightPrice">${esc(rub(plan.price))}</span>
+        </button>
+        <button class="nightCTA" data-action="choose-plan" data-plan="${esc(plan.id)}">${esc(cta)}</button>
+      </article>`;
     }).join('');
   }
 
@@ -122,13 +121,19 @@ export function mountGnhExperience(root, options = {}) {
 function premium() {
     const preferred = options.featuredGameIds ?? ['mafia-shadows','who-is-who','card','sled','russia-travel'];
     const ordered = [...new Set([...preferred.map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...catalog])];
-    const displayGames = ordered.slice(0,3);
     const featured = [...new Set([...['mafia-shadows','who-is-who','sled','russia-travel'].map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...ordered])].slice(0,4);
     return `<main class="gnh-main">
       ${state.result?`<div class="gnh-return-banner">${icon('wheel')}<span>Колесо выбрало: <b>${esc(state.result.title)}</b></span><button data-action="view-wheel">К результату</button></div>`:''}
-      <section class="gnh-premium-hero" aria-labelledby="${uid}-hero"><div class="gnh-hero-copy"><span class="gnh-eyebrow">${icon('diamond')} GAME NIGHT PREMIUM</span><h1 id="${uid}-hero">Один Premium.<br><span>Играют все.</span></h1><p class="gnh-hero-description">Лучшие игры для компании, пары и друзей.<br>Подписка нужна <strong>только ведущему</strong> —<br class="gnh-desktop-break"> остальные присоединяются бесплатно.</p><div class="gnh-hero-actions"><button class="gnh-button gnh-button-primary" data-action="scroll-plans">${icon('spark')}Выбрать тариф</button><button class="gnh-text-button" data-action="view-wheel">${icon('wheel')}Сначала выбрать игру</button></div><p class="gnh-hero-assurance">${icon('shield')}Без автопродления и скрытых списаний</p></div><div class="gnh-hero-visual" aria-label="Игры для всей компании"><div class="gnh-orbit gnh-orbit-one"></div><div class="gnh-orbit gnh-orbit-two"></div><span class="gnh-orbit-star">✦</span><div class="gnh-stack">${displayGames.map((game,i)=>`<div class="gnh-stack-card gnh-stack-card-${i}"><img src="${esc(game.image)}" alt="" width="1536" height="1024" fetchpriority="${i===1?'high':'auto'}"><div><span>GAME NIGHT</span><b>${esc(game.title)}</b></div></div>`).join('')}</div><div class="gnh-company-pill"><span class="gnh-avatar gnh-host">${icon('diamond')}</span><div><b>Ведущий с Premium</b><span>Одна подписка на всю компанию</span></div><div class="gnh-mini-avatars"><span>А</span><span>М</span><span>Д</span><span>+3</span></div></div><span class="gnh-visual-caption">Больше смеха. Больше историй. Больше вас.</span></div></section>
-      <div class="gnh-value-strip"><span>${icon('users')}Платит только ведущий</span><span>${icon('heart')}Друзья играют бесплатно</span><span>${icon('shield')}Без автопродления</span></div>
-      <section class="gnh-pricing gnh-section" id="${uid}-plans" aria-labelledby="${uid}-pricing-title"><div class="gnh-section-heading"><div><span class="gnh-eyebrow">ВАШ ПРОПУСК В ХОРОШИЙ ВЕЧЕР</span><h2 id="${uid}-pricing-title">Больше планов на вечер.<br><span>Один понятный тариф.</span></h2></div><p>Все Premium-возможности — в каждом тарифе.<br>Выберите, как долго хотите играть.</p></div><div class="gnh-plans">${planCards()}</div>${companyCostBlock()}</section>
+      <section class="nightPass phase-plans" id="${uid}-plans" aria-labelledby="${uid}-pricing-title">
+        <div class="gnh-reel-slot"></div>
+        <div class="nightPanel">
+          <h1 id="${uid}-pricing-title">GameNight Premium</h1>
+          <p class="nightLead">Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.</p>
+          <div class="gnh-plans nightOptions">${planCards()}</div>
+          ${companyCostBlock()}
+          <button class="link" data-action="view-wheel">${icon('wheel')}Колесо игр</button>
+        </div>
+      </section>
       <section class="gnh-section gnh-included" aria-labelledby="${uid}-included"><div class="gnh-section-heading"><div><span class="gnh-eyebrow">БОЛЬШЕ, ЧЕМ ОДНА ИГРА</span><h2 id="${uid}-included">Под настроение.<br><span>Под вашу компанию.</span></h2></div><p>Шумная вечеринка, свидание или домашний вечер.<br>Хорошая игра найдётся для каждого.</p></div><div class="gnh-game-showcase">${featured.map(game=>`<button class="gnh-showcase-card" data-action="preview-game" data-game="${esc(game.id)}"><div class="gnh-showcase-art"><img src="${esc(game.image)}" alt="" width="1536" height="1024" loading="lazy"><span>${icon('play')}</span></div><b>${esc(game.title)}</b><span>${esc(game.players[0])}–${esc(game.players[1])} игроков · ~${esc(game.minutes)} мин</span></button>`).join('')}</div><div class="gnh-benefit-row"><article>${icon('diamond')}<div><h3>Весь Premium-каталог</h3><p>Больше режимов, механик и историй в одном доступе.</p></div></article><article>${icon('spark')}<div><h3>Новые игры и обновления</h3><p>Возвращайтесь за новыми поводами собраться вместе.</p></div></article><article>${icon('heart')}<div><h3>Для пары и друзей</h3><p>Разговоры по душам, дружеский азарт и много смеха.</p></div></article></div></section>
       <section class="gnh-how gnh-section" aria-labelledby="${uid}-how"><div><span class="gnh-eyebrow">ТРИ ПРОСТЫХ ШАГА</span><h2 id="${uid}-how">От идеи до игры —<br><span>пара минут.</span></h2></div><ol><li><span>1</span><div><h3>Выберите тариф</h3><p>30 дней, 90 дней или одна покупка навсегда.</p></div></li><li><span>2</span><div><h3>Оплатите через YooKassa</h3><p>Доступ открывается после подтверждения успешной оплаты.</p></div></li><li><span>3</span><div><h3>Соберите своих</h3><p>Пригласите друзей. В онлайн-играх они входят по коду бесплатно.</p></div></li></ol></section>
       <section class="gnh-faq gnh-section" aria-labelledby="${uid}-faq"><div><span class="gnh-eyebrow">ВСЁ ПРОЗРАЧНО</span><h2 id="${uid}-faq">Остались <br><span>вопросы?</span></h2><p>Одна оплата, понятные условия.<br>Без неожиданных продлений.</p></div><div class="gnh-faq-list">${[
@@ -145,13 +150,13 @@ function premium() {
     if (!count) return `<div class="gnh-empty-wheel">${icon('moon')}<span>Пока нет подходящих игр</span></div>`;
     const center=300, radius=286, step=360/count;
     const point=(degrees,r=radius)=>[center+r*Math.sin(degrees*Math.PI/180),center-r*Math.cos(degrees*Math.PI/180)];
-    const fills=['#7650ac','#4f526f','#9665a0','#4e6387','#6d478f','#536b89'];
+    const fills=['#ffc638','#9c52f6','#87e8d0','#fa658b','#ffdd59','#9ae3ff'];
     const paths=pool.map((game,i)=>{
       const [x1,y1]=point(i*step-step/2),[x2,y2]=point(i*step+step/2);
       const d = count===1 ? '' : `M300 300L${x1} ${y1}A286 286 0 ${step>180?1:0} 1 ${x2} ${y2}Z`;
       const lines=String(game.wheelLabel || game.title).split('|').slice(0,3);
       const thumbnail=`<defs><clipPath id="${uid}-thumb-${i}"><rect x="252" y="58" width="96" height="64" rx="10"/></clipPath></defs><image href="${esc(game.image)}" x="252" y="58" width="96" height="64" preserveAspectRatio="xMidYMid meet" clip-path="url(#${uid}-thumb-${i})"/><rect x="252" y="58" width="96" height="64" rx="10" fill="none" stroke="#ecd7ff70" stroke-width="1.5"/>`;
-      return `<g>${count===1?`<circle cx="300" cy="300" r="286" fill="${fills[i%6]}"/>`:`<path d="${d}" fill="${fills[i%6]}" stroke="#e5cbff38" stroke-width="1.5"/>`}<g transform="rotate(${i*step} 300 300)">${thumbnail}<text text-anchor="middle" fill="#fff8ff" font-size="${lines.some(s=>s.length>12)?20:24}" font-weight="650">${lines.map((line,j)=>`<tspan x="300" y="${148+j*26}">${esc(line)}</tspan>`).join('')}</text></g></g>`;
+      return `<g>${count===1?`<circle cx="300" cy="300" r="286" fill="${fills[i%6]}"/>`:`<path d="${d}" fill="${fills[i%6]}" stroke="#e5cbff38" stroke-width="1.5"/>`}<g transform="rotate(${i*step} 300 300)">${thumbnail}<text text-anchor="middle" fill="#241536" font-size="${lines.some(s=>s.length>12)?20:24}" font-weight="650">${lines.map((line,j)=>`<tspan x="300" y="${148+j*26}">${esc(line)}</tspan>`).join('')}</text></g></g>`;
     }).join('');
     return `<svg class="gnh-wheel-svg" viewBox="0 0 600 600" role="img" aria-label="Колесо: ${esc(pool.map(g=>g.title).join(', '))}" style="transform:rotate(${state.rotation}deg)"><circle cx="300" cy="300" r="299" fill="#21182e"/>${paths}<circle cx="300" cy="300" r="286" fill="none" stroke="#efceff99" stroke-width="2"/><circle cx="300" cy="300" r="294" fill="none" stroke="#e9d7ff33" stroke-width="5"/></svg>`;
   }
@@ -171,6 +176,7 @@ function premium() {
   function render(focusAction=null) {
     if (state.destroyed) return;
     root.innerHTML=`${options.showHeader!==false?header():''}${state.view==='wheel'?wheel():premium()}${options.showFooter!==false?`<footer class="gnh-footer"><span>GameNight Host <i>✦</i> Собирает людей вместе</span><span>${options.demoMode?'Интерактивный макет · без списания денег':'Без автопродления · оплата через YooKassa'}</span></footer>`:''}<div class="gnh-toast" role="status" hidden></div>`;
+    options.onPosterMount?.(root.querySelector('.gnh-reel-slot'));
     if (focusAction) root.querySelector(`[data-action="${focusAction}"]`)?.focus({preventScroll:true});
   }
   function go(view) {

@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import {
   API_URL,
+  BASE_URL,
   DEV_SECRET,
   USERS,
   assertSixDigitCode,
@@ -164,7 +165,7 @@ test.describe('Four online party games', () => {
       },
     })
     expect(login.ok()).toBeTruthy()
-    await hostPage.goto('http://127.0.0.1:5173/')
+    await hostPage.goto(BASE_URL)
     await expect(hostPage.getByText('GameNight Host').first()).toBeVisible()
 
     const api = await playwright.request.newContext({ baseURL: API_URL })

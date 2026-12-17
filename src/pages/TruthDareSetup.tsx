@@ -1,3 +1,5 @@
+import GameTopicIcon from '../components/GameTopicIcon'
+import GameRulesPanel from '../components/GameRulesPanel'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTruthDare } from '../games/truth-dare/TruthDareContext'
@@ -110,14 +112,13 @@ function TruthDareSetup() {
         tagline="Сначала выбор. Потом последствия."
       />
 
-      <div className="truth-dare-setup__how game-page__panel game-page__panel--glow-b">
-        <h3 className="truth-dare-setup__how-title">Как играть</h3>
+      <GameRulesPanel className="truth-dare-setup__how game-page__panel game-page__panel--glow-b" titleClass="truth-dare-setup__how-title" title="Как играть">
         <ul className="truth-dare-setup__how-list">
           <li>Выбери правду или действие.</li>
           <li>Ответь честно или выполни задание.</li>
           <li>С каждым раундом игра становится смелее.</li>
         </ul>
-      </div>
+      </GameRulesPanel>
 
       <section className="truth-dare-setup__section game-page__section">
         <h2 className="game-page__section-title">Количество участников</h2>
@@ -163,7 +164,7 @@ function TruthDareSetup() {
               className={`truth-dare-setup__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
               onClick={() => toggleTag(tag)}
             >
-              <span className="truth-dare-setup__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
+              <span className="truth-dare-setup__category-emoji" aria-hidden><GameTopicIcon topic={tag} fallback={TAG_EMOJIS[tag]}/></span>
               <span className="truth-dare-setup__category-title game-page__category-title">
                 <span className="truth-dare-setup__category-main">{TAG_LABELS[tag].main}</span>
                 <span className="truth-dare-setup__category-sub">{TAG_LABELS[tag].sub}</span>

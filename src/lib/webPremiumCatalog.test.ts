@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildWebPremiumPlans, buildWheelCatalog } from './webPremiumCatalog'
+import { buildWebPremiumPlans, buildWheelCatalog, gameStartPath } from './webPremiumCatalog'
 import { GAMES } from '../data/games'
 
 describe('buildWebPremiumPlans', () => {
@@ -41,5 +41,11 @@ describe('buildWheelCatalog', () => {
     expect(catalog.length).toBeGreaterThan(0)
     expect(catalog.every((g) => GAMES.some((x) => x.id === g.id))).toBe(true)
     expect(catalog.every((g) => g.players[0] <= g.players[1])).toBe(true)
+  })
+})
+
+describe('wheel result navigation', () => {
+  it.each(['bunker', 'v-teme', 'evening-under-the-tree'])('opens the live route for %s', id => {
+    expect(gameStartPath(id)).toBe('/' + id)
   })
 })

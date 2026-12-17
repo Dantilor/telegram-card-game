@@ -1,4 +1,6 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import PremiumPoster from '../../web-design/PremiumPoster'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import {
   mountGnhExperience,
   type CatalogGame,
@@ -28,6 +30,7 @@ type Props = {
 
 export const GnhPremiumWheel = forwardRef<Pick<ExperienceHandle, 'showPremium' | 'showWheel'>, Props>(
   function GnhPremiumWheel(props, ref) {
+    const [poster, setPoster] = useState<HTMLElement | null>(null)
     const element = useRef<HTMLDivElement>(null)
     const widget = useRef<ExperienceHandle | null>(null)
     const latest = useRef(props)
@@ -45,6 +48,7 @@ export const GnhPremiumWheel = forwardRef<Pick<ExperienceHandle, 'showPremium' |
     useEffect(() => {
       if (!element.current) return
       const instance = mountGnhExperience(element.current, {
+        onPosterMount: setPoster,
         catalog: props.catalog,
         plans: props.plans,
         assetBase: props.assetBase,
@@ -80,6 +84,6 @@ export const GnhPremiumWheel = forwardRef<Pick<ExperienceHandle, 'showPremium' |
       widget.current?.refreshAccess()
     }, [props.isPremium])
 
-    return <div ref={element} />
+    return <><div ref={element} />{poster && createPortal(<PremiumPoster/>, poster)}</>
   }
 )

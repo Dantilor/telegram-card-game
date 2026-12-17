@@ -1,3 +1,5 @@
+import GameTopicIcon from '../components/GameTopicIcon'
+import GameRulesPanel from '../components/GameRulesPanel'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
@@ -157,14 +159,13 @@ function QuizHome() {
         tagline="Ставка сделана. Ответишь правильно?"
       />
 
-      <div className="quiz-home__how game-page__panel game-page__panel--glow-b">
-        <h3 className="quiz-home__how-title">Как играть?</h3>
+      <GameRulesPanel className="quiz-home__how game-page__panel game-page__panel--glow-b" titleClass="quiz-home__how-title" title="Как играть?">
         <ul className="quiz-home__how-list">
           <li>Отвечай на вопросы выбранной темы.</li>
           <li>За верный ответ — баллы.</li>
           <li>Побеждает тот, кто набрал больше.</li>
         </ul>
-      </div>
+      </GameRulesPanel>
 
       <section className="quiz-home__section game-page__section">
         <h2 className="game-page__section-title">Количество участников</h2>
@@ -229,7 +230,7 @@ function QuizHome() {
               className={`quiz-home__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
               onClick={() => toggleTag(tag)}
             >
-              <span className="quiz-home__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
+              <span className="quiz-home__category-emoji" aria-hidden><GameTopicIcon topic={tag} fallback={TAG_EMOJIS[tag]}/></span>
               <span className="quiz-home__category-title game-page__category-title">{TAG_LABELS[tag]}</span>
             </button>
           ))}

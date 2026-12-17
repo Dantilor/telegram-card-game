@@ -1,3 +1,5 @@
+import GameTopicIcon from '../components/GameTopicIcon'
+import GameRulesPanel from '../components/GameRulesPanel'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -147,8 +149,7 @@ function ActivityHome() {
         tagline="Без пауз. Только импровизация."
       />
 
-      <div className="activity-home__how game-page__panel game-page__panel--glow-b">
-        <h3 className="activity-home__how-title">Как играть</h3>
+      <GameRulesPanel className="activity-home__how game-page__panel game-page__panel--glow-b" titleClass="activity-home__how-title" title="Как играть">
         <ul className="activity-home__how-list">
           <li>Игрок получает слово и формат действия</li>
           <li>Нужно показать, объяснить или нарисовать слово (в зависимости от формата)</li>
@@ -159,7 +160,7 @@ function ActivityHome() {
         <ul className="activity-home__how-list">
           <li>Подготовьте лист бумаги и ручку — в некоторых раундах нужно будет рисовать</li>
         </ul>
-      </div>
+      </GameRulesPanel>
 
       <section className="activity-home__section game-page__section">
         <h2 className="game-page__section-title">Количество команд</h2>
@@ -208,7 +209,7 @@ function ActivityHome() {
               className={`activity-home__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${state.categoryIds.includes(cat.id) ? 'is-active' : ''}`}
               onClick={() => handleCategoryClick(cat.id)}
             >
-              <span className="activity-home__category-emoji" aria-hidden>{cat.emoji}</span>
+              <span className="activity-home__category-emoji" aria-hidden><GameTopicIcon topic={cat.id} fallback={cat.emoji}/></span>
               <span className="activity-home__category-title game-page__category-title">{cat.title}</span>
             </button>
           ))}

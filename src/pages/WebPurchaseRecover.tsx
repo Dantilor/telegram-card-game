@@ -90,11 +90,13 @@ export default function WebPurchaseRecover() {
   }
 
   return (
-    <div className="profile-page">
+    <div className="profile-page webAccess">
       <div className="profile-top"><HomeButton /></div>
-      <section className="profile-pass">
+      <section className="profile-pass webAccessPanel">
+        <div className="webAccessArt" aria-hidden="true"/>
+        <div className="webAccessFields">
         <p className="profile-pass__eyebrow">Вход</p>
-        <p className="profile-pass__title">Войти по email</p>
+        <h1 className="profile-pass__title">Войти по email</h1>
         <p className="profile-pass__desc">
           Введите адрес, получите шестизначный код и подтвердите его прямо здесь.
           Все действующие покупки Premium на эту почту появятся автоматически.
@@ -151,6 +153,7 @@ export default function WebPurchaseRecover() {
         <p className="profile-pass__desc">
           <Link to="/">На главную</Link> · <Link to="/profile">Профиль</Link>
         </p>
+        </div>
       </section>
     </div>
   )

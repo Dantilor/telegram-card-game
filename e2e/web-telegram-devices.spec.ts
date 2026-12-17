@@ -189,7 +189,7 @@ test.describe('WEB profile telegram devices (mocked UI)', () => {
     await expect(block.getByRole('heading', { name: 'Мои устройства' })).toBeVisible()
     await expect(block.getByText(/2 из 3/)).toBeVisible()
     await expect(block.getByText('Это устройство')).toBeVisible()
-    await expect(block.getByRole('button', { name: 'Выйти на этом устройстве' })).toBeVisible()
+    await expect(page.getByTestId('profile-signout').getByRole('button', { name: 'Выйти из аккаунта' })).toBeVisible()
     await expect(block.getByRole('button', { name: 'Отключить' })).toBeVisible()
   })
 
@@ -201,10 +201,10 @@ test.describe('WEB profile telegram devices (mocked UI)', () => {
     page.once('dialog', async (dialog) => {
       await dialog.accept()
     })
-    await block.getByRole('button', { name: 'Выйти на этом устройстве' }).click()
+    await page.getByTestId('profile-signout').getByRole('button', { name: 'Выйти из аккаунта' }).click()
     await expect(
-      page.getByText(/Не удалось выйти на этом устройстве|Слот не освобождён/i)
-    ).toBeVisible({ timeout: 10_000 })
+      page.getByTestId('profile-signout').getByRole('alert')
+    ).toContainText('Не удалось выйти на этом устройстве', { timeout: 10_000 })
     await expect(page).toHaveURL(/\/profile/)
   })
 

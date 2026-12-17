@@ -1,0 +1,1334 @@
+@font-face {
+  font-family: "NightScript";
+  src: url("./night-script.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+.gnh dialog:has(.nightPass) {
+  width: min(980px, 100% - 44px);
+  max-height: calc(100dvh - 40px);
+  background: #faf7ff;
+  border: 1px solid #fff9;
+  box-shadow:
+    0 28px 98px #06022166,
+    0 6px 24px #170f3540;
+  border-radius: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6ee transparent;
+}
+.gnh dialog:has(.nightPass)::backdrop {
+  background: #100d2e99;
+  backdrop-filter: blur(13px);
+}
+.gnh .sheet:has(.nightPass) {
+  padding: 0;
+  position: relative;
+}
+.gnh .sheet:has(.nightPass) .close {
+  background: #fffafa;
+  box-shadow: 0 2px 6px #3717640c;
+  color: var(--ink);
+  border: 1px solid #e1d8f1;
+  right: 16px;
+  top: 15px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+}
+.gnh .nightPass {
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  background: #faf7ff;
+  min-height: 608px;
+  line-height: 1.43;
+}
+.gnh .nightPoster {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: #04112d;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.gnh .nightFox {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+  animation: nightArrival 1.15s ease-out both;
+}
+@keyframes nightArrival {
+  from {
+    transform: scale(1.055);
+    opacity: 0.5;
+  }
+}
+.gnh .nightPoster:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    #0411326e,
+    #06102900 38%,
+    transparent 60%,
+    #030f22b8 83%,
+    #021028
+  );
+}
+.gnh .nightDust {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.gnh .nightDust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffefb0;
+  box-shadow: 0 0 7px 1px #ffae19;
+  animation: nightDust 5s ease-in-out infinite both;
+}
+.gnh .nightDust i:nth-child(3n) {
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(
+    47% 0,
+    58% 39%,
+    100% 50%,
+    58% 60%,
+    50% 100%,
+    41% 61%,
+    0 50%,
+    42% 42%
+  );
+  background: #fff9db;
+}
+@keyframes nightDust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 33px) scale(0.5);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(18px, -42px) rotate(65deg);
+  }
+}
+.gnh .nightMotto {
+  position: relative;
+  padding: 36px 0 0;
+  text-align: center;
+  font: 760 clamp(27px, 3.55vw, 37px) / 1.13 var(--wide);
+  letter-spacing: -0.047em;
+  text-shadow: 0 2px 10px #07122c;
+}
+.gnh .nightMotto span {
+  position: relative;
+  display: block;
+  width: max-content;
+  margin: auto;
+  font:
+    700 1.27em/1.05 NightScript,
+    cursive;
+  color: #ffdb78;
+  letter-spacing: -0.03em;
+  rotate: -3deg;
+}
+.gnh .nightMotto svg {
+  position: absolute;
+  top: 97%;
+  left: 5%;
+  width: 90%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: nightLine 0.75s 0.25s ease both;
+}
+@keyframes nightLine {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.gnh .nightBase {
+  padding: 0 clamp(19px, 2.1vw, 28px) 30px;
+}
+.gnh .nightPromise {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0 0 0 10px;
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+.gnh .nightPromise svg {
+  width: 32px;
+  height: 32px;
+  color: #ffdf83;
+}
+.gnh .nightPanel {
+  align-self: center;
+  min-width: 0;
+  padding: 32px clamp(28px, 3.55vw, 48px) 28px;
+  animation: nightReveal 0.36s ease both;
+  overflow-wrap: anywhere;
+}
+@keyframes nightReveal {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.gnh .nightStep,
+.gnh .nightStep button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #7034c6;
+  font-weight: 840;
+  font-size: 0.91rem;
+  letter-spacing: -0.015em;
+}
+.gnh .nightStep {
+  min-height: 28px;
+  padding-right: 24px;
+}
+.gnh .nightStep button {
+  min-height: 40px;
+}
+.gnh .nightPanel h2 {
+  font-size: clamp(25px, 3vw, 32px);
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+  padding-right: 0;
+  margin: 16px 0 10px;
+  outline: none;
+}
+.gnh .nightPanel .nightLead {
+  margin: 0 0 17px;
+  color: #594b70;
+  font-size: 1rem;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.gnh .nightLead strong {
+  font-weight: 820;
+  color: #311f4f;
+}
+.gnh .nightOptions {
+  display: grid;
+  gap: 10px;
+}
+.gnh .nightOptions button,
+.gnh .nightTicket {
+  background: #fff;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  border: 1.5px solid #ded5ee;
+  min-height: 74px;
+  padding: 12px 17px;
+  border-radius: 17px;
+  gap: 13px;
+  font-size: 1.02rem;
+  line-height: 1.26;
+}
+.gnh .nightOptions button:hover,
+.gnh .nightTicket:hover {
+  border-color: #ad85e9;
+}
+.gnh .nightOptions button[aria-pressed="true"] {
+  background: #efe5ff;
+  border-color: #782ceb;
+  box-shadow:
+    inset 0 0 0 1px #782ceb,
+    0 4px 12px #782ceb0c;
+  color: #5a1cb4;
+}
+.gnh .nightRadio {
+  border: 1.5px solid #c8bdda;
+  border-radius: 50%;
+  height: 21px;
+  width: 21px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: white;
+}
+.gnh .nightRadio svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3.4;
+  animation: nightSnap 0.32s ease;
+}
+.gnh [aria-pressed="true"] .nightRadio {
+  background: #782ceb;
+  border-color: #782ceb;
+  color: white;
+}
+@keyframes nightSnap {
+  from {
+    transform: scale(0.6) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+.gnh .nightPeriod,
+.gnh .nightTicket > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gnh .nightPeriod small,
+.gnh .nightTicket small {
+  font-size: 0.8rem;
+  margin-top: 4px;
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+.gnh .nightOptions button:nth-child(2) small {
+  display: inline-block;
+  margin-left: 9px;
+  background: #ffe4a0;
+  border-radius: 7px;
+  color: #623602;
+  padding: 4px 7px;
+  font-size: 0.74rem;
+  font-weight: 840;
+  vertical-align: 1px;
+}
+.gnh .nightPrice,
+.gnh .nightTicket b {
+  margin-left: auto;
+  font: 710 1.18rem/1.15 var(--wide);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-align: right;
+}
+.gnh .nightPrice s {
+  display: block;
+  color: #716481;
+  font:
+    600 0.82rem/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0;
+  margin-bottom: 2px;
+}
+.gnh .nightGroup {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin: 17px 0 2px;
+  font-size: 0.94rem;
+}
+.gnh .nightGroup > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.gnh .nightGroup b {
+  display: inline-block;
+  white-space: nowrap;
+  font-weight: 840;
+  animation: nightReveal 0.25s both;
+}
+.gnh .nightGroup svg {
+  color: #702bcc;
+}
+.gnh .nightGroup .nightCount {
+  gap: 0;
+  background: #eee7fa;
+  border-radius: 13px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.gnh .nightCount button {
+  height: 40px;
+  width: 40px;
+  touch-action: manipulation;
+  border-radius: 11px;
+}
+.gnh .nightCount button:hover {
+  background: #fff;
+}
+.gnh .nightCount svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.6;
+}
+.gnh .nightCount output {
+  text-align: center;
+  width: 26px;
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+}
+.gnh .nightHint,
+.gnh .nightEmail small,
+.gnh .nightFinal small {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.gnh .nightCTA {
+  background: #7326db;
+  color: #fff;
+  width: 100%;
+  min-height: 55px;
+  gap: 12px;
+  padding: 10px 12px;
+  font-weight: 840;
+  font-size: 1.1rem;
+  box-shadow:
+    inset 0 1px #ffffff36,
+    0 4px #441582,
+    0 8px 20px #572eb02d;
+  border-radius: 16px;
+  margin-top: 21px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.gnh .nightCTA:not(:disabled)::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 33%,
+    #eadbff10 40%,
+    #efa6ff5e 51%,
+    transparent 65%
+  );
+  transform: translateX(-104%);
+  animation: nightGlint 5.2s ease-in-out infinite;
+}
+@keyframes nightGlint {
+  0%,
+  55% {
+    transform: translateX(-104%);
+  }
+  93%,
+  to {
+    transform: translateX(104%);
+  }
+}
+.gnh .nightCTA:hover {
+  transform: translateY(-2px);
+  background-color: #641acb;
+}
+.gnh .nightCTA:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px #411383;
+}
+.gnh .nightCTA:disabled {
+  background: #ddd5ec;
+  color: #6b5b81;
+  opacity: 1;
+  box-shadow: none;
+}
+.gnh .nightTrust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 15px auto 0;
+  font-size: 0.81rem;
+  text-align: center;
+}
+.gnh .nightTrust svg {
+  color: #592ca0;
+}
+.gnh .nightTicket {
+  border: 1px solid #cfb3f6;
+  position: relative;
+  background: #efe6ff;
+  color: #391766;
+  min-height: 83px;
+  margin: 18px 0 22px;
+}
+.gnh .nightTicket small {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #692ac6;
+  font-weight: 770;
+}
+.gnh .nightTicket small svg {
+  width: 13px;
+}
+.gnh .nightTicket b {
+  border-left: 1.5px dashed #c7a6eb;
+  padding: 11px 0 11px 20px;
+}
+.gnh .nightEmail label,
+.gnh .nightLogin label {
+  font-size: 0.9rem;
+  font-weight: 820;
+}
+.gnh .nightEmail > div {
+  position: relative;
+  margin: 7px 0;
+}
+.gnh .nightEmail > div svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #766396;
+}
+.gnh .nightEmail input {
+  padding-left: 45px;
+  margin: 0;
+  background: white;
+  min-height: 50px;
+}
+.gnh .nightEmail small {
+  min-height: 2.8em;
+}
+.gnh .nightForm [role="alert"] {
+  color: #a60b44;
+}
+.gnh .nightForm input[aria-invalid="true"] {
+  border-color: #b02754;
+  box-shadow: 0 0 0 2px #ad2c5614;
+}
+.gnh .nightLogin input[inputmode="numeric"] {
+  background: white;
+  min-height: 52px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: 0.24em;
+  font-variant-numeric: tabular-nums;
+}
+.gnh .nightLogin > [role="alert"] {
+  margin-top: 8px;
+}
+.gnh .nightTerms {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+.gnh .nightTerms label {
+  cursor: pointer;
+  padding-block: 9px;
+}
+.gnh .nightTerms input {
+  margin: 0;
+  padding: 0;
+  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: #7626dc;
+  cursor: pointer;
+}
+.gnh .nightForm a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #5d229e;
+  font-weight: 700;
+}
+.gnh .nightSecondary {
+  min-height: 44px;
+  font-size: 0.93rem;
+  margin: 10px auto 0;
+  display: flex;
+  color: #6228ac;
+}
+.gnh .nightDocs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-size: 0.78rem;
+  margin-top: 6px;
+}
+.gnh .nightDocs a {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 30px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--sub);
+  font-weight: 600;
+}
+.gnh .nightLogin {
+  margin-top: 24px;
+}
+.gnh .nightSeal {
+  background: #f0e2ff;
+  color: var(--purple);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 26px 0 20px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  animation: nightSnap 0.38s ease;
+}
+.gnh .phase-waiting .nightSeal svg {
+  animation: nightTurn 0.8s linear infinite;
+}
+@keyframes nightTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gnh .nightFinal p {
+  font-size: 1.04rem;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+@media (max-width: 970px) {
+  .gnh .nightPass {
+    grid-template-columns: 44% minmax(0, 1fr);
+  }
+  .gnh .nightOptions button:nth-child(2) small {
+    display: table;
+    margin-left: 0;
+    padding: 3px 7px;
+  }
+  .gnh .nightPanel {
+    padding: 28px 24px;
+  }
+  .gnh .nightOptions button {
+    padding: 11px 13px;
+    gap: 10px;
+  }
+  .gnh .nightBase {
+    padding: 0 16px 24px;
+  }
+  .gnh .nightGroup {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 760px) {
+  .gnh dialog:has(.nightPass) {
+    width: min(485px, 100% - 20px);
+    max-height: calc(
+      100dvh - max(12px, env(safe-area-inset-top)) -
+        max(12px, env(safe-area-inset-bottom))
+    );
+    margin: auto;
+    border-radius: 23px;
+  }
+  .gnh .sheet:has(.nightPass) .close {
+    top: 10px;
+    right: 10px;
+    background: #06102c9c;
+    color: white;
+    border: 1px solid #fffa;
+    backdrop-filter: blur(8px);
+  }
+  .gnh .nightPass {
+    display: block;
+    min-height: 0;
+  }
+  .gnh .nightPoster {
+    min-height: clamp(215px, 56vw, 258px);
+  }
+  .gnh .nightFox {
+    width: 71%;
+    height: 118%;
+    right: -6%;
+    top: -19%;
+    object-position: 50% 52%;
+    mask-image: linear-gradient(90deg, transparent 0%, black 24%);
+  }
+  .gnh .nightPoster:after {
+    background:
+      linear-gradient(0deg, #020d20 0%, #05112afa 26%, transparent 50%),
+      linear-gradient(90deg, #081333b0 20%, transparent 60%);
+  }
+  .gnh .nightMotto {
+    padding: clamp(43px, 11vw, 55px) 0 0 5%;
+    font-size: clamp(16px, 4.76vw, 24px);
+    text-align: left;
+  }
+  .gnh .nightMotto span {
+    margin: 2px 0 0;
+    font-size: 1.25em;
+  }
+  .gnh .nightBase {
+    padding: 7px 15px 13px;
+  }
+  .gnh .nightPass:not(.phase-plans) .nightPoster {
+    min-height: clamp(115px, 32vw, 148px);
+  }
+  .gnh .nightPass:not(.phase-plans) .nightBase {
+    display: none;
+  }
+  .gnh .nightPass:not(.phase-plans) .nightMotto {
+    padding-top: clamp(31px, 9vw, 43px);
+  }
+  .gnh .nightPass:not(.phase-plans) .nightFox {
+    top: -14%;
+    height: 135%;
+    width: min(64%, 242px);
+    right: 0;
+    object-position: 50% 56%;
+  }
+  .gnh .nightPass:not(.phase-plans) .nightPoster:after {
+    background: linear-gradient(90deg, #03102c8c 15%, transparent 68%);
+  }
+  .gnh .nightPanel {
+    padding: 18px 19px 20px;
+  }
+  .gnh .nightStep {
+    min-height: 0;
+  }
+  .gnh .nightStep button {
+    font-size: 0.83rem;
+  }
+  .gnh .nightPanel h2 {
+    margin: 7px 0;
+    font-size: 1.36rem;
+  }
+  .gnh .phase-plans h2 {
+    margin-top: 0;
+  }
+  .gnh .nightPanel .nightLead {
+    font-size: 0.89rem;
+    line-height: 1.38;
+    margin-bottom: 13px;
+  }
+  .gnh .nightOptions {
+    gap: 7px;
+  }
+  .gnh .nightOptions button,
+  .gnh .nightTicket {
+    min-height: 60px;
+    font-size: 0.94rem;
+    padding: 9px 11px;
+    border-radius: 14px;
+  }
+  .gnh .nightPeriod small {
+    font-size: 0.73rem;
+    margin-top: 2px;
+  }
+  .gnh .nightPrice,
+  .gnh .nightTicket b {
+    font-size: 1.03rem;
+  }
+  .gnh .nightPrice s {
+    font-size: 0.74rem;
+  }
+  .gnh .nightRadio {
+    width: 19px;
+    height: 19px;
+  }
+  .gnh .nightGroup {
+    margin: 12px 0 3px;
+  }
+  .gnh .nightGroup > div {
+    gap: 6px;
+  }
+  .gnh .nightHint,
+  .gnh .nightTrust {
+    font-size: 0.75rem;
+  }
+  .gnh .nightCTA {
+    font-size: 1rem;
+    min-height: 49px;
+    margin-top: 16px;
+  }
+  .gnh .nightTrust {
+    margin-top: 13px;
+  }
+  .gnh .nightTicket {
+    margin: 12px 0 16px;
+  }
+  .gnh .nightTicket b {
+    padding-left: 12px;
+  }
+  .gnh .nightEmail input {
+    min-height: 47px;
+  }
+  .gnh .nightTerms {
+    margin-top: 6px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 369px) {
+  .gnh .nightPanel {
+    padding: 16px 13px;
+  }
+  .gnh .nightPrice,
+  .gnh .nightTicket b {
+    font-size: 0.92rem;
+  }
+  .gnh .nightOptions button {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .gnh .nightPanel .nightLead,
+  .gnh .nightGroup {
+    font-size: 0.81rem;
+  }
+  .gnh .nightGroup > div:first-child svg {
+    display: none;
+  }
+  .gnh .nightMotto {
+    font-size: 4.7vw;
+  }
+  .gnh .nightTicket b {
+    padding-left: 7px;
+  }
+}
+.gnh .nightOnce {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #56456e;
+  font-size: 0.81rem;
+  margin: -11px 0 17px;
+}
+.gnh .nightOnce svg {
+  color: #682db3;
+}
+.gnh .nightSeal {
+  position: relative;
+}
+.gnh .nightSeal i {
+  position: absolute;
+  height: 8px;
+  width: 4px;
+  background: #a949ea;
+  opacity: 0;
+  border-radius: 1px;
+  animation: nightBurst 0.8s cubic-bezier(0.15, 0.55, 0.44, 1) both;
+}
+.gnh .nightSeal i:nth-child(even) {
+  background: #f7ab2f;
+}
+.gnh .nightSeal i:nth-child(3n) {
+  background: #25baca;
+  border-radius: 50%;
+  height: 5px;
+  width: 5px;
+}
+@keyframes nightBurst {
+  from {
+    transform: translateY(-21px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-73px) rotate(210deg);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .gnh .nightOnce {
+    margin: -6px 0 14px;
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 750px) {
+  .gnh .nightPass.phase-checkout .nightPoster {
+    min-height: 100px;
+  }
+  .gnh .nightPass.phase-checkout .nightMotto {
+    padding-top: 27px;
+  }
+  .gnh .phase-checkout .nightTrust {
+    font-size: 0.73rem;
+  }
+  .gnh .phase-checkout .nightDocs {
+    margin-top: 2px;
+    gap: 0 10px;
+  }
+  .gnh .phase-checkout .nightSecondary {
+    margin-top: 4px;
+  }
+  .gnh .nightBase {
+    padding-block: 4px 9px;
+  }
+  .gnh .nightPanel {
+    padding-block: 13px 15px;
+  }
+  .gnh .nightPanel .nightLead {
+    margin: 0 0 10px;
+    font-size: 0.81rem;
+  }
+  .gnh .nightPanel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+  }
+  .gnh .nightOptions button {
+    min-height: 53px;
+    padding-block: 6px;
+  }
+  .gnh .nightOptions {
+    gap: 6px;
+  }
+  .gnh .nightGroup {
+    margin: 8px 0 1px;
+  }
+  .gnh .nightCTA {
+    margin-top: 11px;
+    min-height: 45px;
+  }
+  .gnh .nightTrust {
+    margin-top: 10px;
+  }
+}
+/* A fixed masthead and a moving game poster, with no layout changes on the purchase side. */
+.gnh .nightPass.phase-plans .nightPanel h2 {
+  padding: 0 44px 0 0;
+  margin: 0 0 20px;
+  line-height: 1.26;
+  font-size: clamp(26px, 3.2vw, 34px);
+  letter-spacing: -0.043em;
+}
+.gnh .nightInk {
+  white-space: nowrap;
+  font:
+    700 1.41em/0.95 NightScript,
+    cursive;
+  display: inline-block;
+  position: relative;
+  letter-spacing: -0.03em;
+  color: #7623c8;
+  rotate: -3deg;
+}
+.gnh .nightInk svg {
+  position: absolute;
+  top: 97%;
+  left: 0;
+  width: 98%;
+  height: auto;
+  fill: none;
+  stroke: #9b38de;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: nightLine 0.65s 0.23s ease both;
+}
+.gnh .nightPoster.film {
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+  --gold: #ffdb78;
+}
+.gnh .filmLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.72s ease-in-out;
+  z-index: -4;
+}
+.gnh .filmLayer.playing {
+  opacity: 1;
+  z-index: -3;
+}
+.gnh .filmLayer img {
+  position: absolute;
+  inset: 10% 0 auto;
+  width: 100%;
+  height: 78%;
+  object-fit: cover;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 22%,
+    black 74%,
+    transparent 99%
+  );
+}
+.gnh .filmLayer.playing img {
+  animation: storyZoom 8s ease-in-out both;
+}
+@keyframes storyZoom {
+  from {
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.gnh .nightPoster.film:after {
+  background: linear-gradient(
+    180deg,
+    #06142cdc 0%,
+    #06142c77 19%,
+    transparent 39%,
+    transparent 53%,
+    #05112988 66%,
+    #04112dfc 78%,
+    #04112d
+  );
+  pointer-events: none;
+}
+.gnh .filmBottom {
+  position: relative;
+  padding: 0 clamp(22px, 2.4vw, 32px) 20px;
+}
+.gnh .filmCaption {
+  animation: nightReveal 0.52s ease-out both;
+  min-height: 102px;
+  text-shadow: 0 1px 5px #030e26;
+}
+.gnh .filmCaption strong {
+  display: block;
+  color: var(--gold);
+  font: 680 clamp(17px, 1.8vw, 22px) / 1.22 var(--wide);
+  letter-spacing: -0.02em;
+}
+.gnh .filmCaption p {
+  color: #fff;
+  font-size: clamp(0.88rem, 1.3vw, 0.98rem);
+  line-height: 1.43;
+  margin: 8px 0 0;
+  text-wrap: pretty;
+}
+.gnh .nightReaderOnly,
+.gnh .filmPosition {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gnh .filmNav,
+.gnh .filmControls,
+.gnh .filmProgress {
+  display: flex;
+  align-items: center;
+}
+.gnh .filmNav {
+  gap: clamp(16px, 2.1vw, 28px);
+  margin-top: 5px;
+}
+.gnh .filmProgress {
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  font: 650 0.78rem/1 var(--wide);
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+  color: #c5cde2;
+}
+.gnh .filmProgress strong {
+  color: var(--gold);
+  font-size: 0.91rem;
+  min-width: 2ch;
+  animation: nightReveal 0.3s ease-out both;
+}
+.gnh .filmTrack {
+  flex: 1;
+  height: 4px;
+  background: #ffffff30;
+  box-shadow: inset 0 1px 2px #01102b55;
+  border-radius: 4px;
+  position: relative;
+}
+.gnh .filmTime {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e1a546, #ffdb78 70%, #fff5ce);
+}
+.gnh .filmTime:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 13px;
+  height: 15px;
+  translate: 50% -50%;
+  background: #ffedaf;
+  clip-path: polygon(
+    50% 0,
+    62% 35%,
+    100% 50%,
+    62% 63%,
+    50% 100%,
+    38% 63%,
+    0 50%,
+    38% 35%
+  );
+}
+.gnh .filmTime:before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 50% -50%;
+  background: radial-gradient(closest-side, #ffda746e, transparent);
+}
+.gnh .filmTime.timed {
+  animation: storyTime 8s linear both;
+}
+@keyframes storyTime {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.gnh .film[data-stop="true"] :is(.timed, .nightDust i, .filmLayer img) {
+  animation-play-state: paused;
+}
+.gnh .filmControls {
+  flex: none;
+  gap: 2px;
+  border-radius: 999px;
+  padding: 2px 4px;
+  background: linear-gradient(180deg, #263858, #14233f);
+  border: 1px solid #b2cef34d;
+  box-shadow:
+    inset 0 1px #ffffff17,
+    0 5px 13px #01061942;
+}
+/* Keep all three hit areas full-sized, including the inset gold control. */
+.gnh .filmControls button {
+  position: relative;
+  isolation: isolate;
+  width: 46px;
+  height: 44px;
+  border-radius: 50%;
+  color: #f6f7ff;
+  touch-action: manipulation;
+}
+.gnh .filmControls button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.35;
+  transition: transform 0.24s cubic-bezier(0.22, 0.75, 0.23, 1);
+}
+.gnh .filmControls button:before {
+  content: "";
+  position: absolute;
+  inset: 2px 3px;
+  border-radius: 50%;
+  z-index: -1;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.gnh .filmControls .filmToggle {
+  color: #151c33;
+}
+.gnh .filmControls .filmToggle:before {
+  background: linear-gradient(155deg, #fff1bc 0%, #ffda79 58%, #f8bc4e);
+  box-shadow:
+    inset 0 1.5px 1px #fff8df,
+    inset 0 -1.5px 1px #f4ad40,
+    0 2px 5px #03092166;
+}
+.gnh .filmControls .filmToggle svg {
+  width: 19px;
+  height: 19px;
+  animation: filmGlyph 0.24s ease-out;
+}
+.gnh .filmToggle .lucide-play {
+  translate: 1px 0;
+}
+@keyframes filmGlyph {
+  from {
+    transform: scale(0.7);
+    opacity: 0.2;
+  }
+}
+@media (hover: hover) {
+  .gnh .filmControls button:not(.filmToggle):hover:before {
+    background-color: #ffffff15;
+  }
+  .gnh .filmControls button:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+  .gnh .filmControls button:last-child:hover svg {
+    transform: translateX(2px);
+  }
+  .gnh .filmControls .filmToggle:hover:before {
+    transform: scale(1.05);
+    box-shadow:
+      inset 0 1.5px #fff8df,
+      0 0 13px #ffcf6244;
+  }
+}
+.gnh .filmControls button:active {
+  transform: scale(0.92);
+}
+.gnh .filmControls button:focus-visible {
+  outline: 2px solid #ffe4a0;
+  outline-offset: 1px;
+}
+@media (min-width: 761px) and (max-width: 885px) {
+  .gnh .filmCaption strong {
+    font-size: 16px;
+  }
+  .gnh .filmCaption {
+    min-height: 113px;
+  }
+  .gnh .nightPoster.film:after {
+    background: linear-gradient(
+      180deg,
+      #06142cbb,
+      transparent 40%,
+      transparent 50%,
+      #04112dfc 74%
+    );
+  }
+}
+@media (max-width: 760px) {
+  .gnh .nightPass.phase-plans .nightPanel h2 {
+    padding-right: 6px;
+    font-size: clamp(22px, 5.9vw, 29px);
+    margin: 0 0 13px;
+  }
+  .gnh .nightPass.phase-plans .nightPoster.film {
+    min-height: clamp(258px, 67vw, 300px);
+  }
+  .gnh .nightPoster.film .nightMotto {
+    padding-top: clamp(37px, 10.8vw, 50px);
+  }
+  .gnh .filmLayer img {
+    inset: 0 0 auto auto;
+    width: 68%;
+    height: 69%;
+    mask-image: linear-gradient(90deg, transparent, black 30%);
+  }
+  .gnh .nightPoster.film:after {
+    background:
+      linear-gradient(
+        0deg,
+        #04112d 0%,
+        #04112d 28%,
+        #04112dca 41%,
+        transparent 62%
+      ),
+      linear-gradient(90deg, #04112d 11%, #04112d7a 46%, transparent 64%);
+  }
+  .gnh .filmBottom {
+    padding: 0 5% 10px;
+  }
+  .gnh .filmCaption {
+    min-height: clamp(74px, 19vw, 84px);
+  }
+  .gnh .filmCaption strong {
+    font-size: clamp(0.91rem, 3.8vw, 1.1rem);
+  }
+  .gnh .filmCaption p {
+    font-size: clamp(0.78rem, 3.33vw, 0.92rem);
+    line-height: 1.33;
+    margin: 4px 0 0;
+  }
+  .gnh .filmNav {
+    margin-top: 2px;
+  }
+  .gnh .filmLayer.playing img {
+    transform-origin: 72% 45%;
+  }
+}
+@media (max-width: 369px) {
+  .gnh .nightPoster.film .nightMotto {
+    padding-top: 32px;
+  }
+  .gnh .filmCaption {
+    min-height: 72px;
+  }
+  .gnh .filmCaption p {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 750px) {
+  .gnh .nightPass.phase-plans .nightPoster.film {
+    min-height: 220px;
+  }
+  .gnh .nightPoster.film .nightMotto {
+    padding-top: 28px;
+  }
+  .gnh .filmCaption {
+    min-height: 67px;
+  }
+  .gnh .filmCaption p {
+    font-size: 0.755rem;
+    line-height: 1.26;
+  }
+  .gnh .filmBottom {
+    padding-bottom: 7px;
+  }
+  .gnh .filmNav {
+    margin-top: 0;
+  }
+  .gnh .nightPass.phase-plans .nightPanel h2 {
+    font-size: 1.26rem;
+    margin-bottom: 10px;
+  }
+  .gnh .nightPoster.film:after {
+    background:
+      linear-gradient(
+        0deg,
+        #04112d 0%,
+        #04112d 34%,
+        #04112d95 55%,
+        transparent 67%
+      ),
+      linear-gradient(90deg, #04112d 11%, #04112d85 43%, transparent 65%);
+  }
+  .gnh .filmLayer img {
+    height: clamp(57%, 37vw, 168px);
+  }
+}
+
+@media (max-width: 885px) {
+  .gnh .filmNav {
+    gap: 15px;
+  }
+  .gnh .filmProgress {
+    gap: 9px;
+    font-size: 0.69rem;
+  }
+  .gnh .filmProgress strong {
+    font-size: 0.8rem;
+  }
+  .gnh .filmControls {
+    padding: 0 2px;
+    gap: 0;
+  }
+  .gnh .filmControls button {
+    width: 44px;
+    height: 44px;
+  }
+  .gnh .filmControls button:before {
+    inset: 4px;
+  }
+  .gnh .filmControls button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .gnh .filmControls .filmToggle svg {
+    width: 17px;
+    height: 17px;
+  }
+}

@@ -1,0 +1,2468 @@
+/* Only the allow-listed WEB routes render this boundary. */
+.webStage,
+body:has(.webStage) > :is(.game-page__modal-overlay, .adult-confirm-overlay) {
+  --ink: #271b41;
+  --ink2: #665978;
+  --violet: #722be3;
+  --deep: #411490;
+  --line: #ded5ec;
+  --wash: #f6f2fd;
+  --sheet: #fffefe;
+  --display: "Unbounded Variable", system-ui, sans-serif;
+  font:
+    570 16px/1.45 "Manrope Variable",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: 0px;
+  --safe-right: 0px;
+  --safe-top: 0px;
+  --app-height: 100dvh;
+}
+.webStage {
+  background: #efe8ff;
+  min-height: 100svh;
+  padding: clamp(20px, 4.2vw, 64px) 28px calc(42px + var(--safe-bottom));
+  isolation: isolate;
+}
+.webStage *,
+.webStage ::before,
+.webStage ::after {
+  box-sizing: border-box;
+}
+.webStage :where(h1, h2, h3, p, ul, ol, button, input) {
+  margin: 0;
+}
+.webStage :where(a, button, input, textarea, select) {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: -0.012em;
+}
+.webStage :where(a, button) {
+  text-decoration: none;
+  font-weight: 780;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s,
+    border-color 0.16s;
+}
+.webStage :where(button) {
+  border: 0;
+}
+.webStage :where(a, button, summary, input, textarea, select):focus-visible,
+body:has(.webStage)
+  > :is(.game-page__modal-overlay, .adult-confirm-overlay)
+  button:focus-visible {
+  outline: 3px solid #9355f5;
+  outline-offset: 3px;
+}
+.webStage :where(button):disabled {
+  cursor: default;
+}
+.webStage :where(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 720;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.webStage :where(h1) {
+  font-size: clamp(22px, 3vw, 31px);
+}
+.webStage :where(h2) {
+  font-size: 20px;
+}
+.webStage :where(h3) {
+  font-size: 16px;
+}
+.ws-frame {
+  max-width: 1100px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 38fr 62fr;
+  gap: 22px;
+  align-items: start;
+  animation: wsIn 0.35s ease-out;
+}
+.ws-aside,
+.ws-board {
+  min-width: 0;
+}
+.ws-aside {
+  position: sticky;
+  top: 24px;
+}
+.ws-poster {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(378px, 36vw, 446px);
+  overflow: hidden;
+  background: #130f26;
+  border-radius: 28px;
+  box-shadow:
+    0 4px #271942,
+    0 13px 26px #32245025;
+  color: white;
+}
+.ws-poster img,
+.ws-poster:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.ws-poster img {
+  height: 72%;
+  object-position: center;
+}
+.ws-poster:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(transparent 27%, #130f2622 42%, #130f26 72%);
+}
+.ws-copy {
+  width: 100%;
+  padding: clamp(20px, 2.4vw, 32px);
+}
+.ws-genre {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #ffda8a;
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  font-weight: 850;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #0e0a1c;
+}
+.ws-title {
+  font: 800 clamp(24px, 2.6vw, 34px) / 1.13 var(--display);
+  letter-spacing: -0.05em;
+  margin: 10px 0 12px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ws-copy p {
+  color: #e2ddec;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ws-flow {
+  margin: 28px 12px 0;
+  display: grid;
+  gap: 13px;
+  font-size: 15px;
+  color: #655975;
+}
+.ws-flow > div {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 13px;
+  font-weight: 700;
+}
+.ws-flow span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  background: #fcfaff;
+  border: 1px solid #d5c9e6;
+  font-weight: 850;
+  font-size: 13px;
+}
+.ws-flow > div + div:before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 14px;
+  height: 13px;
+  border-left: 2px solid #d8cbe9;
+}
+.ws-flow [aria-current] {
+  color: #6120be;
+  font-weight: 850;
+}
+.ws-flow [aria-current] span {
+  background: var(--violet);
+  color: white;
+  border-color: #6922cd;
+  box-shadow: 0 2px var(--deep);
+}
+.ws-flow span:has(svg) {
+  background: #ddd0fc;
+  color: #6027bb;
+}
+.ws-board {
+  overflow-wrap: anywhere;
+  position: relative;
+  background: var(--sheet);
+  border-radius: 28px;
+  padding: 26px 30px 30px;
+  box-shadow:
+    0 3px 0 #d9ccea,
+    0 13px 36px #4331700c;
+  border: 1px solid #dcd1ed;
+}
+.ws-phase {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  pointer-events: none;
+  font-weight: 840;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.ws-phase svg {
+  color: var(--violet);
+}
+.webStage
+  .ws-board
+  > :is(
+    .game-page,
+    .mafia-page,
+    .alias-page,
+    .card-entry-page,
+    .deck-select-page,
+    .play-page
+  ) {
+  --game-shell-readable-text: var(--ink);
+  --game-shell-readable-muted: var(--ink2);
+  --game-shell-readable-accent: var(--violet);
+  --mafia-readable-text: var(--ink);
+  --mafia-readable-muted: var(--ink2);
+  --mafia-readable-accent: var(--violet);
+  --alias-readable-text: var(--ink);
+  --alias-readable-muted: var(--ink2);
+  --alias-readable-accent: var(--violet);
+  --games-text: var(--ink);
+  --games-muted: var(--ink2);
+  --games-card-bg: var(--sheet);
+  --games-play-glow: #905ce8;
+  --game-shell-badge-bg: #f0e9fc;
+  --game-shell-badge-text: #5923a7;
+  --game-shell-badge-border: #d8c2f6;
+  --play-text: var(--ink);
+  --play-muted: var(--ink2);
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  position: static;
+}
+.webStage
+  :is(
+    .game-page__top,
+    .mafia-page__top,
+    .alias-page__top,
+    .card-entry-page__top,
+    .deck-select-page__top,
+    .play-page__top
+  ) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  margin: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+  position: static;
+  min-height: 0;
+  background: transparent;
+}
+.webStage .home-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 13px;
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: none;
+  border: 1px solid transparent;
+  width: auto;
+}
+.webStage .ui-icon-with-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.webStage .games-page-header {
+  text-align: center;
+}
+.webStage .games-page-header__title {
+  font-size: 23px;
+}
+.webStage .games-page-header__tagline {
+  font-size: 14px;
+  color: var(--ink2);
+  margin-top: 5px;
+}
+.webStage .games-page-header__sparkle {
+  color: var(--violet);
+  margin: 0 0.4em;
+}
+.webStage
+  :is(
+    .alias-home,
+    .activity-home,
+    .quiz-home,
+    .sabotage-setup,
+    .truth-dare-setup,
+    .card-entry-page,
+    .rt-page,
+    .ft,
+    .pt
+  )
+  .games-page-header,
+.webStage .mafia-setup__hero {
+  display: none;
+}
+.webStage :is(.game-page__panel, .mafia-page__panel, .alias-page__panel) {
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  background: var(--wash);
+  box-shadow: none;
+  color: var(--ink);
+  padding: 18px;
+  margin: 0;
+}
+.webStage :is(.game-page__panel, .mafia-page__panel, .alias-page__panel):before,
+.webStage :is(.game-page__panel, .mafia-page__panel, .alias-page__panel):after {
+  content: none;
+}
+.webStage
+  :is(
+    .game-page__section,
+    .alias-page__section,
+    .mafia-setup__section,
+    .pt__section,
+    .alias-home__section--teams
+  ) {
+  display: flex;
+  flex-direction: column;
+  background: none;
+  gap: 10px;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+.webStage
+  :is(
+    .game-page__section-title,
+    .alias-page__section-title,
+    .mafia-setup__section-title,
+    .teams-setup__title,
+    .activity-teams-setup__title,
+    .pt__section-title
+  ) {
+  margin: 0;
+  color: var(--ink);
+  font:
+    800 17px/1.35 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+.webStage
+  :is(
+    [class*="__section-hint"],
+    [class*="__category-hint"],
+    .teams-setup__hint,
+    .mafia-setup__section-note
+  ) {
+  font:
+    600 13px/1.35 "Manrope Variable",
+    sans-serif;
+  color: var(--ink2);
+  margin: 0;
+}
+.webStage .ws-how {
+  border-radius: 14px;
+  background: #f3eefc;
+  color: var(--ink);
+  padding: 0 16px;
+}
+.ws-how summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 45px;
+  font-size: 14px;
+  font-weight: 820;
+  color: #5a289d;
+  list-style: none;
+}
+.ws-how summary::-webkit-details-marker {
+  display: none;
+}
+.ws-how summary:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 4px;
+  transition: transform 0.2s;
+}
+.ws-how[open] summary:after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+.webStage .ws-how > div {
+  background: transparent;
+  border: 0;
+  padding: 0 0 14px;
+  animation: wsIn 0.2s ease-out;
+}
+.webStage .ws-how [class$="__how-title"] {
+  display: none;
+}
+.webStage .ws-how ul {
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink2);
+  display: grid;
+  gap: 4px;
+}
+.webStage
+  :is(.game-page__chip-row, .alias-page__chip-row, .mafia-page__chip-row) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.webStage :is(.game-page__chip, .alias-page__chip, .mafia-page__chip) {
+  min-height: 44px;
+  min-width: 44px;
+  flex: 1 0 auto;
+  border-radius: 13px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px #e9e2f4;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.webStage
+  :is(.game-page__chip, .alias-page__chip, .mafia-page__chip).is-active {
+  background: var(--violet);
+  border-color: #5615b3;
+  color: white;
+  box-shadow:
+    inset 0 1px #ffffff42,
+    0 3px var(--deep);
+}
+.webStage
+  :is(
+    .quiz-home__categories,
+    .activity-home__categories,
+    .alias-home__categories,
+    .truth-dare-setup__categories
+  ) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.webStage :is(.quiz-home__categories, .activity-home__categories) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.webStage :is(.game-page__category-card, .alias-home__category-card) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 2px #ede7f8;
+  padding: 11px 4px;
+  min-height: 84px;
+  position: relative;
+}
+.webStage :is(.game-page__category-card, .alias-home__category-card).is-active {
+  border-color: var(--violet);
+  background: #f2eaff;
+  box-shadow:
+    inset 0 0 0 1px var(--violet),
+    0 2px #d4bdf9;
+}
+.webStage
+  :is(.game-page__category-card, .alias-home__category-card).is-active:after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 17px;
+  height: 17px;
+  background: #712ada
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center/contain;
+  border-radius: 50%;
+  font: 800 12px/17px system-ui;
+}
+.webStage
+  :is(
+    .game-page__category-title,
+    .alias-home__category-title,
+    .truth-dare-setup__category-main
+  ) {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.webStage
+  :is(
+    .quiz-home__participants-list,
+    .mafia-setup__names,
+    .sabotage-setup__names,
+    .truth-dare-setup__names,
+    .pt__names,
+    .teams-setup__list,
+    .activity-teams-setup__list
+  ) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.webStage :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  color: var(--ink);
+  background: #f8f6fc;
+  border: 1px solid #dcd5ea;
+  min-width: 0;
+  width: 100%;
+  min-height: 47px;
+  font:
+    650 16px/1.35 "Manrope Variable",
+    sans-serif;
+  padding: 10px 13px;
+  border-radius: 13px;
+  box-shadow: inset 0 2px 3px #24134004;
+}
+.webStage input::placeholder,
+.webStage textarea::placeholder {
+  color: #716480;
+  opacity: 1;
+}
+.webStage .quiz-home__error {
+  color: #a52148;
+}
+.webStage :is(.teams-setup__card, .activity-teams-setup__card) {
+  min-width: 0;
+  padding: 13px;
+  background: #f8f4ff;
+  border: 1px solid #ded0f6;
+  border-radius: 16px;
+}
+.webStage :is(.teams-setup__card, .activity-teams-setup__card) input {
+  background: #fff;
+}
+.webStage :is(.teams-setup__add-btn, .activity-teams-setup__add-btn) {
+  --game-shell-readable-text: #5421ae;
+  --alias-readable-text: #5421ae;
+  --game-shell-chip-bg: #e6d9fc;
+  --alias-chip-bg: #e6d9fc;
+  --game-shell-chip-border: #cfb8f5;
+  --alias-chip-border: #cfb8f5;
+  font-size: 13px;
+  padding: 0 10px;
+  min-height: 44px;
+  background: #e6d9fc;
+  border-radius: 12px;
+  color: #5421ae;
+  border: none;
+}
+.webStage :is(.teams-setup__add-row, .activity-teams-setup__add-row) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.webStage :is(.teams-setup__add-row, .activity-teams-setup__add-row) input {
+  flex: 1 1 98px;
+}
+.webStage :is(.teams-setup__player-item, .activity-teams-setup__player-item) {
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 3px 4px 3px 12px;
+}
+.webStage
+  :is(.teams-setup__player-remove, .activity-teams-setup__player-remove) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  --game-shell-readable-muted: #9e2647;
+  --alias-readable-muted: #9e2647;
+  --game-shell-chip-border: #efcdd9;
+  --alias-chip-border: #efcdd9;
+}
+/* Actions, overlays and feedback */
+.webStage
+  :is(
+    .game-page__actions,
+    .alias-home__actions,
+    .mafia-page__actions,
+    .quiz-final__actions,
+    .activity-result__actions,
+    .alias-result__actions,
+    .pt__setup-actions,
+    .ft__actions,
+    .mafia-night-step__footer
+  ) {
+  position: static;
+  inset: auto;
+  gap: 12px;
+  padding: 4px 0;
+  margin: 0;
+  width: 100%;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+:is(.webStage, :where(body:has(.webStage) > [role="dialog"]))
+  :is(
+    .game-page__cta,
+    .mafia-page__cta,
+    .alias-page__cta,
+    .play-page__cta,
+    .game-page__btn,
+    .alias-page__btn,
+    .mafia-page__btn,
+    .adult-confirm__btn,
+    .play-page__prev-btn,
+    .play-page__fav-btn,
+    .mafia-roles__next-btn
+  ) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid #53189e;
+  border-radius: 16px;
+  background: var(--violet);
+  color: white;
+  min-height: 53px;
+  box-shadow:
+    inset 0 2px #ffffff38,
+    0 4px var(--deep),
+    0 8px 14px #4e0fa116;
+  font:
+    820 17px/1.26 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  padding: 12px 18px;
+  position: relative;
+  text-shadow: none;
+  white-space: normal;
+  cursor: pointer;
+  transform: none;
+  margin: 0;
+  width: 100%;
+  transition:
+    transform 0.16s,
+    background-color 0.2s,
+    box-shadow 0.16s;
+}
+:is(.webStage, :where(body:has(.webStage) > [role="dialog"]))
+  :is(
+    .game-page__btn,
+    .alias-page__btn,
+    .mafia-page__btn,
+    .adult-confirm__btn--secondary,
+    .play-page__prev-btn,
+    .play-page__fav-btn
+  ) {
+  background: white;
+  color: var(--ink);
+  border-color: #d6cae6;
+  box-shadow: 0 3px #dcd1ee;
+}
+.webStage .play-page__fav-btn--active {
+  color: #bc1c59;
+  background: #ffeff5;
+}
+.webStage :is(.game-page__cta, .mafia-page__cta, .alias-page__cta):after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 2.5px 2.5px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+  position: static;
+  background: none;
+}
+.webStage :is(.game-page__cta, .mafia-page__cta, .alias-page__cta):disabled {
+  background: #e8e1f3;
+  border-color: #d8cee9;
+  box-shadow: 0 3px #d8cde9;
+  color: #746884;
+  cursor: default;
+  opacity: 1;
+}
+.webStage :is(.game-page__hint, .alias-page__hint, .mafia-page__hint) {
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink2);
+  margin: 0;
+}
+.webStage
+  :is(
+    .mafia-page__target,
+    .game-page__target,
+    .pt__vote-card,
+    .rt-play__option,
+    .pt__answer-mode-btn
+  ) {
+  min-height: 54px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-weight: 770;
+  box-shadow: 0 3px var(--line);
+  line-height: 1.35;
+}
+.webStage
+  :is(
+    .mafia-page__target,
+    .game-page__target,
+    .pt__vote-card,
+    .pt__answer-mode-btn
+  ):is(.is-active, .is-selected, [aria-pressed="true"]) {
+  background: #ebe3ff;
+  border-color: #7432df;
+  box-shadow: 0 2px #7432df;
+  color: #55209c;
+}
+.webStage :is(.quiz-question__exit, .activity-play__exit, .rt-play__secondary) {
+  color: var(--ink2);
+  background: var(--wash);
+  border: none;
+  box-shadow: none;
+  min-height: 42px;
+  padding: 0 17px;
+  border-radius: 14px;
+}
+@media (hover: hover) {
+  .webStage :is(button:not(:disabled), a):hover {
+    transform: translateY(-2px);
+    border-color: #ab82ec;
+  }
+  .webStage
+    :where(
+      .game-page__cta,
+      .mafia-page__cta,
+      .alias-page__cta,
+      .play-page__cta
+    ):where(:not(:disabled)):hover {
+    background: #6322d7;
+    box-shadow:
+      0 5px #381183,
+      0 9px 16px #6225d729;
+  }
+}
+.webStage :is(button:not(:disabled), a):active {
+  transform: translateY(2px);
+  box-shadow: none;
+  transition-duration: 0.07s;
+}
+body:has(.webStage) > :is(.game-page__modal-overlay, .adult-confirm-overlay),
+.webStage .alias-home__modal-overlay {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  background: #14082a99;
+  backdrop-filter: blur(8px);
+  padding: max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  z-index: 10000;
+}
+body:has(.webStage)
+  > [role="dialog"]
+  :is(.game-page__modal, .adult-confirm-modal),
+.webStage .alias-home__modal {
+  padding: clamp(16px, 5vw, 25px);
+  background: #fffdff;
+  color: #24163b;
+  border-radius: 24px;
+  width: min(420px, 100%);
+  max-height: 100%;
+  max-height: min(100%, 90dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  text-align: center;
+  animation: wsIn 0.22s ease-out;
+  border: 1px solid #ded1ee;
+  box-sizing: border-box;
+}
+body:has(.webStage)
+  > [role="dialog"]
+  :is(.game-page__modal-text, .adult-confirm__text),
+.webStage .alias-home__modal-text {
+  font: 730 21px/1.3 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+body:has(.webStage)
+  > [role="dialog"]
+  :is(.game-page__modal-hint, .adult-confirm__hint),
+.webStage .alias-home__modal-hint {
+  font-size: 15px;
+  margin: 12px 0 20px;
+  color: var(--ink2);
+}
+body:has(.webStage)
+  > [role="dialog"]
+  :is(.game-page__modal-buttons, .adult-confirm__buttons),
+.webStage .alias-home__modal-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.webStage .alias-home__modal-buttons .alias-page__cta:after {
+  content: none;
+}
+body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
+.webStage .alias-home__modal-policy {
+  min-height: 44px;
+  text-underline-offset: 3px;
+  color: var(--violet);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+/* Question table */
+.webStage .quiz-question__turn-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  gap: 3px;
+}
+.webStage .quiz-question__turn-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink2);
+  text-transform: uppercase;
+}
+.webStage .quiz-question__turn-name {
+  font: 770 26px/1.28 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.webStage .quiz-question__score-bar {
+  margin: -8px 0 0;
+  display: flex;
+  justify-content: center;
+}
+.webStage
+  :is(
+    .quiz-question__score-item,
+    .game-page__progress,
+    .activity-play__score-item,
+    .alias-play__team
+  ) {
+  padding: 6px 12px;
+  border: 0;
+  color: #54279e;
+  background: #eee6ff;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 10px;
+}
+.webStage
+  :is(
+    .quiz-question__timer,
+    .activity-play__timer-wrap,
+    .alias-play__timer-wrap,
+    .sabotage-task__timer-wrap
+  ) {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  border-radius: 12px;
+  background: #eee9f8;
+  overflow: hidden;
+  height: 34px;
+  border: none;
+  box-shadow: none;
+}
+.webStage
+  :is(
+    .quiz-question__timer-bar,
+    .activity-play__timer-bar,
+    .alias-play__timer-bar,
+    .sabotage-task__timer-bar
+  ) {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  border-radius: 10px;
+  background: #a2e8d4;
+  box-shadow: none;
+  z-index: -1;
+}
+.webStage [class*="__timer-bar--pulse"],
+.webStage .quiz-question__timer--clutch .quiz-question__timer-bar {
+  background: #ffaf98;
+}
+.webStage [class$="__timer-text"] {
+  position: static;
+  transform: none;
+  font-size: 15px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  color: #201438;
+  text-shadow: none;
+}
+.webStage
+  :is(
+    .quiz-question__card,
+    .alias-play__word-card,
+    .activity-play__card,
+    .truth-dare-card__card,
+    .sabotage-task__card,
+    .ft__card,
+    .pt__phrase,
+    .wiw-situation,
+    .play-card__inner
+  ) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 172px;
+  padding: 28px 24px;
+  text-align: center;
+  background: #291c4b;
+  border: 1px solid #1b112f;
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 5px #291c4b,
+    inset 0 0 0 6px #dec18266,
+    0 4px #180f30;
+  border-radius: 22px;
+  animation: wsDeal 0.28s cubic-bezier(0.15, 0.83, 0.4, 1);
+}
+.webStage
+  :is(
+    .quiz-question__text,
+    .activity-play__word,
+    .alias-play__word,
+    .truth-dare-card__text,
+    .sabotage-task__task,
+    .ft__card-text,
+    .pt__phrase-text,
+    .wiw-situation__text,
+    .play-card__text
+  ) {
+  font:
+    750 clamp(20px, 2.1vw, 25px) / 1.38 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.018em;
+  color: #fff;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  margin: 0;
+  text-shadow: none;
+}
+.webStage
+  :is(
+    .quiz-question__card,
+    .alias-play__word-card,
+    .activity-play__card,
+    .sabotage-task__card,
+    .truth-dare-card__card
+  ):before {
+  content: "✦";
+  position: static;
+  font: 20px/1 system-ui;
+  color: #ffda8a;
+  background: none;
+  display: block;
+  height: auto;
+  width: auto;
+}
+.webStage .quiz-question__answers {
+  overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 4px 0;
+}
+.webStage .quiz-question__answer {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  min-height: 66px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+}
+.webStage .quiz-question__answer:before {
+  content: "А";
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #e8ddff;
+  color: #6023c9;
+  display: grid;
+  place-items: center;
+  font: 700 14px var(--display);
+}
+.webStage .quiz-question__answer:nth-child(2):before {
+  content: "Б";
+  background: #ffe5cb;
+  color: #af4d12;
+}
+.webStage .quiz-question__answer:nth-child(3):before {
+  content: "В";
+  background: #c9f2ea;
+  color: #006756;
+}
+.webStage .quiz-question__answer:nth-child(4):before {
+  content: "Г";
+  background: #ffe0e8;
+  color: #ad2253;
+}
+.webStage
+  :is(
+    .quiz-result__scroll,
+    .pt__setup-scroll,
+    .pt__scroll,
+    .pt__setup-screen,
+    .ft__card-screen
+  ) {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+.webStage .quiz-result__correct {
+  background: #e0f6ea;
+  border-color: #b1e7c9;
+  text-align: center;
+}
+.webStage .quiz-result__correct-title {
+  font:
+    780 14px "Manrope Variable",
+    sans-serif;
+  color: #206247;
+}
+.webStage .quiz-result__correct-answer {
+  color: #114530;
+  font: 770 23px/1.3 var(--display);
+  letter-spacing: -0.03em;
+  margin-top: 5px;
+}
+.webStage .quiz-result__scores {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.webStage .quiz-result__player {
+  border-radius: 14px;
+  padding: 11px 16px;
+  color: #0c5b43;
+  background: #dcf6ee;
+  font-weight: 800;
+}
+.webStage .quiz-result__player--wrong {
+  background: #ffebee;
+  color: #a52b49;
+}
+.webStage .quiz-result__player span {
+  color: inherit;
+}
+.webStage
+  :is(
+    .quiz-result__total-row,
+    .quiz-final__row,
+    .activity-result__score-row,
+    .quiz-mini-summary__row,
+    .alias-play__full-round-score-row,
+    .truth-dare-result__row,
+    .mafia-result__roles-item
+  ) {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  min-width: 0;
+  animation: wsIn 0.35s ease-out;
+}
+.webStage :is(.quiz-final__row--winner, .activity-result__score-row--winner) {
+  border-color: #e6bd64;
+  background: #fff7e2;
+}
+.webStage
+  :is(
+    .quiz-final__rank,
+    .quiz-result__total-rank,
+    .quiz-mini-summary__rank,
+    .activity-result__score-position
+  ) {
+  background: #ebe1fd;
+  color: #5a29b3;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-weight: 850;
+}
+.webStage
+  :is(
+    .quiz-final__name,
+    .quiz-mini-summary__name,
+    .quiz-final__score,
+    .quiz-mini-summary__score,
+    .activity-result__score-value,
+    .quiz-result__total-score
+  ) {
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.webStage :is(.quiz-final__correct, .quiz-mini-summary__correct) {
+  color: #087154;
+}
+.webStage :is(.quiz-final__wrong, .quiz-mini-summary__wrong) {
+  color: #b12142;
+}
+.webStage
+  :is(
+    .quiz-final__title,
+    .activity-result__title,
+    .alias-result__title,
+    .quiz-result__title,
+    .quiz-mini-summary__title,
+    .pt__final-title,
+    .mafia-result__title,
+    .sabotage-result__title
+  ) {
+  font: 780 clamp(22px, 2.5vw, 29px) / 1.25 var(--display);
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  margin: 0;
+  text-shadow: none;
+}
+.webStage
+  :is(
+    .quiz-final__winner,
+    .activity-result__winner,
+    .mafia-result__card,
+    .sabotage-result__saboteur,
+    .pt__final-winner,
+    .alias-result__stats,
+    .wiw-celebrate,
+    .ft__complete-banner,
+    .play-page__state--finish
+  ) {
+  background: #fff0c7;
+  border: 1px solid #e8c273;
+  border-radius: 20px;
+  color: #492508;
+  padding: 22px;
+  margin-top: 12px;
+  box-shadow:
+    inset 0 0 0 5px #fff0c7,
+    inset 0 0 0 6px #e6bf73;
+  animation: wsDeal 0.44s ease-out;
+  text-align: center;
+}
+.webStage
+  :is(
+    .quiz-final__winner,
+    .activity-result__winner,
+    .mafia-result__card,
+    .sabotage-result__saboteur,
+    .pt__final-winner,
+    .alias-result__stats,
+    .wiw-celebrate,
+    .ft__complete-banner
+  )
+  :is(span, p, h1, h2) {
+  color: inherit;
+  text-shadow: none;
+}
+.webStage
+  :is(
+    .quiz-final__winner-name,
+    .activity-result__winner-name,
+    .sabotage-result__saboteur-name,
+    .wiw-celebrate__title
+  ) {
+  font: 800 clamp(22px, 3vw, 32px) / 1.3 var(--display);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.webStage
+  :is(
+    .quiz-final__winner-label,
+    .activity-result__winner-label,
+    .sabotage-result__saboteur-label
+  ) {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 850;
+}
+.webStage
+  :is(.quiz-final__winner-label, .activity-result__winner-label):before {
+  content: "✦  ";
+}
+.webStage :is(.quiz-final__winner-label, .activity-result__winner-label):after {
+  content: "  ✦";
+}
+.webStage[data-finale] .ws-copy p {
+  display: none;
+}
+/* Each local game retains its own turn logic. */
+.webStage .mafia-setup__host-thumb {
+  width: 53px;
+  height: 53px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.webStage .mafia-setup__section-gap {
+  margin-top: 12px;
+}
+.webStage .mafia-roles__card {
+  --mafia-readable-text: white;
+  --mafia-readable-muted: #ddd6ed;
+  --mafia-readable-accent: #ffda8b;
+  --mafia-badge-text: #ffe0a6;
+  --mafia-badge-bg: #ffffff12;
+  --mafia-badge-border: #fadd9229;
+  --role-glow: transparent;
+  color: #fff;
+  background: #1b172d;
+  border: 1px solid #131223;
+  box-shadow:
+    inset 0 0 0 6px #1b172d,
+    inset 0 0 0 7px #c0995c99,
+    0 4px #0e0b21;
+  max-width: 440px;
+  margin: auto;
+  width: 100%;
+  padding: 22px 18px;
+}
+.webStage .mafia-roles__card:not(.mafia-roles__card--revealed) {
+  --role-accent: #ffdb8d;
+}
+.webStage .mafia-roles__face--front {
+  --role-accent: #ffdb8d;
+}
+.webStage .mafia-roles__hold-label {
+  color: #2c1822;
+  background: #ffdc92;
+  text-shadow: none;
+  box-shadow:
+    inset 0 2px #fff3cc,
+    0 3px #a87430;
+  padding: 4px;
+}
+.webStage .mafia-roles__flip--flipped .mafia-roles__face--back {
+  position: relative;
+  animation: wsDeal 0.34s ease-out;
+}
+.webStage .mafia-roles__role-badge {
+  color: #1f142b;
+  background: var(--role-accent);
+}
+.webStage .mafia-roles__pass-card {
+  background: #fffaf0;
+  color: #282038;
+  border: 2px solid #ffd484;
+}
+.webStage .mafia-roles__pass-card p {
+  color: #281944;
+}
+.webStage
+  :is(
+    .wiw-pack-run-progress__fill,
+    .pt__track-fill,
+    .play-page__progress-fill
+  ) {
+  background: #7634db;
+  box-shadow: none;
+}
+.webStage[data-scene="night"] {
+  background: #161328;
+  --ink: #fffbf5;
+  --ink2: #d4cbeb;
+  --wash: #2a2342;
+  --line: #4e4361;
+  --sheet: #211b37;
+}
+.webStage[data-scene="night"] .ws-board {
+  box-shadow: 0 4px #09071a;
+  border-color: #514265;
+}
+.webStage[data-scene="night"]
+  :is(
+    .ws-flow > div,
+    .mafia-night-step__description,
+    .mafia-night-step__status,
+    .mafia-night-step__status-pill,
+    .mafia-host-line__text
+  ) {
+  color: #e4ddf8;
+}
+.webStage[data-scene="night"]
+  :is(.ws-phase svg, .ws-flow [aria-current], .mafia-night-step__role) {
+  color: #ffdc92;
+}
+.webStage[data-scene="night"] .ws-flow span {
+  background: #322b4b;
+  border-color: #605473;
+}
+.webStage[data-scene="night"] .ws-flow span:has(svg) {
+  color: #ffdc92;
+}
+.webStage[data-scene="night"] .ws-flow [aria-current] span {
+  background: #ffdc92;
+  color: #201732;
+  box-shadow: none;
+}
+.webStage .mafia-night-step {
+  height: auto;
+  min-height: 0;
+}
+.webStage .mafia-night-step__card {
+  min-height: 300px;
+  height: auto;
+  gap: 24px;
+  padding: 24px;
+  background: #251f3d;
+}
+.webStage .mafia-night-step__role {
+  font-size: 25px;
+}
+.webStage .mafia-host-line {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+}
+.webStage .mafia-host-line__badge {
+  background: #ffedc8;
+  color: #82511f;
+}
+.webStage .mafia-day__timer-value {
+  font: 800 clamp(42px, 6vw, 67px) var(--display);
+  letter-spacing: -0.05em;
+  color: #5731af;
+  font-variant-numeric: tabular-nums;
+}
+.webStage .mafia-day__result {
+  background: #fff3d4;
+  border-color: #f6d292;
+}
+.webStage .mafia-voting__targets,
+.webStage .sabotage-vote__targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.webStage .mafia-result__roles-item {
+  background: #fff;
+  color: var(--ink);
+}
+.webStage
+  :is(
+    .mafia-result__roles-name,
+    .mafia-result__roles-role,
+    .mafia-result__roles-title
+  ) {
+  color: var(--ink);
+}
+.webStage
+  :is(.alias-play__phase, .activity-play__turn-ready, .alias-play__turn-ready) {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 0;
+  height: auto;
+  min-height: 0;
+}
+.webStage :is(.alias-play__word-card, .activity-play__card) {
+  min-height: clamp(170px, 29vh, 320px);
+}
+.webStage :is(.alias-play__word, .activity-play__word) {
+  font: 750 clamp(24px, 3.8vw, 42px) / 1.25 var(--display);
+  letter-spacing: -0.04em;
+}
+.webStage
+  :is(
+    .activity-play__task,
+    .sabotage-task__label,
+    .truth-dare-card__type,
+    .ft__card-question,
+    .pt__phrase-hint,
+    .pt__phrase-round,
+    .play-card__prompt,
+    .wiw-situation__badge
+  ) {
+  color: #ffdc92;
+}
+.webStage
+  :is(
+    .alias-play__actions,
+    .activity-play__actions,
+    .truth-dare-turn__choices,
+    .truth-dare-vote__choices
+  ) {
+  display: flex;
+  gap: 13px;
+  flex-direction: row;
+  align-items: stretch;
+}
+.webStage :is(.alias-play__actions, .activity-play__actions) button:first-child,
+.webStage .truth-dare-vote__btn--ok {
+  background: #10795d;
+  border-color: #075c45;
+  box-shadow: 0 4px #084533;
+}
+.webStage .truth-dare-turn__choices .game-page__cta {
+  min-height: 114px;
+  flex-direction: column;
+}
+.webStage .truth-dare-turn__choices .game-page__cta:after {
+  display: none;
+}
+.webStage :is(.truth-dare-card__token, .pt__answer-mode-btn, .pt__vote-card) {
+  background: #f9f6ff;
+  color: #492484;
+  border: 1px solid #dcc9fb;
+  box-shadow: 0 2px #dacbf2;
+  border-radius: 14px;
+  min-height: 46px;
+}
+.webStage
+  :is(
+    .truth-dare-result__award,
+    .activity-play__results-total,
+    .alias-play__results-score
+  ) {
+  background: #fff3d2;
+  border: 1px solid #e8c273;
+  border-radius: 16px;
+  color: #532d14;
+}
+.webStage
+  :is(.sabotage-role__card, .sabotage-result__card, .truth-dare-turn__player) {
+  background: var(--wash);
+  min-height: 0;
+  padding: 24px 18px;
+  gap: 12px;
+  border: 1px solid var(--line);
+}
+.webStage .sabotage-role__card:has(.sabotage-role__reveal) {
+  animation: wsDeal 0.28s ease-out;
+}
+.webStage
+  :is(
+    .sabotage-role__pass-name,
+    .truth-dare-turn__name,
+    .activity-play__team-name,
+    .alias-play__turn-host
+  ) {
+  font: 760 clamp(22px, 3vw, 32px) / 1.25 var(--display);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.webStage .pt__intro-hero {
+  display: none;
+}
+.webStage :is(.pt__how, .ft__intro, .wiw-how) {
+  font-size: 15px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #f7f3ff;
+  color: var(--ink);
+}
+.webStage .ft__category-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 2px var(--line);
+  padding: 14px;
+}
+.webStage .ft__category-card.is-active,
+.webStage .ft__category-card[aria-pressed="true"] {
+  background: #f1e8ff;
+  border-color: #793ce9;
+}
+.webStage :is(.wiw-pack-grid, .card-entry-page__grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.webStage :is(.wiw-pack-card, .card-entry-page__card) {
+  border-radius: 18px;
+  border: 1px solid #d6c9e6;
+  box-shadow: 0 3px #d9cfe9;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  background: #fff;
+}
+.webStage .wiw-pack-card__content {
+  color: white;
+  --game-shell-readable-text: white;
+  --game-shell-readable-muted: #f1ebff;
+}
+.webStage .wiw-situation__badge {
+  background: none;
+}
+.webStage .card-entry-page__card-image-wrap {
+  aspect-ratio: 3/2;
+  height: auto;
+  position: relative;
+}
+.webStage .card-entry-page__card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.webStage .card-entry-page__card-body {
+  padding: 12px 14px;
+}
+.webStage :is(.card-entry-page__card-title, .deck-select-page__card-title) {
+  font:
+    800 17px/1.3 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.webStage :is(.card-entry-page__card-desc, .deck-select-page__card-desc) {
+  font-size: 13px;
+  color: var(--ink2);
+  margin-top: 4px;
+}
+.webStage .deck-select-page__list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.webStage .deck-select-page__card-link {
+  width: 100%;
+  display: block;
+  background: none;
+  padding: 0;
+}
+.webStage .deck-select-page__card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 14px;
+  background: var(--wash);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.webStage .deck-select-page__card-meta {
+  margin-left: auto;
+}
+.webStage .deck-select-page__chip {
+  font-size: 27px;
+}
+.webStage .deck-select-page__favorites {
+  color: #612aba;
+  font-size: 15px;
+}
+.webStage .deck-select-page__continue {
+  font-size: 12px;
+  color: #6536b0;
+}
+.webStage .play-card-wrap {
+  min-height: 0;
+  overflow: visible;
+}
+.webStage .play-card {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.webStage .play-card__inner {
+  animation: none;
+  min-height: clamp(224px, 34svh, 380px);
+}
+.webStage .play-card__text {
+  font-size: clamp(21px, 2.1vw, 27px);
+}
+.webStage .play-page__actions {
+  margin-top: 10px;
+}
+.webStage .play-page__state--finish {
+  height: auto;
+}
+.webStage :is(.rt-page, .rt-play) {
+  --rt-ink: #312546;
+  --rt-ink-muted: #635878;
+  --rt-accent: #227860;
+}
+.webStage .rt-travel-card {
+  background: #fff8e9;
+  color: #39291a;
+  border: 1px solid #e8d1a5;
+  border-radius: 18px;
+  box-shadow: 0 3px #e6d8bc;
+}
+.webStage .rt-page__deck-cta {
+  background: #255f51;
+  border: none;
+  border-radius: 13px;
+  box-shadow: 0 3px #133e33;
+  color: white;
+  min-height: 44px;
+}
+@keyframes wsDeal {
+  from {
+    transform: translateY(7px) rotate(-1.3deg) scale(0.98);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes wsIn {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (min-width: 881px) {
+  .webStage
+    .ws-board:has(
+      .quiz-home,
+      .sabotage-setup,
+      .truth-dare-setup,
+      .alias-home,
+      .activity-home
+    )
+    :is(.game-page__section, .alias-page__section):has(
+      > .game-page__chip-row,
+      > .alias-page__chip-row
+    ) {
+    display: grid;
+    grid-template-columns: 155px 1fr;
+    gap: 11px;
+    align-items: center;
+  }
+  .webStage
+    .ws-board
+    :is(
+      .quiz-home,
+      .sabotage-setup,
+      .truth-dare-setup,
+      .alias-home,
+      .activity-home
+    )
+    :is(.game-page__chip-row, .alias-page__chip-row) {
+    gap: 6px;
+  }
+  .webStage :is(.game-page__chip, .alias-page__chip) {
+    min-width: 36px;
+    padding: 8px 7px;
+  }
+}
+@media (max-width: 950px) {
+  .webStage {
+    padding: 24px 15px 40px;
+  }
+  .ws-board {
+    padding: 20px;
+  }
+  .ws-phase {
+    top: 29px;
+    font-size: 14px;
+  }
+  .ws-frame {
+    gap: 15px;
+    grid-template-columns: 35fr 65fr;
+  }
+}
+@media (max-width: 800px) {
+  .webStage {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+      calc(33px + var(--safe-bottom));
+  }
+  .ws-frame {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 620px;
+    align-items: stretch;
+  }
+  .ws-aside {
+    position: static;
+  }
+  .ws-flow,
+  .ws-copy p {
+    display: none;
+  }
+  .ws-board {
+    border-radius: 22px;
+    padding: 16px;
+  }
+  .ws-phase {
+    top: 26px;
+    font-size: 14px;
+  }
+  .webStage
+    .ws-board
+    > :is(
+      .game-page,
+      .mafia-page,
+      .alias-page,
+      .card-entry-page,
+      .deck-select-page,
+      .play-page
+    ) {
+    gap: 15px;
+  }
+  .webStage .quiz-question__card {
+    min-height: 146px;
+    padding: 22px 18px;
+  }
+  .webStage .quiz-question__answers {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .webStage .quiz-question__answer {
+    min-height: 52px;
+    padding: 8px 13px;
+    font-size: 16px;
+  }
+  .webStage .quiz-question__text {
+    font-size: 19px;
+  }
+  .webStage .quiz-question__card:before {
+    display: none;
+  }
+  .webStage
+    :is(
+      .game-page__section-title,
+      .alias-page__section-title,
+      .mafia-setup__section-title
+    ) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .webStage .home-btn {
+    padding: 0 12px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .webStage .home-btn span {
+    font-size: 0;
+    gap: 0;
+  }
+  .webStage .home-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  .ws-phase {
+    top: 28px;
+    font-size: 15px;
+  }
+  .webStage
+    :is(.game-page__chip-row, .alias-page__chip-row, .mafia-page__chip-row) {
+    gap: 6px;
+  }
+  .webStage :is(.game-page__chip, .alias-page__chip, .mafia-page__chip) {
+    min-width: 36px;
+    padding: 8px 6px;
+  }
+  .webStage :is(.teams-setup__list, .activity-teams-setup__list) {
+    grid-template-columns: 1fr;
+  }
+  .webStage :is(.quiz-home__categories, .activity-home__categories) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .webStage
+    :is(
+      .game-page__category-title,
+      .alias-home__category-title,
+      .truth-dare-setup__category-main
+    ) {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .webStage .card-entry-page__card-title {
+    font-size: 15px;
+  }
+  .webStage :is(.card-entry-page__card-desc, .truth-dare-setup__category-sub) {
+    font-size: 12px;
+  }
+  .webStage
+    :is(
+      .card-entry-page__card-body,
+      .quiz-final__row,
+      .quiz-mini-summary__row
+    ) {
+    padding: 10px;
+  }
+  .webStage :is(.quiz-final__row, .quiz-mini-summary__row) {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto auto;
+    gap: 4px 9px;
+  }
+  .webStage :is(.quiz-final__rank, .quiz-mini-summary__rank) {
+    grid-row: 1/3;
+  }
+  .webStage :is(.quiz-final__name, .quiz-mini-summary__name) {
+    grid-column: 2/4;
+  }
+  .webStage :is(.quiz-final__score, .quiz-mini-summary__score) {
+    grid-row: 1/3;
+    grid-column: 4;
+  }
+  .webStage
+    :is(
+      .quiz-final__wrong,
+      .quiz-mini-summary__wrong,
+      .quiz-final__correct,
+      .quiz-mini-summary__correct
+    ) {
+    font-size: 12px;
+  }
+  .webStage :is(.quiz-final__row, .quiz-mini-summary__row) span {
+    min-width: 0;
+  }
+  .webStage
+    :is(
+      .truth-dare-turn__choices,
+      .activity-play__actions,
+      .alias-play__actions
+    )
+    button {
+    padding: 10px 6px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 374px) {
+  .webStage {
+    padding-inline: 7px;
+  }
+  .ws-board {
+    padding-inline: 12px;
+  }
+  .webStage :is(.game-page__chip, .alias-page__chip, .mafia-page__chip) {
+    padding: 7px 5px;
+    min-width: 33px;
+  }
+  .webStage [class*="__categories"] {
+    gap: 6px;
+  }
+  .webStage :is(.game-page__category-title, .alias-home__category-title) {
+    font-size: 12px;
+  }
+  .webStage .ws-phase {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .webStage *,
+  .webStage ::before,
+  .webStage ::after,
+  body:has(.webStage)
+    > :is(.game-page__modal-overlay, .adult-confirm-overlay)
+    * {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.webStage .ws-title {
+  font-size: clamp(23px, 2.55vw, 34px);
+  line-height: 1.13;
+}
+.webStage .ws-award {
+  order: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  place-self: center;
+  z-index: 2;
+  pointer-events: none;
+  width: 80px;
+  height: 76px;
+  margin: 72px auto 4px;
+  animation: wsMedal 0.6s cubic-bezier(0.15, 0.83, 0.4, 1.35);
+}
+.ws-award i {
+  position: absolute;
+  height: 8px;
+  width: 5px;
+  border-radius: 1px;
+  background: #efb338;
+  transform: rotate(calc(var(--i) * 30deg)) translateY(-42px);
+  animation: wsPop 0.95s ease-out both;
+}
+.ws-award i:nth-child(3n) {
+  background: #884aeb;
+}
+.ws-award i:nth-child(even) {
+  background: #26a184;
+}
+.webStage[data-finale]:has(.ws-award) .game-page__top {
+  position: absolute;
+  top: 24px;
+  width: auto;
+  left: 30px;
+  right: 30px;
+}
+.webStage[data-finale] .ws-phase {
+  z-index: 1;
+}
+.webStage .mafia-roles__card {
+  flex: none;
+  min-height: 0;
+}
+.webStage .mafia-roles__flip,
+.webStage .mafia-roles__flip-inner {
+  min-height: 0;
+}
+.webStage .mafia-roles__header {
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+}
+.webStage .mafia-roles__next-btn {
+  margin-top: 14px;
+}
+.webStage .mafia-roles__face {
+  transition:
+    opacity 0.28s,
+    visibility 0s;
+}
+.webStage .mafia-roles__player-chip {
+  box-shadow: none;
+}
+.webStage .mafia-roles__player-chip.is-current {
+  background: #5725a6;
+  color: #fff;
+}
+.webStage .mafia-setup__chip-row,
+.webStage .mafia-page__chip-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.webStage .mafia-page__chip {
+  min-width: 0;
+}
+.webStage .mafia-setup__section-head {
+  margin: 0;
+}
+.webStage .mafia-night-step__main {
+  overflow: visible;
+}
+.webStage .mafia-night-step__btn:disabled {
+  background: #40375b;
+  color: #bab3cf;
+  border-color: #514665;
+  box-shadow: none;
+}
+.webStage .ws-board:has(.ft, .pt, .wiw-game) :is(.game-page__top) {
+  position: relative;
+}
+.webStage .ws-board:has(.ft, .pt, .wiw-game) .game-page__top:after {
+  content: "GameNight Host";
+  font: 740 14px/1.2 var(--display);
+  letter-spacing: -0.04em;
+  color: #3e285c;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.webStage .wiw-game:not(.wiw-game--celebrate) .games-page-header__title {
+  display: none;
+}
+.webStage .wiw-game .games-page-header__tagline {
+  margin: 0;
+}
+.webStage .wiw-game :is(.wiw-how__list, .wiw-how__lead) {
+  margin-top: 8px;
+}
+.webStage .wiw-game .wiw-how__list {
+  padding-left: 22px;
+}
+.webStage .ft__category-card {
+  flex-direction: row;
+  gap: 12px;
+  justify-content: flex-start;
+  padding: 12px 25px 12px 14px;
+  text-align: left;
+  outline: 0;
+}
+.webStage .ft__category-card.is-active:after {
+  right: 10px;
+  left: auto;
+  top: 10px;
+  transform: none;
+}
+.webStage .ft__category-card:focus-visible {
+  outline: 2px solid #7d48c8;
+}
+.webStage .ft__intro {
+  margin-bottom: 16px;
+}
+.webStage .ft__category-title {
+  font-size: 16px;
+}
+.webStage .ft__category-body {
+  display: grid;
+  gap: 3px;
+}
+.webStage .ft__category-emoji {
+  font-size: 24px;
+}
+.webStage :is(.ft__intro-title, .pt__how-title) {
+  margin-bottom: 7px;
+}
+.webStage .pt__setup-scroll {
+  gap: 20px;
+}
+.webStage :is(.sabotage-role__pass, .sabotage-role__reveal) {
+  display: grid;
+  gap: 14px;
+  place-items: center;
+}
+.webStage .sabotage-role__reveal {
+  color: #2c2051;
+}
+.webStage .sabotage-role__emoji {
+  font-size: 0;
+  color: #483493;
+  margin: 2px;
+}
+.webStage .sabotage-role__reveal--saboteur .sabotage-role__emoji {
+  color: #be3347;
+}
+.webStage .sabotage-role__role {
+  color: inherit;
+}
+.webStage .sabotage-role__next-btn {
+  font-size: 15px;
+  padding-inline: 12px;
+}
+.webStage .truth-dare-turn__player {
+  text-align: center;
+}
+.webStage .truth-dare-turn__stats {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.webStage .truth-dare-turn__choices button {
+  flex: 1;
+}
+.webStage .truth-dare-turn__choices button:after {
+  content: none;
+}
+.webStage .truth-dare-turn__choices button:active {
+  box-shadow: none;
+}
+.webStage .deck-select-page__card-link {
+  display: grid;
+  gap: 5px 12px;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+}
+.webStage .deck-select-page__card-meta {
+  grid-column: 2;
+  margin: 0;
+}
+.webStage .deck-select-page__count {
+  color: #6628ae;
+  font-size: 13px;
+  font-weight: 840;
+}
+.webStage .deck-select-page__count:not(.deck-select-page__count--stub):before {
+  content: "Карточек · ";
+}
+.webStage .play-page__cta:after {
+  content: none;
+}
+.webStage .play-page__progress-wrap {
+  margin-top: 11px;
+}
+.webStage .play-card:before,
+.webStage .play-card:after {
+  content: none;
+}
+.webStage :is(.play-card, .play-card-wrap) {
+  margin-block: 0;
+  box-shadow: none;
+}
+.webStage .game-page__chip-row:has(> button:nth-child(8)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.webStage .game-page__chip-row:has(> button:nth-child(9)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.webStage .quiz-question__answer:disabled {
+  opacity: 0.74;
+}
+.webStage .quiz-question__answer {
+  animation: wsIn 0.24s ease-out backwards;
+}
+.webStage .quiz-question__answer:nth-child(2) {
+  animation-delay: 0.045s;
+}
+.webStage .quiz-question__answer:nth-child(3) {
+  animation-delay: 0.09s;
+}
+.webStage .quiz-question__answer:nth-child(4) {
+  animation-delay: 0.135s;
+}
+.webStage .quiz-final__scores-title,
+.webStage .quiz-result__total-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.webStage
+  :is(
+    .quiz-final__actions,
+    .activity-result__actions,
+    .alias-result__actions,
+    .sabotage-result__actions,
+    .mafia-result__actions
+  ) {
+  display: grid;
+  gap: 13px;
+}
+@keyframes wsMedal {
+  from {
+    transform: translateY(-12px) scale(0.8) rotate(-18deg);
+    opacity: 0;
+  }
+}
+@keyframes wsPop {
+  0% {
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-21px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-57px);
+    opacity: 0;
+  }
+}
+@media (max-width: 950px) {
+  .webStage[data-finale]:has(.ws-award) .game-page__top {
+    top: 18px;
+    left: 18px;
+    right: 18px;
+  }
+}
+@media (max-width: 800px) {
+  .webStage .ws-title {
+    font-size: clamp(21px, 5vw, 28px);
+  }
+  .webStage[data-finale]:has(.ws-award) .game-page__top {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+  .webStage .ws-award {
+    margin-top: 78px;
+  }
+  .webStage .mafia-roles__card {
+    padding: 14px;
+  }
+  .webStage .mafia-host-line {
+    margin: 0;
+    padding: 12px;
+    gap: 6px;
+  }
+  .webStage .mafia-roles__face--front {
+    gap: 7px;
+  }
+  .webStage .mafia-roles__hold-btn {
+    margin: 0;
+  }
+  .webStage .mafia-roles__player-name {
+    margin: 0;
+  }
+  .webStage .mafia-roles__header {
+    gap: 4px;
+  }
+  .webStage .ws-board > .mafia-roles {
+    gap: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .webStage .game-page__chip-row:has(> button:nth-child(7):last-child) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .webStage .game-page__chip-row .game-page__chip {
+    min-width: 0;
+    padding-inline: 3px;
+    font-size: 14px;
+  }
+  .webStage .mafia-page__chip-row .mafia-page__chip {
+    min-width: 0;
+  }
+}
+.webStage :is(.alias-play__actions, .activity-play__actions) button:after {
+  content: none;
+}
+.webStage .pt__answer-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+.webStage .pt__answer-mode-btn.is-active {
+  background: #e8ddff;
+  border-color: #712adf;
+  color: #51219e;
+}
+.webStage
+  :is(
+    .quiz-home__category-card,
+    .alias-home__category-card,
+    .activity-home__category-card,
+    .truth-dare-setup__category-card
+  ):focus-visible {
+  outline-offset: 3px;
+}
+.webStage
+  :is(
+    .alias-play__turn-actions,
+    .activity-play__turn-actions,
+    .alias-play__results-actions,
+    .activity-play__results-actions
+  ) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.webStage .mafia-night-step__content:has(> .mafia-page__target) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  width: 100%;
+}
+.webStage .mafia-night-step__content .mafia-page__target {
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.webStage .mafia-night-step__role {
+  overflow-wrap: anywhere;
+}
+.webStage
+  :is(
+    .game-page__target,
+    .mafia-page__target,
+    .wiw-role__name,
+    .quiz-result__player-name,
+    .teams-setup__player-name,
+    .activity-teams-setup__player-name,
+    .alias-play__full-round-team-name,
+    .activity-result__score-name,
+    .quiz-result__total-name,
+    .pt__leaderboard-name,
+    .mafia-result__roles-name,
+    .game-page__screen-title,
+    .alias-play__turn-title
+  ) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.webStage .ws-board:has(.play-page__state) .ws-phase {
+  display: none;
+}
+.webStage .play-page__state--finish {
+  padding: 22px 18px;
+}
+.webStage .play-page__state-actions {
+  display: grid;
+  gap: 12px;
+}
+.webStage
+  :is(
+    .quiz-final__scores-list,
+    .quiz-mini-summary__leaderboard,
+    .activity-result__scores-list,
+    .mafia-result__roles-list
+  ) {
+  display: grid;
+  gap: 10px;
+}
+.webStage .quiz-final__winner {
+  display: grid;
+  gap: 6px;
+}
+.webStage
+  :is(.activity-result__header, .quiz-final__header, .alias-result__header) {
+  margin: 0;
+  text-align: center;
+}
+.webStage .play-page__actions {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.webStage
+  :is(.game-page__cta, .mafia-page__cta, .alias-page__cta, .play-page__cta)
+  svg {
+  flex: none;
+}
+.webStage[data-finale] .mafia-result__card {
+  padding: 18px;
+}
+.webStage[data-finale] .mafia-result__roles {
+  background: #fffaf0;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 12px;
+}
+.webStage .ws-board:has(.quiz-final) .quiz-final__header {
+  margin-top: 12px;
+}
+@media (min-width: 1050px) {
+  .webStage .game-page__chip-row:has(> button:nth-child(8):last-child) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .webStage .mafia-page__chip-row {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .webStage .mafia-night-step__role {
+    font-size: 21px;
+  }
+  .webStage .mafia-night-step__card {
+    padding: 20px 14px;
+  }
+  .webStage .mafia-night-step__label {
+    margin-bottom: 10px;
+  }
+  .webStage .ws-board .quiz-final__row {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .webStage .ws-board .quiz-final__row .quiz-final__score {
+    font-size: 20px;
+  }
+  .webStage
+    .ws-board
+    .quiz-final__row
+    :is(.quiz-final__wrong, .quiz-final__correct) {
+    white-space: normal;
+  }
+  .webStage .ws-board .quiz-question__answer {
+    font-size: 16px;
+  }
+}
+
+/* GameNight Cards is already named on the poster. Keep the deck prompt. */
+.webStage .deck-select-page .games-page-header__title,
+.webStage .deck-select-page .games-page-header__sparkle {
+  display: none;
+}
+.webStage .deck-select-page .games-page-header__tagline {
+  margin: 0;
+  color: var(--ink);
+  font:
+    720 clamp(1.05rem, 3.9vw, 1.36rem) / 1.32 "Unbounded Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}

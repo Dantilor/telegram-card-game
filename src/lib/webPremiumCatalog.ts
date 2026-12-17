@@ -146,6 +146,9 @@ export function gameStartPath(gameId: string): string {
     'mafia-shadows': '/mafia-shadows',
     doubles: '/doubles',
     infected: '/infected',
+    bunker: '/bunker',
+    'v-teme': '/v-teme',
+    'evening-under-the-tree': '/evening-under-the-tree',
   }
   return direct[gameId] || `/game/${gameId}`
 }

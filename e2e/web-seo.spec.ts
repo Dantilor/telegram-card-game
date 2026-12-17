@@ -174,7 +174,7 @@ test.describe('SEO: pages in the browser', () => {
 
     await page.locator('.gnh-seo__header a[href="/"]').click()
     await expect(page).toHaveURL(`${BASE_URL}/`)
-    await expect(page.locator('.gnh-home-ref h1')).toHaveText('Игры для компании, друзей и незабываемых вечеров')
+    await expect(page.getByRole('heading', { level: 1, name: 'Игры для компании, друзей и незабываемых вечеров' })).toBeVisible()
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/)
     await page.goto(`${BASE_URL}/profile`)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
@@ -184,7 +184,7 @@ test.describe('SEO: pages in the browser', () => {
     await page.goto(`${BASE_URL}/discover/igry-dlya-dvoih`)
     await page.locator('.gnh-seo-host h3 a[href="/quiz"]').click()
     await expect(page).toHaveURL(`${BASE_URL}/quiz`)
-    await expect(page.getByText('Ставка сделана. Ответишь правильно?')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Битва умов' })).toBeVisible()
 
     await page.goto(`${BASE_URL}/discover/mafiya-onlajn`)
     await page.locator('.gnh-seo-host h3 a[href="/mafia-shadows"]').click()
@@ -212,7 +212,7 @@ test.describe('SEO: mobile layout', () => {
     await page.goto(`${BASE_URL}/discover/mafiya-onlajn`)
     await page.screenshot({ path: 'test-results/seo/landing-mobile.png' })
     await page.goto(`${BASE_URL}/`)
-    await expect(page.locator('.gnh-home-ref h1')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Игры для компании, друзей и незабываемых вечеров' })).toBeVisible()
     await page.screenshot({ path: 'test-results/seo/home-mobile.png' })
   })
 })

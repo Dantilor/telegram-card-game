@@ -15,8 +15,11 @@ import {
   type ApiPlan,
 } from '../lib/webPremiumCatalog'
 import PremiumOverlay from '../components/PremiumOverlay'
+import { artKeys } from '../web-design/data'
+import { asset } from '../web-design/assets'
 import './WebPremiumExperience.css'
 
+const featuredGameIds = [...WEB_PREMIUM_FEATURED_IDS]
 const assetBase = new URL('../components/gnh-premium-wheel/assets/', import.meta.url).href
 
 const wheelAssetModules = import.meta.glob('../components/gnh-premium-wheel/assets/*.{webp,png}', {
@@ -46,7 +49,11 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
   const { isPremium, refreshPremium } = usePremium()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const catalog = useWheelCatalog()
+  const games = useWheelCatalog()
+  const catalog = useMemo(() => games.map(game => {
+    const index = artKeys.indexOf(game.id)
+    return index < 0 ? game : { ...game, image: asset('/art/g' + index + '.webp') }
+  }), [games])
   const [apiPlans, setApiPlans] = useState<ApiPlan[]>([])
   const [plansLoading, setPlansLoading] = useState(true)
   const [plansError, setPlansError] = useState<string | null>(null)
@@ -241,9 +248,9 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
         isPremium={isPremium}
         assetBase={assetBase.endsWith('/') ? assetBase : `${assetBase}/`}
         resolveAsset={resolveWheelAsset}
-        featuredGameIds={[...WEB_PREMIUM_FEATURED_IDS]}
+        featuredGameIds={featuredGameIds}
         initialView={view}
-        showHeader
+        showHeader={false}
         showFooter
         onCheckout={onCheckout}
         onStartGame={onStartGame}

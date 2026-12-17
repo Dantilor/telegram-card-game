@@ -746,7 +746,12 @@ function Profile() {
       </div>
 
       <div className="profile-shell">
-        <section className="profile-identity">
+        {web && <nav className="webProfileNav" aria-label="Разделы профиля">
+          <a href="#account">Аккаунт</a><a href="#membership">Premium</a>
+          <a href="#profile-faq">Вопросы</a><a href="#documents">Документы</a>
+        </nav>}
+        <section id={web ? 'account' : undefined} className="profile-identity">
+          {web && <h1 className="webProfileTitle">Профиль</h1>}
           <div className="profile-identity__glow" aria-hidden />
           <div className="profile-identity__avatar-wrap">
             {user?.photo_url ? (
@@ -830,7 +835,7 @@ function Profile() {
           <p className="profile-alert profile-alert--error">{errorMessage}</p>
         )}
 
-        <section className={`profile-pass${isPremium ? ' profile-pass--active' : ''}`}>
+        <section id={web ? 'membership' : undefined} className={`profile-pass${isPremium ? ' profile-pass--active' : ''}`}>
           {isPremium ? (
             <div className="profile-pass__active">
               <div className="profile-pass__active-head">
@@ -1088,7 +1093,7 @@ function Profile() {
 
         <div className="profile-aside">
         {web && <ProfileFaq />}
-        <section className="profile-menu">
+        <section id={web ? 'documents' : undefined} className="profile-menu">
           <h2 className="profile-menu__title">Документы</h2>
           <div className="profile-menu__panel">
             {PROFILE_DOCUMENTS.map((item) => (

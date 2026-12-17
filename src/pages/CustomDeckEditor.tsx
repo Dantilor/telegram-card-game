@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { isWebShell } from '../config/shell'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { useCustomDecks } from '../hooks/useCustomDecks'
 import { useBack } from '../hooks/useBack'
@@ -7,6 +8,8 @@ import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import '../styles/GamePageShell.css'
 import './CustomDeckEditor.css'
+
+const DeckEditorView = lazy(() => import('../web-design/DeckEditorView'))
 
 function CustomDeckEditor() {
   const { id } = useParams<{ id: string }>()
@@ -65,6 +68,13 @@ function CustomDeckEditor() {
       navigate('/favorites')
     }
   }
+
+  if (isWebShell()) return <Suspense fallback={null}><DeckEditorView
+    title={title} description={description} questions={questions} draft={newQuestion} editing={!isNew}
+    setTitle={setTitle} setDescription={setDescription} setDraft={setNewQuestion}
+    add={addQuestion} remove={removeQuestion} save={handleSave} back={handleBack}
+    cancel={() => { haptic('light'); navigate('/favorites') }}
+  /></Suspense>
 
   return (
     <div className="game-page custom-editor-page game-page--enter">

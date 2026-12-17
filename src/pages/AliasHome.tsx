@@ -1,3 +1,5 @@
+import GameTopicIcon from '../components/GameTopicIcon'
+import GameRulesPanel from '../components/GameRulesPanel'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -173,14 +175,13 @@ function AliasHome() {
         tagline="Никаких однокоренных слов. Только логика."
       />
 
-      <div className="alias-home__how alias-page__panel alias-page__panel--glow-b">
-        <h3 className="alias-home__how-title">Как играть</h3>
+      <GameRulesPanel className="alias-home__how alias-page__panel alias-page__panel--glow-b" titleClass="alias-home__how-title" title="Как играть">
         <ul className="alias-home__how-list">
           <li>Выберите категории и введите имена участников (команды по 2+ человека)</li>
           <li>Игрок объясняет слова жестами или описанием, без однокоренных слов</li>
           <li>За каждый верный ответ — балл. Побеждает команда с большим счётом</li>
         </ul>
-      </div>
+      </GameRulesPanel>
 
       <section className="alias-home__section alias-page__section">
         <h2 className="alias-page__section-title">Количество команд</h2>
@@ -229,7 +230,7 @@ function AliasHome() {
               className={`alias-home__category-card alias-page__panel alias-page__panel--glow-a ${state.categoryIds.includes(cat.id) ? 'is-active' : ''}`}
               onClick={() => handleCategoryClick(cat.id, cat.paid, cat.adult)}
             >
-              <span className="alias-home__category-emoji" aria-hidden>{cat.emoji}</span>
+              <span className="alias-home__category-emoji" aria-hidden><GameTopicIcon topic={cat.id} fallback={cat.emoji}/></span>
               <span className="alias-home__category-title">{cat.title}</span>
             </button>
           ))}

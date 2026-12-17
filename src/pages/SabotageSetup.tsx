@@ -1,3 +1,4 @@
+import GameRulesPanel from '../components/GameRulesPanel'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSabotageGame } from '../games/sabotage/SabotageGameContext'
@@ -70,15 +71,14 @@ function SabotageSetup() {
         tagline="Один знает больше. Остальные — подозревают."
       />
 
-      <div className="sabotage-setup__how game-page__panel game-page__panel--glow-b">
-        <h3 className="sabotage-setup__how-title">Как играть</h3>
+      <GameRulesPanel className="sabotage-setup__how game-page__panel game-page__panel--glow-b" titleClass="sabotage-setup__how-title" title="Как играть">
         <ul className="sabotage-setup__how-list">
           <li>Всем выдаётся одно задание</li>
           <li>Один игрок — Саботёр (узнаёт об этом тайно)</li>
           <li>Саботёр аккуратно мешает, остальные пытаются его вычислить</li>
           <li>После таймера — голосование, затем раскрытие</li>
         </ul>
-      </div>
+      </GameRulesPanel>
 
       <section className="sabotage-setup__section game-page__section">
         <h2 className="game-page__section-title">Количество участников</h2>

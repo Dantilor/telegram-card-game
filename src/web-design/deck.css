@@ -1,0 +1,204 @@
+.gnh .miniDeck {
+  position: relative;
+  width: 49px;
+  height: 39px;
+  display: inline-block;
+}
+.gnh .miniDeck i {
+  position: absolute;
+  top: 4px;
+  left: 13px;
+  width: 23px;
+  height: 31px;
+  background: #962ff1;
+  border-radius: 5px;
+  border: 1.6px solid #fff;
+  box-shadow: 1px 2px 5px #34134726;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 95%;
+  transition: transform 0.3s;
+}
+.gnh .miniDeck i:first-child {
+  transform: rotate(-25deg);
+  background: #fa5686;
+}
+.gnh .miniDeck i:nth-child(2) {
+  transform: rotate(25deg);
+  background: #ffb33f;
+}
+.gnh .miniDeck svg {
+  color: #fff6a4;
+  width: 14px;
+}
+.gnh .drawGame:hover i:first-child {
+  transform: rotate(-38deg);
+}
+.gnh .drawGame:hover i:nth-child(2) {
+  transform: rotate(38deg);
+}
+.gnh .drawGame:hover i:last-child {
+  transform: translateY(-5px);
+}
+.gnh .drawing {
+  text-align: center;
+}
+.gnh .drawing h2 {
+  padding: 0;
+}
+.gnh .hand {
+  height: clamp(164px, 50vw, 213px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  position: relative;
+}
+.gnh .chance {
+  --angle: 0deg;
+  --lift: -8px;
+  position: relative;
+  width: 32%;
+  max-width: 126px;
+  aspect-ratio: 0.69;
+  transform-origin: center 85%;
+  transform: translateY(var(--lift)) rotate(var(--angle));
+  transition: 0.55s;
+  animation: deal 0.45s backwards;
+}
+.gnh .chance:disabled {
+  opacity: 1;
+}
+.gnh .chance:not(:only-child):first-child {
+  --angle: -15deg;
+  --lift: 10px;
+}
+.gnh .chance:not(:only-child):last-child {
+  --angle: 15deg;
+  --lift: 10px;
+}
+.gnh .chance:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.gnh .chance:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.gnh .flip,
+.gnh .back,
+.gnh .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+}
+.gnh .flip {
+  transform-style: preserve-3d;
+  transition: 0.62s cubic-bezier(0.15, 0.55, 0.3, 1);
+}
+.gnh .back,
+.gnh .face {
+  backface-visibility: hidden;
+  overflow: hidden;
+  background: #7339c8;
+  border: 3px solid white;
+  box-shadow: 0 8px 18px #40107532;
+  display: grid;
+  place-items: center;
+}
+.gnh .chance:nth-child(2) .back {
+  background: #c33270;
+}
+.gnh .chance:nth-child(3) .back {
+  background: #225caf;
+}
+.gnh .back:before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #ffdc92;
+  border-radius: 8px;
+}
+.gnh .back:after {
+  content: "";
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid #ffdc92;
+  border-radius: 24%;
+}
+.gnh .back svg {
+  width: 30%;
+  height: auto;
+  color: #ffdf92;
+  fill: #ffe28c;
+}
+.gnh .back svg:first-child,
+.gnh .back svg:last-child {
+  position: absolute;
+  top: 10%;
+  left: 12%;
+  width: 14%;
+}
+.gnh .back svg:last-child {
+  top: auto;
+  left: auto;
+  bottom: 10%;
+  right: 12%;
+}
+.gnh .face {
+  transform: rotateY(180deg);
+}
+.gnh .face img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.gnh .chance.picked {
+  z-index: 3;
+  transform: translateX(0) scale(1.1);
+}
+.gnh .count3 .picked:first-child {
+  transform: translateX(100%) scale(1.1);
+}
+.gnh .count3 .picked:last-child {
+  transform: translateX(-100%) scale(1.1);
+}
+.gnh .count2 .picked:first-child {
+  transform: translateX(50%) scale(1.1);
+}
+.gnh .count2 .picked:last-child {
+  transform: translateX(-50%) scale(1.1);
+}
+.gnh .picked .flip {
+  transform: rotateY(180deg);
+}
+.gnh .chosen .chance:not(.picked) {
+  opacity: 0;
+  scale: 0.88;
+}
+.gnh .drawing h3 {
+  margin-top: 20px;
+}
+.gnh .drawing p {
+  margin: 8px 0 12px;
+}
+.gnh .drawing .primary {
+  margin: 0;
+}
+@keyframes deal {
+  from {
+    transform: translateY(38px) scale(0.8);
+    opacity: 0;
+  }
+}
+.gnh .chance {
+  transition:
+    opacity 0.32s,
+    transform 0.52s;
+}
+@media (hover: hover) {
+  .gnh .chance:enabled:hover .flip {
+    transform: translateY(-12px);
+  }
+}

@@ -108,10 +108,10 @@ html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__fi
   color: #706276; -webkit-text-fill-color: #706276; opacity: 1;
 }
 html[data-gnh-shell="web"] .webCheckoutPoster em { font-family: NightScript, cursive; }
-.gnh-design footer.webInteriorFooter { display: flex; padding-block: 18px 26px; align-items: center; gap: 20px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); }
+.gnh-design footer.webInteriorFooter { margin-top: 0; display: flex; padding-block: 18px 26px; align-items: center; gap: 20px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); }
 .gnh-design .webInteriorFooter span { margin-right: auto; font-weight: 750; }
 .gnh-design .webInteriorFooter a { display: inline-flex; min-height: 44px; align-items: center; color: #513367; }
-.gnh-design .webPassMore { margin: 0 auto; padding: 8px 0 24px; max-width: 1080px; }
+.gnh-design .webPassMore { margin: 0 auto; padding: 8px 0 24px; }
 .gnh-design .webPassMore .shelf { padding: 0; margin: 0 0 24px; }
 .gnh-design .webPassMore .games { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
 .gnh-design .webPassMore .game { min-width: 0; }
@@ -126,10 +126,19 @@ html[data-theme] .app.app--web .gnh-design .webPassMore { --gnh-text: var(--gn-i
 @media (max-width: 730px) {
   .gnh-design .webPassMore .games { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .gnh-design :is(.webPassGuide,.webPassFaq) { grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .gnh-design footer.webInteriorFooter { gap: 12px; font-size: .84rem; padding-bottom: 85px; }
+  .gnh-design footer.webInteriorFooter { gap: 12px; font-size: .84rem; padding-bottom: 20px; }
 }
 
-.gnh-design .gnh-experience--plans-focus .webPassMore { display: none; }
+.gnh-design .nightPanel h1[tabindex="-1"]:focus { outline: none; }
+.gnh-design .premiumLink[aria-current="page"] { box-shadow: inset 0 0 0 2px #8051bc, 0 3px 8px #3a12672a; }
+.gnh-design .header nav a:focus-visible { border-radius: 6px; outline: 2px solid #7132bc; }
+.gnh-design .webPersona .profile .tabs button:focus-visible { outline: 2px solid #7132bc; outline-offset: -3px; }
+.gnh-design .webPersona .profile .tabs button[aria-current]:focus-visible { outline-color: #eedbff; }
+.gnh-design .web-premium-experience .gnh-experience::before { content: none; }
+.gnh-design .web-premium-experience .gnh-footer { justify-content: space-between; }
+.gnh-design .gnh-footer > span { margin-right: 0; }
+.gnh-design .webPassMore .cover img { width: 100%; }
+.gnh-design .nightPanel h1 { scroll-margin-block-start: 16px; }
 html[data-gnh-shell="web"]:has(.gnh-design) :is(.legal-doc-modal, .legal-page) {
   --legal-surface: var(--gn-paper); --legal-text: var(--gn-ink); --legal-muted: var(--gn-muted);
   --legal-line: var(--gn-line); --legal-soft: #f5eefc; --legal-accent: var(--gn-accent); font-family: var(--gn-body);

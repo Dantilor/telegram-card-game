@@ -125,8 +125,10 @@ export function PremiumReel({
           move(dx < 0 ? 1 : -1);
       }}
     >
-      {picks.map(({ id, focus }, index) => (
-        <div
+      {[-1, 0, 1].map(offset => {
+        const index = (active + offset + picks.length) % picks.length;
+        const { id, focus } = picks[index];
+        return <div
           className={"filmLayer" + (index === active ? " playing" : "")}
           key={id}
           aria-hidden="true"
@@ -137,8 +139,8 @@ export function PremiumReel({
             alt=""
             style={{ objectPosition: focus + " 50%" }}
           />
-        </div>
-      ))}
+        </div>;
+      })}
       {children}
       <div className="filmBottom">
         <div aria-live={stopped ? "polite" : "off"} aria-atomic="true">

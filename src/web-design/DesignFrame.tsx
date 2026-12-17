@@ -37,11 +37,11 @@ export default function DesignFrame({ children }: { children: ReactNode }) {
     else scroll.current?.scrollTo(0, 0)
   }, [pathname, hash, state])
   const profileRoute = ['/profile', '/recover', '/login', '/link-web', '/email/confirm'].includes(pathname)
-  const showFooter = profileRoute || ['/games', '/comics', '/card', '/decks', '/decks/custom', '/favorites', '/wheel'].includes(pathname)
+  const showFooter = profileRoute || ['/games', '/comics', '/card', '/decks', '/decks/custom', '/favorites'].includes(pathname)
   function nav(mobile: boolean) {
     return tabs.map(([path, label, Icon]) => {
       const active = path === pathname || (path === '/profile' && profileRoute) || (path === '/games' && pathname.startsWith('/comics'))
-      const to = path === '/favorites' && !loading && !authError && !authError401 && !serverError503 && isFavoritesLocked(isPremium) ? '/premium?focus=plans' : path
+      const to = path === '/favorites' && !loading && !authError && !authError401 && !serverError503 && isFavoritesLocked(isPremium) ? '/premium?focus=plans&from=favorites' : path
       return <Link key={path} to={to} aria-current={active ? 'page' : undefined} onClick={() => {
         hapticSelection()
         if (path === '/games') requestFullscreenOnUserGesture()
@@ -58,7 +58,7 @@ export default function DesignFrame({ children }: { children: ReactNode }) {
           <img src={asset('/art/reference-mark-web.webp')} alt=""/><span>GNH</span>
         </Link>
         <nav aria-label="Основная навигация">{nav(false)}</nav>
-        {!isPremium && <Link className="premiumLink" to="/premium"><span>Premium</span></Link>}
+        {!isPremium && <Link className="premiumLink" to="/premium" aria-current={pathname === '/premium' ? 'page' : undefined}><span>Premium</span></Link>}
       </div></header>
       <main>{children}</main>
       {showFooter && <footer className="wrap webInteriorFooter">

@@ -258,7 +258,8 @@ export default function PremiumOverlay({
     if (!isOpen || !isWebShell() || checkoutOnly || asPage) return
     if (location.pathname.startsWith('/premium')) return
     const params = new URLSearchParams({ focus: 'plans' })
-    navigate(`/premium?${params.toString()}`)
+    if (location.pathname === '/favorites' || location.pathname === '/decks/custom') params.set('from', 'favorites')
+    navigate(`/premium?${params.toString()}`, { replace: params.has('from') })
     onClose()
   }, [asPage, checkoutOnly, isOpen, location.pathname, navigate, onClose])
 

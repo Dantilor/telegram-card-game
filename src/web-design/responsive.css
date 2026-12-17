@@ -307,7 +307,7 @@
   .gnh .identity {
     gap: 17px;
   }
-  .gnh .avatar {
+  .gnh .webPersonaAvatar {
     width: 86px;
     padding: 4px;
   }
@@ -564,7 +564,7 @@
     justify-content: center;
     min-width: 0;
   }
-  .gnh .avatar {
+  .gnh .webPersonaAvatar {
     width: 78px;
   }
   .gnh .personalize {

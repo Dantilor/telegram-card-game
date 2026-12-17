@@ -37,6 +37,7 @@ export type ExperienceOptions = {
   resolveAsset?: (file: string) => string | undefined;
   featuredGameIds?: string[];
   initialView?: 'premium' | 'wheel' | 'plans';
+  fromFavorites?: boolean;
   demoMode?: boolean;
   showHeader?: boolean;
   showFooter?: boolean;

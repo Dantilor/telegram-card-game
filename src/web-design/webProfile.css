@@ -1,4 +1,5 @@
-.gnh .webPersona { padding-bottom: 32px; }
+.gnh .webPersona { padding-bottom: clamp(20px, 3vw, 40px); }
+.gnh .webPersona .split { padding-bottom: 0; }
 .gnh .webPersona.still .profileArt * { animation: none !important; transition: none !important; }
 .gnh .profile .line { width: 100%; text-align: left; }
 .gnh .profile .line > span { min-width: 0; overflow-wrap: anywhere; }

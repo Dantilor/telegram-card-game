@@ -19,6 +19,7 @@ type Props = {
   resolveAsset?: (file: string) => string | undefined
   featuredGameIds?: string[]
   initialView?: 'premium' | 'wheel' | 'plans'
+  fromFavorites?: boolean
   showHeader?: boolean
   showFooter?: boolean
   onCheckout: (plan: PremiumPlan, context: ReturnContext) => void | Promise<void>
@@ -55,6 +56,7 @@ export const GnhPremiumWheel = forwardRef<Pick<ExperienceHandle, 'showPremium' |
         resolveAsset: (file) => latest.current.resolveAsset?.(file),
         featuredGameIds: props.featuredGameIds,
         initialView: props.initialView,
+        fromFavorites: props.fromFavorites,
         demoMode: false,
         showHeader: props.showHeader !== false,
         showFooter: props.showFooter !== false,
@@ -76,6 +78,7 @@ export const GnhPremiumWheel = forwardRef<Pick<ExperienceHandle, 'showPremium' |
       props.assetBase,
       props.featuredGameIds,
       props.initialView,
+      props.fromFavorites,
       props.showHeader,
       props.showFooter,
     ])

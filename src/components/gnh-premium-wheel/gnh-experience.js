@@ -113,18 +113,18 @@ export function mountGnhExperience(root, options = {}) {
     return '<div class="gnh-company-cost"><span class="gnh-cost-icon">' + icon('users') + '</span><div class="gnh-cost-copy"><b>Вас ' + state.players + '? Это примерно <span>' + esc(rub(per)) + '</span> на человека</b><p>' + term + ' Полную сумму ' + esc(rub(focus.price)) + ' оплачивает ведущий · тариф «' + esc(focus.label) + '».</p></div><div class="gnh-stepper" role="group" aria-label="Размер компании для расчёта"><button data-action="cost-minus" ' + (state.players<=2?'disabled':'') + ' aria-label="Уменьшить компанию">−</button><output aria-label="Игроков">' + state.players + '</output><button data-action="cost-plus" ' + (state.players>=16?'disabled':'') + ' aria-label="Увеличить компанию">+</button></div></div>';
   }
 
-function premium() {
+  function premium() {
     const selected = plans.find(plan => String(plan.id) === state.selectedPlanId);
     const preferred = options.featuredGameIds ?? ['mafia-shadows','who-is-who','card','sled','russia-travel'];
     const ordered = [...new Set([...preferred.map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...catalog])];
     const featured = [...new Set([...['mafia-shadows','who-is-who','sled','russia-travel'].map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...ordered])].slice(0,4);
-    return `<main class="gnh-main">
+    return `<div class="gnh-main">
       ${state.result?`<div class="gnh-return-banner">${icon('wheel')}<span>Колесо выбрало: <b>${esc(state.result.title)}</b></span><button data-action="view-wheel">К результату</button></div>`:''}
       <section class="nightPass phase-plans" id="${uid}-plans" aria-labelledby="${uid}-pricing-title">
         <div class="gnh-reel-slot"></div>
         <div class="nightPanel">
-          <h1 id="${uid}-pricing-title"><span class="nightReaderOnly">Тарифы GameNight Premium. </span>Ну что, <span class="nightInk">ещё одну?<svg aria-hidden="true" viewBox="0 0 202 18"><path pathLength="1" d="M3 15 Q76 0 193 8 Q176 7 141 14"/></svg></span></h1>
-          <p class="nightLead">Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.</p>
+          <h1 tabindex="-1" id="${uid}-pricing-title">${options.fromFavorites ? 'Избранные вопросы' : '<span class="nightReaderOnly">Тарифы GameNight Premium. </span>Ну что, <span class="nightInk">ещё одну?<svg aria-hidden="true" viewBox="0 0 202 18"><path pathLength="1" d="M3 15 Q76 0 193 8 Q176 7 141 14"/></svg></span>'}</h1>
+          <p class="nightLead">${options.fromFavorites ? 'С Premium можно сохранять вопросы из колод и возвращаться к ним в избранном.' : 'Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.'}</p>
           <div class="gnh-plans nightOptions">${planCards()}</div>
           ${selected ? `<button class="nightCTA" data-action="choose-plan" data-plan="${esc(selected.id)}">${hasPremium() ? 'Продлить Premium' : 'Открыть Premium'} · ${esc(rub(selected.price))}</button>` : ''}
           ${companyCostBlock()}
@@ -148,7 +148,7 @@ function premium() {
         ].map(([q,a]) => `<details><summary>${esc(q)}${icon('chevron')}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
         <button class="webWheelBack" data-action="view-wheel">${icon('wheel')}Подобрать игру на вечер</button>
       </div>
-    </main>`;
+    </div>`;
   }
   function wheelSvg(pool) {
     const count = pool.length;
@@ -242,8 +242,8 @@ function premium() {
     if (action==='format') state.format = value;
     if (action==='mood') state.mood=value;
     if (action==='time') state.minutes=Number(value);
-    if (action==='players-minus'||action==='cost-minus') state.players=Math.max(2,state.players-1);
-    if (action==='players-plus'||action==='cost-plus') state.players=Math.min(16,state.players+1);
+    if (action==='players-minus') state.players=Math.max(2,state.players-1);
+    if (action==='players-plus') state.players=Math.min(16,state.players+1);
     if (action==='reset-filters') Object.assign(state,{players:6,mood:'any',minutes:0,format:'any'});
     state.pool = action === 'shuffle-pool' ? wheelPool(shuffle(eligibleGames(catalog, state))) : [];
     state.result = null;
@@ -283,12 +283,36 @@ function premium() {
       state.timer=setTimeout(finish,4550);
     }));
   }
+  function updateCompanyCost(action) {
+    const cost = root.querySelector('.gnh-company-cost');
+    if (!cost) return;
+    cost.outerHTML = companyCostBlock();
+    if (action) {
+      const group = root.querySelector('.gnh-stepper');
+      const target = group.querySelector(`[data-action="${action}"]:enabled`) || group.querySelector('button:enabled');
+      target?.focus({preventScroll:true});
+    }
+  }
+
+  function updatePlanAction(plan) {
+    const button = root.querySelector('[data-action="choose-plan"]');
+    if (!plan || !button) return;
+    button.dataset.plan = String(plan.id);
+    button.textContent = (hasPremium() ? 'Продлить Premium' : 'Открыть Premium') + ' · ' + rub(plan.price);
+  }
+
   function selectPlan(id) {
-    const plan=plans.find(p=>String(p.id)===id);
-    if (!plan) return;
-    state.selectedPlanId = String(plan.id);
-    render();
-    root.querySelector(`[data-action="select-plan"][data-plan="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+    const plan = plans.find(p => String(p.id) === id);
+    if (!plan || state.selectedPlanId === id) return;
+    state.selectedPlanId = id;
+    for (const choice of root.querySelectorAll('.gnh-plan-choice')) {
+      const selected = choice.dataset.plan === id;
+      choice.setAttribute('aria-pressed', String(selected));
+      choice.closest('.gnh-plan').classList.toggle('gnh-plan-selected', selected);
+      choice.querySelector('.nightRadio').innerHTML = selected ? icon('check') : '';
+    }
+    updatePlanAction(plan);
+    updateCompanyCost();
   }
   async function choosePlan(id) {
     const plan=plans.find(p=>String(p.id)===id);
@@ -329,7 +353,11 @@ function premium() {
     if(action==='view-premium')return go('premium');
     if(action==='view-wheel')return go('wheel');
     if(action==='scroll-plans')return root.querySelector(`#${uid}-plans`)?.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'start'});
-    if(['mood','time','players-minus','players-plus','cost-minus','cost-plus','reset-filters','format','shuffle-pool'].includes(action))return updateFilter(action,value);
+    if(action==='cost-plus'||action==='cost-minus') {
+      state.players = Math.min(16, Math.max(2, state.players + (action==='cost-plus' ? 1 : -1)));
+      return updateCompanyCost(action);
+    }
+    if(['mood','time','players-minus','players-plus','reset-filters','format','shuffle-pool'].includes(action))return updateFilter(action,value);
     if(action==='spin')return spin();
     if(action==='select-plan')return selectPlan(plan);
     if(action==='choose-plan')return void choosePlan(plan);
@@ -344,12 +372,23 @@ function premium() {
   root.addEventListener('click',onClick);
   if (plansFocus) root.classList.add('gnh-experience--plans-focus');
   render();
-  if (plansFocus) {
-    queueMicrotask(() => root.querySelector('#' + uid + '-plans')?.scrollIntoView({behavior:'instant',block:'start'}));
+  if (plansFocus && plans.length) {
+    requestAnimationFrame(() => {
+      if (state.destroyed || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      const title = root.querySelector('.nightPanel h1');
+      if (!title) return;
+      if (document.activeElement === document.body || document.activeElement?.closest('nav')) {
+        title.focus({preventScroll:true});
+        if (matchMedia('(max-width:760px)').matches) title.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    });
   }
   return {
     showPremium:()=>go('premium'), showWheel:()=>go('wheel'),
-    refreshAccess(){if(!state.spinning)render();},
-    destroy() {state.destroyed=true;clearTimeout(state.timer);clearTimeout(state.toast);closeDialog();root.removeEventListener('click',onClick);root.replaceChildren();root.classList.remove('gnh-experience');root.style.removeProperty('--gnh-ambient');}
+    refreshAccess(){
+      if (state.view === 'premium') updatePlanAction(plans.find(p => String(p.id) === state.selectedPlanId));
+      else if (!state.spinning && state.result) render();
+    },
+    destroy() {state.destroyed=true;clearTimeout(state.timer);clearTimeout(state.toast);closeDialog();root.removeEventListener('click',onClick);root.replaceChildren();root.classList.remove('gnh-experience','gnh-experience--plans-focus');root.style.removeProperty('--gnh-ambient');}
   };
 }

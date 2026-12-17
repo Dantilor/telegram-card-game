@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { isFavoritesLocked } from '../../utils/access'
 import { usePremium } from '../../contexts/PremiumContext'
 import { haptic } from '../../utils/telegram'
 import { hapticImpact } from '../../utils/haptics'
@@ -27,7 +26,6 @@ export default function GnhInsideFrame({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { isPremium } = usePremium()
-  const favoritesLocked = isFavoritesLocked(isPremium)
   const path = location.pathname
   const catalog = isCatalogPath(path)
   const favorites = path === '/favorites' || path.startsWith('/decks/custom')
@@ -38,11 +36,6 @@ export default function GnhInsideFrame({ children }: { children: ReactNode }) {
 
   const openFavorites = () => {
     haptic('light')
-    if (favoritesLocked) {
-      // WEB: kit Premium page — avoid legacy overlay flash
-      navigate('/premium?focus=plans')
-      return
-    }
     navigate('/favorites')
   }
 

@@ -124,18 +124,6 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
     }
   }, [plansRetry])
 
-  useEffect(() => {
-    if (!focusPlans) return
-    const id = window.setTimeout(() => {
-      const el =
-        document.querySelector('.gnh-experience .gnh-plans') ||
-        document.querySelector('.gnh-experience [data-view="plans"]') ||
-        document.querySelector('.web-premium-experience--plans .gnh-main')
-      el?.scrollIntoView({ block: 'start', behavior: 'auto' })
-    }, 80)
-    return () => window.clearTimeout(id)
-  }, [focusPlans, plansLoading, apiPlans.length])
-
   const plans = useMemo(() => buildWebPremiumPlans(apiPlans), [apiPlans])
   const view = focusPlans ? 'plans' : initialView === 'wheel' ? 'wheel' : 'premium'
 
@@ -248,6 +236,7 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
         resolveAsset={resolveWheelAsset}
         featuredGameIds={featuredGameIds}
         initialView={view}
+        fromFavorites={focusPlans && searchParams.get('from') === 'favorites'}
         showHeader={false}
         showFooter
         onCheckout={onCheckout}

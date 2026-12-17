@@ -52,6 +52,7 @@ export default function WebMetrikaConsentBanner() {
   const [vkConsent, setVkConsentState] = useState<VkConsentState>(() => (vkOn ? getVkConsent() : 'denied'))
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [later, setLater] = useState(() => isMetrikaPostponed())
   const [error, setError] = useState<string | null>(null)
@@ -299,9 +300,14 @@ export default function WebMetrikaConsentBanner() {
     mode === 'yandex' ? 'Разрешить Метрику' : mode === 'combined' ? 'Разрешить Яндекс Метрику и VK Рекламу' : 'Разрешить VK Рекламу'
 
   return (
-    <div className="web-metrika-banner" role="region" aria-label={ariaLabel}>
-      <div className="web-metrika-banner__card">
-        <p className="web-metrika-banner__title">Аналитика сайта</p>
+    <div className="web-metrika-banner" data-open={settingsOpen || undefined} role="region" aria-label={ariaLabel}>
+      <div className="web-metrika-banner__handle">
+        <button type="button" aria-expanded={settingsOpen} aria-controls="analytics-choices" onClick={() => setSettingsOpen(!settingsOpen)}>
+          <span aria-hidden="true">☷</span> Аналитика сайта
+        </button>
+        {!settingsOpen && <button type="button" aria-label="Отложить выбор аналитики" onClick={postpone}>×</button>}
+      </div>
+      <div id="analytics-choices" className="web-metrika-banner__card" hidden={!settingsOpen}>
         <p className="web-metrika-banner__text">
           {shortText}{' '}
           <button

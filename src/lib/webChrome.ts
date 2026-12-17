@@ -3,14 +3,13 @@
 /** Browser chrome / theme-color must match the painted screen (no light wash over dark scenes). */
 export function resolveWebThemeColor(pathname: string): string {
   const p = pathname || '/'
-  if (p === '/premium' || p === '/wheel') return '#151025'
   if (/^\/evening-under-the-tree(\/|$)/.test(p)) return '#eee5fa'
   if (/^\/new-year-mystery(\/|$)/.test(p)) return '#12151f'
   if (/^\/last-snowflake(\/|$)/.test(p)) return '#102e2a'
   if (/^\/year-review(\/|$)/.test(p)) return '#f8f4e9'
   if (/^\/(sled)(\/|$)/.test(p)) return '#090d29'
   if (/^\/(infected|doubles|mafia-shadows|bunker|v-teme)(\/|$)/.test(p)) return '#070914'
-  return '#887099'
+  return '#efe7ff'
 }
 
 export function applyWebThemeColor(pathname: string): void {
@@ -57,6 +56,7 @@ export function isImmersiveWebPath(pathname: string): boolean {
 export function getWebScrollRoot(): HTMLElement | null {
   if (typeof document === 'undefined') return null
   return (
+    (document.querySelector('.app.app--web > .gnh-design > .pageScroll') as HTMLElement | null) ||
     (document.querySelector('.app.app--web > .gnh-inside') as HTMLElement | null) ||
     (document.querySelector('.app.app--web > .gnh-home-scroll') as HTMLElement | null) ||
     (document.querySelector('.app.app--web .gnh-home-scroll') as HTMLElement | null) ||

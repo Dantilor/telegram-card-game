@@ -154,9 +154,7 @@ export function Spotlight({
           <div key={game.id} className="releaseInfo">
             <h2>{game.title}</h2>
             <p>
-              <Users />
-              {game.people}
-              <i />
+              {game.people && <><Users />{game.people}<i /></>}
               {game.type}
               {game.online && (
                 <>

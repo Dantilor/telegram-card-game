@@ -31,7 +31,7 @@ export type ExperienceHandle = {
 export type ExperienceOptions = {
   catalog: CatalogGame[];
   plans: PremiumPlan[];
-  assetBase: string;
+  assetBase?: string;
   /** Prefer Vite-resolved asset URLs so production builds emit brand/ambient files. */
   resolveAsset?: (file: string) => string | undefined;
   featuredGameIds?: string[];

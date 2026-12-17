@@ -86,23 +86,18 @@ export function mountGnhExperience(root, options = {}) {
   function planCards() {
     const short = plans.find(p=>p.days===30);
     if (!plans.length) return '<p class="gnh-muted">Тарифы появятся после загрузки.</p>';
-    const premiumOn = hasPremium();
     return plans.map(plan => {
       const saving = short && plan.days ? savings(short,plan) : 0;
       const selected = state.selectedPlanId != null && String(plan.id) === String(state.selectedPlanId);
       const classes = ['gnh-plan'];
       if (plan.recommended) classes.push('gnh-plan-featured');
       if (selected) classes.push('gnh-plan-selected');
-      const cta = premiumOn
-        ? (plan.days === null ? 'Продлить навсегда' : ('Продлить · ' + plan.days + ' дней'))
-        : (plan.cta || 'Выбрать тариф');
       return `<article class="${classes.join(' ')}">
         <button class="gnh-plan-choice" data-action="select-plan" data-plan="${esc(plan.id)}" aria-pressed="${selected}">
           <span class="nightRadio">${selected ? icon('check') : ''}</span>
           <span class="nightPeriod">${esc(plan.label)}<small>${saving ? 'Экономия ' + esc(rub(saving)) : esc(plan.description)}</small></span>
           <span class="nightPrice">${esc(rub(plan.price))}</span>
         </button>
-        <button class="nightCTA" data-action="choose-plan" data-plan="${esc(plan.id)}">${esc(cta)}</button>
       </article>`;
     }).join('');
   }
@@ -119,6 +114,7 @@ export function mountGnhExperience(root, options = {}) {
   }
 
 function premium() {
+    const selected = plans.find(plan => String(plan.id) === state.selectedPlanId);
     const preferred = options.featuredGameIds ?? ['mafia-shadows','who-is-who','card','sled','russia-travel'];
     const ordered = [...new Set([...preferred.map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...catalog])];
     const featured = [...new Set([...['mafia-shadows','who-is-who','sled','russia-travel'].map(id=>catalog.find(g=>g.id===id)).filter(Boolean), ...ordered])].slice(0,4);
@@ -130,6 +126,7 @@ function premium() {
           <h1 id="${uid}-pricing-title">GameNight Premium</h1>
           <p class="nightLead">Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.</p>
           <div class="gnh-plans nightOptions">${planCards()}</div>
+          ${selected ? `<button class="nightCTA" data-action="choose-plan" data-plan="${esc(selected.id)}">${hasPremium() ? 'Продлить Premium' : 'Открыть Premium'} · ${esc(rub(selected.price))}</button>` : ''}
           ${companyCostBlock()}
           <button class="link" data-action="view-wheel">${icon('wheel')}Колесо игр</button>
         </div>
@@ -234,13 +231,14 @@ function premium() {
     if (!plan) return;
     state.selectedPlanId = String(plan.id);
     render();
+    root.querySelector(`[data-action="select-plan"][data-plan="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
   }
   async function choosePlan(id) {
     const plan=plans.find(p=>String(p.id)===id);
     if (!plan) return;
     state.selectedPlanId = String(plan.id);
     if (options.onCheckout) {
-      const button=root.querySelector(`[data-plan="${CSS.escape(id)}"]`);
+      const button=root.querySelector(`[data-action="choose-plan"][data-plan="${CSS.escape(id)}"]`);
       if (button?.disabled) return;
       if(button) button.disabled=true;
       try { await options.onCheckout(plan,{returnView:state.result?'wheel':'premium',selectedGameId:state.result?.id ?? null}); }

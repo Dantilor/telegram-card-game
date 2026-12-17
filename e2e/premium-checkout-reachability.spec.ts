@@ -67,6 +67,7 @@ async function openRealCheckout(page: Page) {
   if (await later.count()) {
     await later.click()
   }
+  await page.locator('button[data-action="select-plan"][data-plan="premium_web_1m"]').click()
   const choose30 = page.locator('button[data-action="choose-plan"][data-plan="premium_web_1m"]')
   await expect(choose30).toBeVisible({ timeout: 20_000 })
   await choose30.click()

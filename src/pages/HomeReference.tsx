@@ -40,10 +40,12 @@ function usePlayerCount() {
 
 function PlayerCount({ usersCount, className }: { usersCount: number; className: string }) {
   const formatted = new Intl.NumberFormat('ru-RU').format(usersCount)
+  const form = new Intl.PluralRules('ru').select(usersCount)
+  const caption = form === 'one' ? 'игрок выбирает GNH' : form === 'few' ? 'игрока выбирают GNH' : 'игроков выбирают GNH'
   return (
-    <p className={className} aria-label={`${formatted} игроков выбирают GNH`}>
+    <p className={className} aria-label={`${formatted} ${caption}`}>
       <strong>{formatted}</strong>
-      <span>игроков выбирают GNH</span>
+      <span>{caption}</span>
     </p>
   )
 }

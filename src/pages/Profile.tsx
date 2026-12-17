@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { Fragment, useState, useCallback, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useBack } from '../hooks/useBack'
 import { usePremium } from '../contexts/PremiumContext'
@@ -738,6 +738,7 @@ function Profile() {
       </div>
     ) : null
 
+  const AccountGroup = web ? 'div' : Fragment
   return (
     <div className="profile-page" aria-label="Профиль">
       <div className="profile-page__header">
@@ -746,11 +747,7 @@ function Profile() {
       </div>
 
       <div className="profile-shell">
-        {web && <nav className="webProfileNav" aria-label="Разделы профиля">
-          <a href="#account">Аккаунт</a><a href="#membership">Premium</a>
-          <a href="#profile-faq">Вопросы</a><a href="#documents">Документы</a>
-        </nav>}
-        <section id={web ? 'account' : undefined} className="profile-identity">
+        <section className="profile-identity">
           {web && <h1 className="webProfileTitle">Профиль</h1>}
           <div className="profile-identity__glow" aria-hidden />
           <div className="profile-identity__avatar-wrap">
@@ -831,8 +828,114 @@ function Profile() {
           </span>
         </section>
 
+        {web && <nav className="webProfileNav" aria-label="Разделы профиля">
+          <a href="#account">Аккаунт</a><a href="#membership">Premium</a>
+          <a href="#profile-faq">Вопросы</a><a href="#documents">Документы</a>
+        </nav>}
+        <AccountGroup {...(web ? { className: "webProfileAccount" } : {})}>
         {errorMessage && (
           <p className="profile-alert profile-alert--error">{errorMessage}</p>
+        )}
+
+        {web && (
+          <section id="account" className="profile-pass profile-pass--email">
+            <p className="profile-pass__eyebrow">Аккаунт</p>
+            {profileEmail ? (
+              <>
+                <p className="profile-pass__desc">
+                  {profileEmail}
+                  <br />
+                  Статус: {emailVerified ? 'Авторизован' : 'Email сохранён'}
+                </p>
+                {!emailVerified && (
+                  <>
+                    <p className="profile-pass__desc">
+                      {isPremium
+                        ? 'Premium активен в этом аккаунте. Дополнительно подтверждать почту для игры не нужно.'
+                        : 'Если Premium куплен на эту почту в другом браузере, нажмите ниже. Мы пришлём шестизначный код для восстановления здесь же.'}
+                    </p>
+                    <label className="profile-pass__email-label">
+                      Email для аккаунта
+                      <input
+                        type="email"
+                        className="profile-pass__email-input"
+                        value={emailDraft}
+                        onChange={(e) => setEmailDraft(e.target.value)}
+                        placeholder="name@example.com"
+                        autoComplete="email"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="profile-pass__cta"
+                      onClick={() => void handleEmailConfirm()}
+                      disabled={emailBusy || !emailDraft.trim()}
+                    >
+                      <span className="profile-pass__cta-shine" aria-hidden />
+                      {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : isPremium ? 'Сохранить email' : 'Проверить Premium'}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="profile-pass__desc">
+                  Статус: Гость. Введите email. Если Premium уже куплен здесь, он останется
+                  активным без письма. Если покупка была на другом устройстве, пришлём код автоматически.
+                </p>
+                <label className="profile-pass__email-label">
+                  Ваш email
+                  <input
+                    type="email"
+                    className="profile-pass__email-input"
+                    value={emailDraft}
+                    onChange={(e) => setEmailDraft(e.target.value)}
+                    placeholder="name@example.com"
+                    autoComplete="email"
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="profile-pass__cta"
+                  onClick={() => void handleEmailConfirm()}
+                  disabled={emailBusy || !emailDraft.trim()}
+                >
+                  <span className="profile-pass__cta-shine" aria-hidden />
+                  {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : 'Сохранить и проверить Premium'}
+                </button>
+              </>
+            )}
+            <EmailSyncStatus phase={emailSync.phase} error={emailSync.error} email={emailSync.pendingEmail} />
+            {emailSync.phase === 'confirm' && emailSync.challengeId && (
+              <form className="profile-pass__email-form" onSubmit={(e) => {
+                e.preventDefault()
+                void emailSync.verifyCode(emailCode).then((ok) => { if (ok) setEmailCode('') })
+              }}>
+                <label className="profile-pass__email-label">
+                  Код из письма
+                  <input
+                    type="text"
+                    className="profile-pass__email-input"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={emailCode}
+                    onChange={(e) => setEmailCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    required
+                    data-testid="profile-email-code"
+                  />
+                </label>
+                {emailSync.codeError && <p className="profile-pass__desc" role="alert">{emailSync.codeError}</p>}
+                <button type="submit" className="profile-pass__cta"
+                  disabled={emailSync.verifying || emailCode.length !== 6}>
+                  {emailSync.verifying ? 'Проверяем код…' : 'Подтвердить и открыть Premium'}
+                </button>
+              </form>
+            )}
+            {emailStatus && emailSync.phase === 'idle' && <span className="profile-pass__toast">{emailStatus}</span>}
+          </section>
         )}
 
         <section id={web ? 'membership' : undefined} className={`profile-pass${isPremium ? ' profile-pass--active' : ''}`}>
@@ -990,107 +1093,7 @@ function Profile() {
           )}
         </section>
 
-        {web && (
-          <section className="profile-pass profile-pass--email">
-            <p className="profile-pass__eyebrow">Аккаунт</p>
-            {profileEmail ? (
-              <>
-                <p className="profile-pass__desc">
-                  {profileEmail}
-                  <br />
-                  Статус: {emailVerified ? 'Авторизован' : 'Email сохранён'}
-                </p>
-                {!emailVerified && (
-                  <>
-                    <p className="profile-pass__desc">
-                      {isPremium
-                        ? 'Premium активен в этом аккаунте. Дополнительно подтверждать почту для игры не нужно.'
-                        : 'Если Premium куплен на эту почту в другом браузере, нажмите ниже. Мы пришлём шестизначный код для восстановления здесь же.'}
-                    </p>
-                    <label className="profile-pass__email-label">
-                      Email для аккаунта
-                      <input
-                        type="email"
-                        className="profile-pass__email-input"
-                        value={emailDraft}
-                        onChange={(e) => setEmailDraft(e.target.value)}
-                        placeholder="name@example.com"
-                        autoComplete="email"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="profile-pass__cta"
-                      onClick={() => void handleEmailConfirm()}
-                      disabled={emailBusy || !emailDraft.trim()}
-                    >
-                      <span className="profile-pass__cta-shine" aria-hidden />
-                      {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : isPremium ? 'Сохранить email' : 'Проверить Premium'}
-                    </button>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="profile-pass__desc">
-                  Статус: Гость. Введите email. Если Premium уже куплен здесь, он останется
-                  активным без письма. Если покупка была на другом устройстве, пришлём код автоматически.
-                </p>
-                <label className="profile-pass__email-label">
-                  Ваш email
-                  <input
-                    type="email"
-                    className="profile-pass__email-input"
-                    value={emailDraft}
-                    onChange={(e) => setEmailDraft(e.target.value)}
-                    placeholder="name@example.com"
-                    autoComplete="email"
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="profile-pass__cta"
-                  onClick={() => void handleEmailConfirm()}
-                  disabled={emailBusy || !emailDraft.trim()}
-                >
-                  <span className="profile-pass__cta-shine" aria-hidden />
-                  {emailBusy ? 'Проверяем…' : emailSync.phase === 'confirm' ? 'Отправить новый код' : 'Сохранить и проверить Premium'}
-                </button>
-              </>
-            )}
-            <EmailSyncStatus phase={emailSync.phase} error={emailSync.error} email={emailSync.pendingEmail} />
-            {emailSync.phase === 'confirm' && emailSync.challengeId && (
-              <form className="profile-pass__email-form" onSubmit={(e) => {
-                e.preventDefault()
-                void emailSync.verifyCode(emailCode).then((ok) => { if (ok) setEmailCode('') })
-              }}>
-                <label className="profile-pass__email-label">
-                  Код из письма
-                  <input
-                    type="text"
-                    className="profile-pass__email-input"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    value={emailCode}
-                    onChange={(e) => setEmailCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-                    placeholder="000000"
-                    required
-                    data-testid="profile-email-code"
-                  />
-                </label>
-                {emailSync.codeError && <p className="profile-pass__desc" role="alert">{emailSync.codeError}</p>}
-                <button type="submit" className="profile-pass__cta"
-                  disabled={emailSync.verifying || emailCode.length !== 6}>
-                  {emailSync.verifying ? 'Проверяем код…' : 'Подтвердить и открыть Premium'}
-                </button>
-              </form>
-            )}
-            {emailStatus && emailSync.phase === 'idle' && <span className="profile-pass__toast">{emailStatus}</span>}
-          </section>
-        )}
-
+        </AccountGroup>
         <div className="profile-aside">
         {web && <ProfileFaq />}
         <section id={web ? 'documents' : undefined} className="profile-menu">

@@ -9,8 +9,8 @@
   "id": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#887099",
-  "theme_color": "#887099",
+  "background_color": "#efe7ff",
+  "theme_color": "#efe7ff",
   "categories": ["games", "entertainment"],
   "icons": [
     {

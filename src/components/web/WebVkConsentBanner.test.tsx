@@ -44,6 +44,11 @@ const YANDEX_ONLY_TEXT =
 const COMBINED_TEXT =
   'Мы используем Яндекс Метрику и VK Рекламу для анализа посещаемости и эффективности рекламы. Вы можете разрешить использование этих сервисов или отказаться.'
 
+async function openSettings() {
+  const region = await screen.findByRole('region')
+  fireEvent.click(screen.getByRole('button', { name: 'Аналитика сайта' }))
+  return region
+}
 function renderBanner() {
   return render(
     <MemoryRouter>
@@ -77,7 +82,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('new visitor sees ONE banner without checkboxes: Разрешить / Отказаться / Позже', async () => {
     renderBanner()
-    const region = await screen.findByRole('region')
+    const region = await openSettings()
     expect(screen.getAllByRole('region')).toHaveLength(1)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(region.textContent).toContain('Аналитика сайта')
@@ -93,7 +98,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('«Разрешить» grants both independently (two server records); nothing pre-granted', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Разрешить Яндекс Метрику и VK Рекламу')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('granted')
@@ -105,7 +110,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('«Отказаться» declines both; «Позже» stores nothing', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Позже')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('unknown')
@@ -115,7 +120,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
     cleanup()
     sessionStorage.clear()
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Отказаться')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('denied')
@@ -125,7 +130,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
   it('failure to store one grant keeps it off and shows an error', async () => {
     vi.mocked(persistVkConsentEvidence).mockResolvedValueOnce(false)
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Разрешить Яндекс Метрику и VK Рекламу')
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(getMetrikaConsent()).toBe('granted')
@@ -134,7 +139,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('«Подробнее» shows both full texts and optional separate choice links', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Подробнее')
     await waitFor(() =>
       expect(document.querySelector('#web-metrika-banner-details')?.textContent).toContain('в это согласие не входит'),
@@ -153,7 +158,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('«Подробнее» → только Яндекс: Yandex granted, VK declined, no VK script', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Подробнее')
     click('Только Яндекс Метрика')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
@@ -166,7 +171,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
 
   it('«Подробнее» → только VK: VK granted, Yandex declined and not started', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     click('Подробнее')
     click('Только VK Реклама')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
@@ -180,7 +185,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
   it('VK flag on but privacy NOT published: original Yandex-only banner, unchanged', async () => {
     published = false
     renderBanner()
-    const region = await screen.findByRole('region')
+    const region = await openSettings()
     expect(region.getAttribute('aria-label')).toBe('Согласие на Яндекс Метрику')
     expect(region.textContent).toContain(YANDEX_ONLY_TEXT)
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
@@ -195,7 +200,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
   it('VK feature flag off: Yandex-only behaviour, VK never touched', async () => {
     vi.stubEnv('VITE_GNH_VK_PIXEL_ENABLED', '')
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     click('Разрешить Метрику')
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
@@ -207,7 +212,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
     it('granted earlier: Yandex is NOT asked again; VK offered once; Разрешить is VK-only', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'granted')
       renderBanner()
-      const region = await screen.findByRole('region')
+      const region = await openSettings()
       expect(screen.getAllByRole('region')).toHaveLength(1)
       expect(region.getAttribute('aria-label')).toBe('Согласие на VK Рекламу')
       expect(region.textContent).toContain('Ваш выбор по Яндекс Метрике сохранён')
@@ -228,7 +233,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
     it('the offer is made once: reload / «Позже» never bring it back', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'granted')
       const first = renderBanner()
-      await screen.findByRole('region')
+      await openSettings()
       first.unmount()
       sessionStorage.clear()
       renderBanner()
@@ -239,7 +244,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
       cleanup()
       localStorage.removeItem('gnh_vk_offer_seen_v1')
       renderBanner()
-      await screen.findByRole('region')
+      await openSettings()
       click('Позже')
       await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
       expect(getVkConsent()).toBe('unknown')
@@ -254,7 +259,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
     it('refused earlier: refusal kept; VK offered separately once', async () => {
       localStorage.setItem('gnh_metrika_consent_v2', 'denied')
       renderBanner()
-      await screen.findByRole('region')
+      await openSettings()
       click('Отказаться')
       await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
       expect(getVkConsent()).toBe('denied')
@@ -274,7 +279,7 @@ describe('single consent banner with Yandex Metrika + VK Реклама (one-cli
     it('VK decided earlier, Yandex still open: only the original Yandex banner', async () => {
       localStorage.setItem('gnh_vk_consent_v1', 'granted')
       renderBanner()
-      const region = await screen.findByRole('region')
+      const region = await openSettings()
       expect(region.textContent).toContain(YANDEX_ONLY_TEXT)
       expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     })

@@ -5,7 +5,7 @@ import GnhInsideFrame from '../pages/gnh-inside/GnhInsideFrame'
 
 const Interior = lazy(() => import('../web-design/Interior'))
 const designRoutes = new Set([
-  'premium', 'wheel', 'games', 'game', 'comics', 'decks', 'favorites', 'mode', 'card', 'play', 'profile', 'login',
+  'legal', 'premium', 'wheel', 'games', 'game', 'comics', 'decks', 'favorites', 'mode', 'card', 'play', 'profile', 'login',
   'recover', 'email', 'link-web', 'alias', 'activity', 'quiz', 'mafia', 'sabotage', 'truth-dare',
   'who-is-who', 'phrase-translator', 'freebie-trash', 'russia-travel',
 ])

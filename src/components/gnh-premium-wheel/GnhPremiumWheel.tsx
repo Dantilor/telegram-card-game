@@ -14,7 +14,7 @@ type Props = {
   catalog: CatalogGame[]
   plans: PremiumPlan[]
   isPremium: boolean
-  assetBase: string
+  assetBase?: string
   /** Vite-emitted URLs for kit assets (brand.webp, ambient.webp, …). */
   resolveAsset?: (file: string) => string | undefined
   featuredGameIds?: string[]

@@ -32,6 +32,11 @@ import { METRIKA_CONSENT_PARAGRAPHS } from './metrikaConsentText'
 import { getMetrikaConsent } from '../../analytics/metrikaConsent'
 import { canSendAnalytics, resetAnalyticsGate } from '../../legal/analyticsGate'
 
+async function openSettings() {
+  const region = await screen.findByRole('region')
+  fireEvent.click(screen.getByRole('button', { name: 'Аналитика сайта' }))
+  return region
+}
 function renderBanner() {
   return render(
     <MemoryRouter>
@@ -57,7 +62,7 @@ describe('Metrika consent UI', () => {
 
   it('shows a compact collapsed banner with the short text and three choices', async () => {
     renderBanner()
-    const region = await screen.findByRole('region')
+    const region = await openSettings()
     expect(getMetrikaConsent()).toBe('unknown')
     expect(region.textContent).toContain('Аналитика сайта')
     expect(region.textContent).toContain(
@@ -74,7 +79,7 @@ describe('Metrika consent UI', () => {
 
   it('«Подробнее» reveals the complete unchanged consent text before any choice', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }))
     const body = document.querySelector('.web-metrika-consent-text__body')
     expect(body).not.toBeNull()
@@ -92,7 +97,7 @@ describe('Metrika consent UI', () => {
     vi.mocked(enableYandexMetrika).mockClear()
     vi.mocked(persistMetrikaConsentEvidence).mockClear()
     const first = renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Позже' }))
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull())
     expect(getMetrikaConsent()).toBe('unknown')
@@ -108,11 +113,11 @@ describe('Metrika consent UI', () => {
     cleanup()
     sessionStorage.clear()
     renderBanner()
-    expect(await screen.findByRole('region')).toBeTruthy()
+    expect(await openSettings()).toBeTruthy()
   })
   it('links to the privacy policy, never to the first-party analytics document', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }))
     fireEvent.click(screen.getByRole('button', { name: 'политике конфиденциальности' }))
     expect(openDocument).toHaveBeenCalledWith('privacy')
@@ -121,7 +126,7 @@ describe('Metrika consent UI', () => {
 
   it('keeps Metrika consent separate from first-party analytics in both directions', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Разрешить Метрику' }))
     await waitFor(() => expect(getMetrikaConsent()).toBe('granted'))
     // Granting Metrika must not open the first-party analytics gate or write its keys.
@@ -131,7 +136,7 @@ describe('Metrika consent UI', () => {
 
   it('refusal stores denied and does not touch the analytics gate', async () => {
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Отказаться' }))
     await waitFor(() => expect(getMetrikaConsent()).toBe('denied'))
     expect(canSendAnalytics('app_open')).toBe(false)
@@ -155,7 +160,7 @@ describe('Metrika consent UI', () => {
     vi.mocked(persistMetrikaConsentEvidence).mockResolvedValueOnce(false)
     vi.mocked(enableYandexMetrika).mockClear()
     renderBanner()
-    await screen.findByRole('region')
+    await openSettings()
     fireEvent.click(screen.getByRole('button', { name: 'Разрешить Метрику' }))
     await waitFor(() => expect(persistMetrikaConsentEvidence).toHaveBeenCalled())
     await new Promise((r) => setTimeout(r, 50))

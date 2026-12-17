@@ -43,14 +43,11 @@ export default function HomeCommunitySection() {
   const onOpen = () => haptic('light')
 
   return (
-    <section className="gnh-community wrap" aria-labelledby="gnh-community-title">
-      <div className="gnh-community__glow" aria-hidden="true" />
+    <section className="gnh-community" aria-labelledby="gnh-community-title">
       <header className="gnh-community__intro">
-        <p className="gnh-community__eyebrow">GAME NIGHT COMMUNITY</p>
-        <h2 id="gnh-community-title">Игра продолжается за пределами экрана</h2>
+        <h2 id="gnh-community-title">Сообщество GameNight</h2>
         <p className="gnh-community__lead">
-          Новости, новые игры, закулисье и атмосфера GameNight Host — присоединяйся к сообществу и
-          будь в курсе первым.
+          Где следить за новыми играми и заглянуть за кулисы проекта.
         </p>
       </header>
 
@@ -60,8 +57,8 @@ export default function HomeCommunitySection() {
             <TelegramGlyph />
           </div>
           <div className="gnh-community-card__body">
-            <h3>Наш Telegram-канал</h3>
-            <p>Узнавай о новых играх, обновлениях и событиях первым.</p>
+            <h3>Telegram</h3>
+            <p>Анонсы игр, новые колоды и обновления.</p>
             <a
               className="gnh-community-card__cta"
               href={TELEGRAM_CHANNEL}
@@ -79,8 +76,8 @@ export default function HomeCommunitySection() {
             <InstagramGlyph />
           </div>
           <div className="gnh-community-card__body">
-            <h3>Мы в Instagram</h3>
-            <p>Загляни за кулисы GameNight Host — вдохновение, атмосфера и интересные моменты.</p>
+            <h3>Instagram</h3>
+            <p>Кадры с игровых вечеров и истории создания игр.</p>
             <a
               className="gnh-community-card__cta"
               href={INSTAGRAM}

@@ -22,12 +22,12 @@ describe('webChrome scroll helpers', () => {
   })
 
   it('maps WEB theme-color to the painted screen', () => {
-    expect(resolveWebThemeColor('/games')).toBe('#887099')
+    expect(resolveWebThemeColor('/games')).toBe('#efe7ff')
     expect(resolveWebThemeColor('/evening-under-the-tree')).toBe('#eee5fa')
     expect(resolveWebThemeColor('/new-year-mystery')).toBe('#12151f')
     expect(resolveWebThemeColor('/last-snowflake')).toBe('#102e2a')
     expect(resolveWebThemeColor('/year-review')).toBe('#f8f4e9')
-    expect(resolveWebThemeColor('/premium')).toBe('#151025')
+    expect(resolveWebThemeColor('/premium')).toBe('#efe7ff')
   })
 
   it('scrollWebShellToTop resets shell and window scroll', () => {

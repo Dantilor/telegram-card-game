@@ -73,3 +73,18 @@ SELECT v.id, v.document_id, v.version, v.sha256, now()
      SELECT 1 FROM legal_document_activations a
       WHERE a.document_id = 'offer' AND a.version = '2026-01-01.1' AND a.deactivated_at IS NULL
    );
+-- First-use documents for the isolated local WEB preview.
+WITH fixtures(document_id, title, kind, scope) AS (
+  VALUES ('agreement', 'Пользовательское соглашение', 'contract_acceptance', 'service'),
+         ('privacy', 'Политика конфиденциальности', 'notice', 'public')
+)
+INSERT INTO legal_document_versions (document_id, version, title, kind, scope, document_date, sha256, body_markdown, blocks, requires_individual_details)
+SELECT document_id, '2026-01-01.1', title, kind, scope, DATE '2026-01-01', encode(sha256(convert_to(body, 'UTF8')), 'hex'), body,
+       jsonb_build_array(jsonb_build_object('type', 'paragraph', 'text', body)), false
+FROM fixtures CROSS JOIN LATERAL (SELECT title || '. Тестовый документ локального предпросмотра.' AS body) AS content
+ON CONFLICT (document_id, version) DO NOTHING;
+
+INSERT INTO legal_document_activations (document_version_id, document_id, version, sha256, activated_at)
+SELECT v.id, v.document_id, v.version, v.sha256, now() FROM legal_document_versions v
+WHERE v.document_id IN ('agreement', 'privacy') AND v.version = '2026-01-01.1'
+AND NOT EXISTS (SELECT 1 FROM legal_document_activations a WHERE a.document_id = v.document_id AND a.deactivated_at IS NULL);

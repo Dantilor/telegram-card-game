@@ -16,6 +16,7 @@ import './finish.css'
 import './premieres.css'
 import './Premium.css'
 import './integration.css'
+import './interface.css'
 
 const tabs = [
   ['/', 'Главная', House], ['/games', 'Каталог', LayoutGrid],

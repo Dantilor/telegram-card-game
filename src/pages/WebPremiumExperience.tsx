@@ -20,7 +20,6 @@ import { asset } from '../web-design/assets'
 import './WebPremiumExperience.css'
 
 const featuredGameIds = [...WEB_PREMIUM_FEATURED_IDS]
-const assetBase = new URL('../components/gnh-premium-wheel/assets/', import.meta.url).href
 
 const wheelAssetModules = import.meta.glob('../components/gnh-premium-wheel/assets/*.{webp,png}', {
   eager: true,
@@ -246,7 +245,6 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
         catalog={catalog}
         plans={plans}
         isPremium={isPremium}
-        assetBase={assetBase.endsWith('/') ? assetBase : `${assetBase}/`}
         resolveAsset={resolveWheelAsset}
         featuredGameIds={featuredGameIds}
         initialView={view}

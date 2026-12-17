@@ -33,15 +33,17 @@ export default function WebSiteFooter() {
               Связаться с поддержкой
             </a>
           </nav>
-          <nav className="web-site-footer__help" aria-label="Подборки игр">
-            {DISCOVER_LINKS.map((link) => (
-              <Link key={link.to} to={link.to} onClick={() => haptic('light')}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
         </div>
+        <nav className="web-site-footer__help" aria-label="Подборки игр">
+          <strong>Подборки игр</strong>
+          {DISCOVER_LINKS.map((link) => (
+            <Link key={link.to} to={link.to} onClick={() => haptic('light')}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
         <nav className="web-site-footer__nav" aria-label="Юридические ссылки">
+          <strong>Документы</strong>
           <button type="button" onClick={() => { haptic('light'); legal.openDocument('privacy') }}>
             Политика конфиденциальности
           </button>

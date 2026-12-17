@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { isWebShell } from '../../config/shell'
 import { useLegal } from '../../legal/LegalProvider'
 import { haptic } from '../../utils/telegram'
+import { CloudDownload, Mail } from 'lucide-react'
 import './WebWelcomeSheet.css'
 
 const STORAGE_KEY = 'gnh_web_welcome_v1'
@@ -67,10 +68,10 @@ export default function WebWelcomeSheet() {
   }, [location.pathname, open])
 
   const dismiss = useCallback(() => {
+    markWelcomeSeen()
     setVisible(false)
     window.setTimeout(() => {
       setOpen(false)
-      markWelcomeSeen()
     }, 280)
   }, [])
 
@@ -91,18 +92,17 @@ export default function WebWelcomeSheet() {
     >
       <button type="button" className="web-welcome__backdrop" aria-label="Закрыть" onClick={dismiss} />
       <div className="web-welcome__card">
-        <p className="web-welcome__eyebrow">GameNight Host</p>
         <h2 id="web-welcome-title" className="web-welcome__title">
           Добро пожаловать
         </h2>
-        <p className="web-welcome__text">
-          Если у вас уже есть Premium в Telegram — откройте профиль и нажмите «Восстановить через
-          Telegram». Подписка появится на сайте без повторной оплаты.
-        </p>
-        <p className="web-welcome__text">
-          Если покупаете здесь впервые — сохраните email в профиле, чтобы не потерять Premium при
-          следующем входе.
-        </p>
+        <div className="welcome-tip"><CloudDownload aria-hidden="true"/><div>
+          <strong>Уже есть Premium в Telegram?</strong>
+          <p>Откройте профиль и нажмите «Восстановить через Telegram». Повторная оплата не потребуется.</p>
+        </div></div>
+        <div className="welcome-tip"><Mail aria-hidden="true"/><div>
+          <strong>Покупаете на сайте впервые?</strong>
+          <p>Сохраните email в профиле. По нему можно вернуть доступ на другом устройстве.</p>
+        </div></div>
         <p className="web-welcome__footnotes">
           <button
             type="button"

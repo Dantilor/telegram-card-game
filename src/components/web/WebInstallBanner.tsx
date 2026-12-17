@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Smartphone } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { isWebShell } from '../../config/shell'
 import { haptic } from '../../utils/telegram'
@@ -111,17 +112,18 @@ export default function WebInstallBanner() {
   if (!isWebShell() || mode === 'hidden') return null
 
   const ios = isIosSafariLike()
+  const showGuide = force || mode === 'native'
 
   return (
-    <aside className="web-install-banner web-install-banner--sheet" role="dialog" aria-label="Установка GameNight Host">
+    <aside className="web-install-banner web-install-banner--sheet" data-explicit={force || undefined} role={showGuide ? "dialog" : "complementary"} aria-label="Установка GameNight Host">
       <div className="web-install-banner__card">
         <div className="web-install-banner__copy">
-          <p className="web-install-banner__title">На экран «Домой»</p>
+          <p className="web-install-banner__title"><Smartphone aria-hidden="true"/> На экран «Домой»</p>
           {mode === 'native' ? (
             <p className="web-install-banner__text">
               Добавьте GameNight Host на главный экран — и открывайте игры одним касанием, как обычное приложение.
             </p>
-          ) : ios ? (
+          ) : !showGuide ? null : ios ? (
             <ol className="web-install-banner__steps">
               <li>Нажмите кнопку «Поделиться» внизу Safari (квадрат со стрелкой вверх).</li>
               <li>Пролистайте меню и выберите «На экран „Домой“».</li>
@@ -136,6 +138,7 @@ export default function WebInstallBanner() {
           )}
         </div>
         <div className="web-install-banner__actions">
+          {!showGuide && <button type="button" className="web-install-banner__btn web-install-banner__btn--primary" onClick={() => setForce(true)}>Как добавить</button>}
           {mode === 'native' ? (
             <button
               type="button"
@@ -147,7 +150,7 @@ export default function WebInstallBanner() {
             </button>
           ) : null}
           <button type="button" className="web-install-banner__btn web-install-banner__btn--ghost" onClick={onLater}>
-            Понятно
+            {showGuide ? 'Понятно' : 'Позже'}
           </button>
         </div>
       </div>

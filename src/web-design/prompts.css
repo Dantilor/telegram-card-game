@@ -63,43 +63,29 @@ html[data-gnh-shell="web"] .web-welcome__footnotes { display: flex; flex-wrap: w
 .web-welcome__footnotes span { display: none; }
 html[data-gnh-shell="web"] .web-welcome__footnote { color: #654680; }
 
-/* An explicit install request takes precedence over optional site analytics. */
-body:has(.legal-choice,.legal-doc,.premium-overlay,[aria-modal="true"]:not(.web-welcome),dialog[open]) :is(.web-welcome,.web-install-banner,.web-metrika-banner),
-body:has(.web-welcome) :is(.web-install-banner,.web-metrika-banner),
-body:has(.web-install-banner[data-explicit]) .web-metrika-banner,
-body:has(.web-metrika-banner) .web-install-banner:not([data-explicit]) { display: none; }
+/* Show one prompt at a time. */
+body:has(.legal-choice,.legal-doc,.premium-overlay,[aria-modal="true"]:not(.web-welcome),dialog[open]) :is(.web-welcome,.web-install-banner),
+body:has(.web-welcome) .web-install-banner { display: none; }
 
-html[data-gnh-shell="web"] :is(.web-metrika-banner,.web-install-banner) {
+html[data-gnh-shell="web"] .web-install-banner {
   inset: auto 0 0 auto; width: min(390px, 100%); padding: 8px 12px max(8px, env(safe-area-inset-bottom));
   font-family: var(--gn-body);
 }
-html[data-gnh-shell="web"] :is(.web-metrika-banner__card,.web-install-banner__card) {
+html[data-gnh-shell="web"] .web-install-banner__card {
   width: 100%; margin: 0; display: grid; gap: 5px; background: var(--gn-paper); color: var(--gn-ink);
   border: 1px solid var(--gn-line); border-radius: 17px; padding: 11px 14px;
   backdrop-filter: none; box-shadow: 0 3px #d5c5e5, 0 6px 24px #29143e1f;
 }
-html[data-gnh-shell="web"] :is(.web-metrika-banner__title,.web-install-banner__title) { margin: 0; color: var(--gn-ink); font-size: 15px; font-weight: 800; }
-html[data-gnh-shell="web"] :is(.web-metrika-banner__text,.web-install-banner__steps,.web-install-banner__text,.web-metrika-banner__details p) { color: var(--gn-muted); font: 550 13px/1.45 var(--gn-body); }
-html[data-gnh-shell="web"] .web-metrika-banner__link { color: #583197; }
-html[data-gnh-shell="web"] .web-metrika-banner__btn { min-height: 36px; padding: 5px 12px; }
-html[data-gnh-shell="web"] .web-metrika-banner__btn:is(.web-metrika-banner__btn--primary,.web-metrika-banner__btn--quiet) { color: #482271; background: #f4edfc; border: 1px solid var(--gn-line); }
-html[data-gnh-shell="web"] .web-metrika-banner__btn--later { color: var(--gn-muted); }
+html[data-gnh-shell="web"] .web-install-banner__title { margin: 0; color: var(--gn-ink); font-size: 15px; font-weight: 800; }
+html[data-gnh-shell="web"] :is(.web-install-banner__steps,.web-install-banner__text) { color: var(--gn-muted); font: 550 13px/1.45 var(--gn-body); }
 html[data-gnh-shell="web"][data-theme] .web-install-banner .web-install-banner__btn--primary { color: white !important; background: var(--gn-accent); border-color: var(--gn-accent); box-shadow: none; }
 html[data-gnh-shell="web"] .web-install-banner:not([data-explicit]) .web-install-banner__card { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 @media (max-width: 760px) {
-  html[data-gnh-shell="web"]:has(.gnh-design) :is(.web-metrika-banner,.web-install-banner) { bottom: calc(68px + env(safe-area-inset-bottom)); width: min(390px, 100%); }
+  html[data-gnh-shell="web"]:has(.gnh-design) .web-install-banner { bottom: calc(68px + env(safe-area-inset-bottom)); width: min(390px, 100%); }
 }
-html[data-gnh-shell="web"] .web-metrika-banner:not([data-open]) { width: auto; }
-.web-metrika-banner .web-metrika-banner__card[hidden] { display: none; }
-.web-metrika-banner__handle { display: flex; width: fit-content; margin-left: auto; pointer-events: auto; align-items: center; border-radius: 20px; border: 1px solid var(--gn-line); background: var(--gn-paper); box-shadow: 0 2px 6px #28193b1a; }
-.web-metrika-banner__handle button { background: transparent; color: var(--gn-ink); padding: 6px 10px; min-height: 32px; border: 0; border-radius: inherit; font: 720 12px/1.35 var(--gn-body); cursor: pointer; }
-.web-metrika-banner__handle button + button { font-size: 17px; }
-.web-metrika-banner__handle span { color: var(--gn-accent); margin-right: 3px; }
-.web-metrika-banner[data-open] .web-metrika-banner__handle { margin-bottom: 4px; }
 html[data-gnh-shell="web"] .web-install-banner__title { display: flex; align-items: center; gap: 7px; }
 .web-install-banner__title svg { width: 18px; height: 18px; color: var(--gn-accent); }
 html[data-gnh-shell="web"] .web-install-banner__steps { counter-reset: install-step; list-style: none; padding: 0; margin: 10px 0; }
 .web-install-banner__steps li { counter-increment: install-step; display: grid; grid-template-columns: 24px minmax(0,1fr); align-items: baseline; gap: 8px; }
 .web-install-banner__steps li::before { content: counter(install-step); background: #f0e5ff; color: #582998; border-radius: 7px; text-align: center; font-size: 12px; font-weight: 800; line-height: 22px; }
 .web-welcome .welcome-tip p { margin: 4px 0 0; color: var(--gn-muted); line-height: 1.48; font-size: 14px; }
-.web-metrika-banner .web-metrika-consent-text--flat { padding: 10px 12px; border-radius: 12px; background: #f7f1ff; }

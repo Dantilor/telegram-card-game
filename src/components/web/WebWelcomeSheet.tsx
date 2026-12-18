@@ -96,7 +96,7 @@ export default function WebWelcomeSheet() {
           Добро пожаловать
         </h2>
         <div className="welcome-tip"><CloudDownload aria-hidden="true"/><div>
-          <strong>Уже есть Premium в Telegram?</strong>
+          <strong>Уже купили GameNight Premium в Telegram?</strong>
           <p>Откройте профиль и нажмите «Восстановить через Telegram». Повторная оплата не потребуется.</p>
         </div></div>
         <div className="welcome-tip"><Mail aria-hidden="true"/><div>

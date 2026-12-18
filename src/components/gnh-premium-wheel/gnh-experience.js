@@ -1,4 +1,4 @@
-import { eligibleGames, randomIndex, wheelPool, shuffle, winningRotation, savings, rub, pluralGames } from './gnh-model.js';
+import { eligibleGames, randomIndex, wheelPool, winningRotation, savings, rub, pluralGames } from './gnh-model.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons = {
@@ -109,8 +109,15 @@ export function mountGnhExperience(root, options = {}) {
       || plans[0];
     if (!focus) return '';
     const per = Math.max(1, Math.round(focus.price / state.players));
-    const term = focus.days == null ? 'Покупка навсегда.' : ('За ' + focus.days + ' дней игр.');
-    return '<div class="gnh-company-cost"><span class="gnh-cost-icon">' + icon('users') + '</span><div class="gnh-cost-copy"><b>Вас ' + state.players + '? Это примерно <span>' + esc(rub(per)) + '</span> на человека</b><p>' + term + ' Полную сумму ' + esc(rub(focus.price)) + ' оплачивает ведущий · тариф «' + esc(focus.label) + '».</p></div><div class="gnh-stepper" role="group" aria-label="Размер компании для расчёта"><button data-action="cost-minus" ' + (state.players<=2?'disabled':'') + ' aria-label="Уменьшить компанию">−</button><output aria-label="Игроков">' + state.players + '</output><button data-action="cost-plus" ' + (state.players>=16?'disabled':'') + ' aria-label="Увеличить компанию">+</button></div></div>';
+    return `<div class="gnh-company-cost">
+      <div class="costEstimate"><strong>≈ ${esc(rub(per))}</strong><small>на человека</small></div>
+      <div class="costGroup"><b>Сколько вас?</b><div class="gnh-stepper" role="group" aria-label="Размер компании для расчёта">
+        <button data-action="cost-minus" ${state.players <= 2 ? 'disabled' : ''} aria-label="Уменьшить компанию">−</button>
+        <output aria-label="Игроков">${state.players}</output>
+        <button data-action="cost-plus" ${state.players >= 16 ? 'disabled' : ''} aria-label="Увеличить компанию">+</button>
+      </div></div>
+      <small class="costTotal">Ведущий оплачивает ${esc(rub(focus.price))} за всю компанию.</small>
+    </div>`;
   }
 
   function premium() {
@@ -123,12 +130,12 @@ export function mountGnhExperience(root, options = {}) {
       <section class="nightPass phase-plans" id="${uid}-plans" aria-labelledby="${uid}-pricing-title">
         <div class="gnh-reel-slot"></div>
         <div class="nightPanel">
-          <h1 tabindex="-1" id="${uid}-pricing-title">${options.fromFavorites ? 'Избранные вопросы' : '<span class="nightReaderOnly">Тарифы GameNight Premium. </span>Ну что, <span class="nightInk">ещё одну?<svg aria-hidden="true" viewBox="0 0 202 18"><path pathLength="1" d="M3 15 Q76 0 193 8 Q176 7 141 14"/></svg></span>'}</h1>
-          <p class="nightLead">${options.fromFavorites ? 'С Premium можно сохранять вопросы из колод и возвращаться к ним в избранном.' : 'Все игры и колоды открыты для ведущего. Гости играют бесплатно по коду.'}</p>
+          <h1 tabindex="-1" id="${uid}-pricing-title">${options.fromFavorites ? 'Избранные вопросы' : 'Premium <em class="nightInk">для компании</em>'}</h1>
+          <p class="nightLead">${options.fromFavorites ? 'С Premium можно сохранять вопросы из колод и возвращаться к ним в избранном.' : 'Выберите срок доступа ко всем играм и колодам. В онлайн-игры друзья входят бесплатно по коду.'}</p>
           <div class="gnh-plans nightOptions">${planCards()}</div>
           ${selected ? `<button class="nightCTA" data-action="choose-plan" data-plan="${esc(selected.id)}">${hasPremium() ? 'Продлить Premium' : 'Открыть Premium'} · ${esc(rub(selected.price))}</button>` : ''}
           ${companyCostBlock()}
-          <button class="link" data-action="view-wheel">${icon('wheel')}Колесо игр</button>
+          <button class="wheelInvite" data-action="view-wheel"><i aria-hidden="true">${icon('wheel')}</i>Колесо игр <b aria-hidden="true">→</b></button>
         </div>
       </section>
       <div class="webPassMore">
@@ -153,7 +160,7 @@ export function mountGnhExperience(root, options = {}) {
   function wheelSvg(pool) {
     const count = pool.length;
     const ring = `url(#${uid}-gold)`;
-    const colors = ['#55308b', '#2d275f', '#653261', '#262d67'];
+    const colors = ['#6244a0', '#215d68', '#92426c', '#384d87', '#663665', '#276657'];
     const step = 360 / Math.max(1, count);
     const x = 144 * Math.sin(step * Math.PI / 360);
     const y = -144 * Math.cos(step * Math.PI / 360);
@@ -165,24 +172,28 @@ export function mountGnhExperience(root, options = {}) {
       const sector = count === 1 ? `<circle r="144" fill="${color}"/>`
         : `<path d="M0 0 L${-x} ${y} A144 144 0 0 1 ${x} ${y}Z" stroke="#efcea0" stroke-width=".75" fill="${color}"/>`;
       const label = (game.wheelLabel || game.title).replaceAll('|', ' ');
-      const flip = (i * step + state.rotation) % 360 > 180;
+      const angle = ((i * step + state.rotation) % 360 + 360) % 360;
+      const flip = angle > 90 && angle < 270;
       return `<g data-game-id="${esc(game.id)}" transform="rotate(${i * step})"><title>${esc(game.title)}</title>${sector}
-        <path d="M0 -139L3 -135L0 -131L-3 -135Z" fill="#ffe4ab"/>
-        <text transform="rotate(${flip ? 90 : -90})" x="${flip ? -85 : 85}" y="4"
-          font-size="${Math.min(13.6, 136 / label.length)}" text-anchor="middle" fill="#fffbef" font-weight="760">${esc(label)}</text>
+        <g transform="translate(0 -112) rotate(${flip ? 180 : 0})">
+          <circle r="23" fill="${ring}"/>
+          <image href="${esc(game.image)}" x="-21" y="-21" width="42" height="42" clip-path="url(#${uid}-cameo)" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <text transform="translate(0 -68) rotate(${flip ? 180 : 0})" y="4"
+          font-size="${Math.min(13, 118 / label.length)}" text-anchor="middle" fill="#fffdf7" stroke="#231333" stroke-width="2.4" paint-order="stroke" font-weight="800">${esc(label)}</text>
       </g>`;
     }).join('');
     return `<svg viewBox="-174 -174 348 348" aria-hidden="true">
-      <defs><linearGradient id="${uid}-gold" x2=".28" y2="1">
+      <defs><clipPath id="${uid}-cameo"><circle r="21"/></clipPath><linearGradient id="${uid}-gold" x2="28%" y2="100%">
         <stop stop-color="#fff2b7"/><stop offset=".25" stop-color="#b27940"/><stop offset=".52" stop-color="#fff3c9"/>
         <stop offset=".75" stop-color="#95622f"/><stop offset="1" stop-color="#eec58a"/>
       </linearGradient><radialGradient id="${uid}-velvet"><stop stop-color="#08031e" stop-opacity=".75"/>
         <stop offset=".79" stop-color="#9b82ff" stop-opacity=".04"/><stop offset="1" stop-color="#100822" stop-opacity=".4"/>
       </radialGradient></defs>
       <circle r="162" fill="#231336" stroke="${ring}" stroke-width="5"/>${dots}
-      <g class="gnh-wheel-svg" style="transform:rotate(${state.rotation}deg)">${wedges}</g>
+      <g data-wheel-rotor transform="rotate(${state.rotation} 0 0)">${wedges}</g>
       <circle r="144" stroke="${ring}" stroke-width="2" fill="url(#${uid}-velvet)"/>
-      <circle r="34" fill="#211332" stroke="${ring}" stroke-width="3"/>
+      <circle cy="3" r="34" fill="#200d2e"/><circle r="34" fill="#4a2d68" stroke="${ring}" stroke-width="4"/><circle r="28" fill="#311d50" stroke="#b48b69"/>
       <path d="M0 -24Q3 -3 23 0Q3 3 0 24Q-3 3 -23 0Q-3 -3 0 -24" fill="${ring}"/>
       <path d="M-12 -169Q0 -174 12 -169L0 -139Z" stroke="#291327" stroke-width="2" fill="${ring}"/>
     </svg>`;
@@ -197,22 +208,26 @@ export function mountGnhExperience(root, options = {}) {
     const game = state.result;
     return `<section class="gnh-main gnh-wheel-main webWheel" aria-label="Колесо игр">
       <div class="casino">
-        <h1>Колесо игр</h1>
+        <div class="wheelConsole"><h1>Колесо игр</h1>
+        <p class="wheelLead">Выберите формат и крутите колесо. Оно подберёт игру для вашей компании.</p>
         <div class="picks" role="group" aria-label="Формат игр">
           ${modes.map(([value, name]) => `<button data-action="format" data-value="${value}" aria-pressed="${state.format === value}" ${disabled}>${name}</button>`).join('')}
           <button data-action="shuffle-pool" aria-label="Сменить подборку" title="Сменить подборку" ${canSpin ? '' : 'disabled'}>${icon('refresh')}</button>
         </div>
-        <span id="${uid}-wheel-games" class="gnh-sr-only">${state.pool.map(g => esc(g.title)).join(', ')}</span>
-        <button class="spindle" aria-label="Вращать колесо" aria-describedby="${uid}-wheel-games" data-action="spin" ${canSpin ? '' : 'disabled'}>${wheelSvg(state.pool)}</button>
         <div class="won gnh-wheel-result-area${game ? ' landed' : ''}" aria-live="polite" aria-atomic="true">
           ${game ? `<img src="${esc(game.image)}" alt=""/><div><strong>${esc(game.title)}</strong><small>${game.players[0]}–${game.players[1]} игроков · ${game.minutes} мин</small></div>`
-            : `<span>${state.spinning ? 'Колесо выбирает…' : eligible.length ? 'Прокрути колесо и узнай, во что сыграть' : 'Подходящих игр пока нет. Измени фильтры.'}</span>`}
+            : `<span>${state.spinning ? 'Колесо выбирает…' : eligible.length ? '' : 'Для такого сочетания игр нет. Измените фильтры.'}</span>`}
         </div>
         <div class="wheelFoot">
           <button class="champagne" data-action="${game ? 'start-result' : 'spin'}" ${canSpin ? '' : 'disabled'}>
             ${game ? icon('play') + (game.premium && !hasPremium() ? 'Открыть Premium' : 'Играть') : icon('wheel') + 'Крутить колесо'}
           </button>
           ${game ? `<button class="link" data-action="spin">Ещё раз</button>` : ''}
+        </div>
+        </div>
+        <div class="wheelPlinth">
+        <span id="${uid}-wheel-games" class="gnh-sr-only">${state.pool.map(g => esc(g.title)).join(', ')}</span>
+        <button class="spindle" aria-label="Вращать колесо" aria-describedby="${uid}-wheel-games" data-action="spin" ${canSpin ? '' : 'disabled'}>${wheelSvg(state.pool)}</button>
         </div>
       </div>
       <details class="webWheelFilters" ${state.filtersOpen ? 'open' : ''}><summary>Фильтры игр <small>${eligible.length} ${pluralGames(eligible.length)}</small></summary>
@@ -245,7 +260,7 @@ export function mountGnhExperience(root, options = {}) {
     if (action==='players-minus') state.players=Math.max(2,state.players-1);
     if (action==='players-plus') state.players=Math.min(16,state.players+1);
     if (action==='reset-filters') Object.assign(state,{players:6,mood:'any',minutes:0,format:'any'});
-    state.pool = action === 'shuffle-pool' ? wheelPool(shuffle(eligibleGames(catalog, state))) : [];
+    state.pool = [];
     state.result = null;
     state.rotation = 0;
     render();
@@ -254,34 +269,47 @@ export function mountGnhExperience(root, options = {}) {
     candidate?.focus({preventScroll:true});
   }
   function spin() {
-    if (state.spinning) return;
-    const eligible=eligibleGames(catalog,state);
-    if (!eligible.length) return;
+    if (state.spinning || !state.pool.length) return;
     state.filtersOpen = Boolean(root.querySelector('.webWheelFilters')?.open);
-    const selected=eligible[randomIndex(eligible.length)];
-    state.pool=wheelPool(eligible,selected);
-    const next=winningRotation(state.rotation,state.pool.findIndex(g=>g.id===selected.id),state.pool.length);
-    state.spinning=true;state.result=null;
+    const winner = randomIndex(state.pool.length);
+    const selected = state.pool[winner];
+    const next = winningRotation(state.rotation, winner, state.pool.length);
+    state.spinning = true;
+    state.result = null;
     render();
-    const svg=root.querySelector('.gnh-wheel-svg');
-    let done=false;
-    const finish=()=>{
-      if (done||state.destroyed) return;
-      done=true;clearTimeout(state.timer);
-      state.rotation=next;state.spinning=false;state.result=selected;
+
+    function finish() {
+      if (!state.spinning || state.destroyed) return;
+      clearTimeout(state.timer);
+      state.rotation = next % 360;
+      state.spinning = false;
+      state.result = selected;
       render('spin');
-      root.querySelector('.gnh-wheel-result-area')?.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'nearest'});
-    };
-    if (motion.matches) { state.rotation=next;state.timer=setTimeout(finish,60);return; }
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if (!svg?.isConnected||state.destroyed) return;
-      svg.style.transformBox='view-box';
-      svg.style.transformOrigin='50% 50%';
-      svg.style.transition='transform 4.2s cubic-bezier(.13,.65,.12,1)';
-      svg.style.transform=`rotate(${next}deg)`;
-      svg.addEventListener('transitionend',event=>{if(event.propertyName==='transform')finish();},{once:true});
-      state.timer=setTimeout(finish,4550);
-    }));
+      root.querySelector('.gnh-wheel-result-area')?.scrollIntoView({
+        behavior: motion.matches ? 'instant' : 'smooth', block: 'nearest'
+      });
+    }
+
+    if (motion.matches) {
+      finish();
+      return;
+    }
+    // Rotate in the drawing's coordinate system. The axle in the SVG is (0, 0).
+    const turn = document.createElementNS('http://www.w3.org/2000/svg', 'animateTransform');
+    turn.setAttribute('attributeName', 'transform');
+    turn.setAttribute('type', 'rotate');
+    turn.setAttribute('from', `${state.rotation} 0 0`);
+    turn.setAttribute('to', `${next} 0 0`);
+    turn.setAttribute('dur', '4.2s');
+    turn.setAttribute('begin', 'indefinite');
+    turn.setAttribute('fill', 'freeze');
+    turn.setAttribute('calcMode', 'spline');
+    turn.setAttribute('keyTimes', '0;1');
+    turn.setAttribute('keySplines', '.13 .65 .12 1');
+    turn.addEventListener('endEvent', finish, { once: true });
+    root.querySelector('[data-wheel-rotor]').append(turn);
+    turn.beginElement();
+    state.timer = setTimeout(finish, 4500);
   }
   function updateCompanyCost(action) {
     const cost = root.querySelector('.gnh-company-cost');

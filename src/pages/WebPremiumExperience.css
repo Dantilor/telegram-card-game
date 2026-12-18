@@ -168,12 +168,6 @@
   isolation: isolate;
   contain: layout style;
 }
-.gnh-experience .gnh-wheel-svg {
-  filter: none !important;
-  transform-box: view-box !important;
-  transform-origin: 50% 50% !important;
-  backface-visibility: hidden;
-}
 .gnh-experience .gnh-wheel-center {
   left: auto !important;
   top: auto !important;

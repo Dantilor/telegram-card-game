@@ -997,6 +997,11 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   min-height: 172px;
   padding: 28px 24px;
   text-align: center;
+  --game-shell-readable-text: #fffaf5;
+  --game-shell-readable-muted: #e8ddf3;
+  --game-shell-readable-accent: #ffdc92;
+  --alias-readable-text: #fffaf5;
+  --play-text: #fffaf5;
   background: #291c4b;
   border: 1px solid #1b112f;
   color: #fff;
@@ -1007,7 +1012,7 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   border-radius: 22px;
   animation: wsDeal 0.28s cubic-bezier(0.15, 0.83, 0.4, 1);
 }
-.webStage
+.app.app--web .webStage .ws-board
   :is(
     .quiz-question__text,
     .activity-play__word,
@@ -1023,7 +1028,8 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     750 clamp(20px, 2.1vw, 25px) / 1.38 "Manrope Variable",
     sans-serif;
   letter-spacing: -0.018em;
-  color: #fff;
+  color: #fffaf5;
+  -webkit-text-fill-color: currentColor;
   text-wrap: pretty;
   overflow-wrap: anywhere;
   margin: 0;

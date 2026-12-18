@@ -116,7 +116,7 @@ export default defineConfig(({ mode }) => {
           },
           proxy: {
             '/api': { target: apiProxy, changeOrigin: true },
-            '/legal': { target: apiProxy, changeOrigin: true },
+            '/legal/documents': { target: apiProxy, changeOrigin: true },
             '/health': { target: apiProxy, changeOrigin: true },
           },
         }
@@ -125,7 +125,7 @@ export default defineConfig(({ mode }) => {
       ? {
           proxy: {
             '/api': { target: apiProxy, changeOrigin: true },
-            '/legal': { target: apiProxy, changeOrigin: true },
+            '/legal/documents': { target: apiProxy, changeOrigin: true },
           },
         }
       : undefined,

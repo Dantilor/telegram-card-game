@@ -6,9 +6,6 @@ import { usePremium } from '../contexts/PremiumContext'
 import { getTelegramWebApp } from '../lib/telegram'
 import { PROFILE_DOCUMENTS } from '../legal/catalog'
 import { ConsentsPanel } from '../components/LegalChoices'
-import { isWebMetrikaFeatureEnabled } from '../analytics/metrikaFeature'
-import { isVkPixelFeatureEnabled } from '../analytics/vkPixelFeature'
-import MetrikaConsentControls from '../components/web/MetrikaConsentControls'
 import { useLegal } from '../legal/LegalProvider'
 import { haptic, getTgUser, getInitData } from '../utils/telegram'
 import HomeButton from '../components/HomeButton'
@@ -854,7 +851,6 @@ function Profile() {
         {PROFILE_DOCUMENTS.map(item => <ProfileLine key={item.id} icon={FileText}
           onClick={() => { haptic('light'); legal.openDocument(item.id) }}>{item.label}</ProfileLine>)}
         <ConsentsPanel/>
-        {(isWebMetrikaFeatureEnabled() || isVkPixelFeatureEnabled()) && <MetrikaConsentControls/>}
       </>}
     /></Suspense>
   }

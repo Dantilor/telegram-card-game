@@ -21,11 +21,6 @@ import {
 import GameSessionLimitModal from './components/GameSessionLimitModal'
 import { WebAuthGate } from './shell/WebAuthGate'
 import WebInstallBanner from './components/web/WebInstallBanner'
-import WebMetrikaBoot from './analytics/WebMetrikaBoot'
-import WebMetrikaConsentBanner from './components/web/WebMetrikaConsentBanner'
-import { isWebMetrikaFeatureEnabled } from './analytics/metrikaFeature'
-import VkPixelBoot from './analytics/VkPixelBoot'
-import { isVkPixelFeatureEnabled } from './analytics/vkPixelFeature'
 import './App.css'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -177,6 +172,11 @@ function GameSessionLeaseHost() {
   )
 }
 
+function FirstUsePrompt() {
+  const { pathname } = useLocation()
+  return isWebShell() && pathname.startsWith('/legal/') ? null : <FirstUseSheet />
+}
+
 function App() {
   const [isReady, setReady] = useState(false)
   useAppHeight()
@@ -234,8 +234,6 @@ function App() {
       <div className={`app${isReady ? ' is-ready' : ''}${isWebShell() ? ' app--web' : ''}`}>
         <TelegramLinkStartRedirect />
         {isWebShell() ? <WebSeoHeadSync /> : null}
-        {isWebMetrikaFeatureEnabled() ? <WebMetrikaBoot /> : null}
-        {isVkPixelFeatureEnabled() ? <VkPixelBoot /> : null}
         <GameSessionLeaseHost />
         <Suspense
           fallback={
@@ -353,9 +351,8 @@ function App() {
       <LegalProvider>
         {isWebShell() ? <WebAuthGate>{routes}</WebAuthGate> : routes}
         {isWebShell() ? <WebInstallBanner /> : null}
-        {isWebMetrikaFeatureEnabled() || isVkPixelFeatureEnabled() ? <WebMetrikaConsentBanner /> : null}
         {isWebShell() ? <WebWelcomeSheet /> : null}
-        <FirstUseSheet />
+        <FirstUsePrompt />
       </LegalProvider>
     </PremiumProvider>
   )

@@ -99,8 +99,8 @@
   margin: 0;
 }
 
-html[data-theme="neon-dark"] .app:not(:has(.mafia-page)) p,
-html[data-theme="neon-light"] .app:not(:has(.mafia-page)) p {
+html[data-theme="neon-dark"] .app:not(:has(.mafia-page)) p:where(:not(.webStage *)),
+html[data-theme="neon-light"] .app:not(:has(.mafia-page)) p:where(:not(.webStage *)) {
   color: var(--text);
 }
 

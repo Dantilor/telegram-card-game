@@ -67,6 +67,7 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
   const [checkoutOnly, setCheckoutOnly] = useState(false)
 
   const focusPlans = initialView === 'plans' || searchParams.get('focus') === 'plans'
+  const wheelOnly = initialView === 'wheel' && !focusPlans
   const pendingGame = searchParams.get('game')
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
   }, [])
 
   useEffect(() => {
+    if (wheelOnly) return
     const ac = new AbortController()
     let cancelled = false
     setPlansLoading(true)
@@ -122,7 +124,7 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
       cancelled = true
       ac.abort()
     }
-  }, [plansRetry])
+  }, [plansRetry, wheelOnly])
 
   const plans = useMemo(() => buildWebPremiumPlans(apiPlans), [apiPlans])
   const view = focusPlans ? 'plans' : initialView === 'wheel' ? 'wheel' : 'premium'
@@ -213,7 +215,7 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
 
   return (
     <div className={`web-premium-experience${focusPlans ? ' web-premium-experience--plans' : ''}`}>
-      {(plansError || plansLoading) && (
+      {!wheelOnly && (plansError || plansLoading) && (
         <div className="web-premium-experience__banner" role="status">
           <p className="web-premium-experience__error">
             {plansLoading ? 'Загрузка тарифов…' : plansError}

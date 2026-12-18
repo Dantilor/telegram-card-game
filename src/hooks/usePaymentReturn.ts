@@ -8,8 +8,6 @@ import {
 } from '../lib/pendingWebPayment'
 import { runPaymentReturnFlow, type PaymentReturnPhase } from '../lib/paymentReturnFlow'
 import { fetchWebSessionMe } from '../lib/webAuth'
-import { isVkPixelFeatureEnabled } from '../analytics/vkPixelFeature'
-import { reportVkPremiumPurchaseConfirmed } from '../analytics/vkPixelGoals'
 
 type PremiumSnapshot = { isPremium: boolean } | null
 
@@ -52,9 +50,6 @@ export function usePaymentReturn(refreshPremium: () => Promise<PremiumSnapshot>)
         refreshPremium: () => refreshRef.current(),
         sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
         isActive: () => mountedRef.current,
-        onPurchaseConfirmed: () => {
-          if (isVkPixelFeatureEnabled()) reportVkPremiumPurchaseConfirmed()
-        },
         onPhase: (p) => {
           if (mountedRef.current) setPhase(p)
         },

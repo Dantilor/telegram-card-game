@@ -181,7 +181,6 @@
 .gnh-experience .gnh-wheel-play{display:flex;flex-direction:column;align-items:center;min-width:0}
 .gnh-experience .gnh-wheel-stage{width:min(100%,535px);aspect-ratio:1;position:relative;display:grid;place-items:center;isolation:isolate;contain:layout style}
 .gnh-experience .gnh-wheel-stage:before{content:"";position:absolute;inset:3%;border-radius:50%;box-shadow:0 16px 28px #05000f90;pointer-events:none;z-index:0}
-.gnh-experience .gnh-wheel-svg{position:relative;z-index:1;width:100%;height:100%;transform-box:view-box;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
 .gnh-experience .gnh-wheel-halo{position:absolute;width:120%;height:120%;border-radius:50%;background:radial-gradient(ellipse,#bd83f427,transparent 67%);inset:-10%;pointer-events:none;z-index:0}
 .gnh-experience .gnh-wheel-halo:after{content:"";position:absolute;inset:9%;border:1px solid #c998f922;border-radius:50%;box-shadow:0 0 70px #d89cff13,inset 0 0 55px #d89cff09}
 .gnh-experience .gnh-wheel-pointer{position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:28px;height:39px;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(#ffe7ff,#c692f4);z-index:3;filter:drop-shadow(0 0 10px #ce9cf5)}

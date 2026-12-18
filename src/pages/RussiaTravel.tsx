@@ -38,13 +38,14 @@ const DECK_EMOJI: Record<string, string> = {
 export default function RussiaTravel() {
   const navigate = useNavigate()
   const handleBack = useBack('/games')
-  const { isPremium } = usePremium()
+  const { isPremium, loading, authError } = usePremium()
+  const checkingAccess = isWebShell() && (loading || authError)
   const [premiumOverlayOpen, setPremiumOverlayOpen] = useState(false)
   const gameLocked = isGameLocked('russia-travel', isPremium)
 
   const openDeck = (deckId: string, deckLocked: boolean) => {
     hapticSelection()
-    if (gameLocked || deckLocked) {
+    if (!checkingAccess && (gameLocked || deckLocked)) {
       setPremiumOverlayOpen(true)
       return
     }
@@ -111,7 +112,7 @@ export default function RussiaTravel() {
                     className="rt-page__deck-cta"
                     onClick={() => openDeck(deck.id, locked)}
                   >
-                    {locked ? 'Открыть Premium' : 'Открыть маршрут'}
+                    {locked && !checkingAccess ? 'Открыть Premium' : 'Открыть маршрут'}
                   </button>
                 </article>
               </li>

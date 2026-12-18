@@ -24,9 +24,8 @@ export function shuffle(items) {
   return copy;
 }
 
-export function wheelPool(eligible, selected = null, limit = 6) {
-  if (!selected) return eligible.slice(0, limit);
-  return shuffle([selected, ...shuffle(eligible.filter(g => g.id !== selected.id)).slice(0, limit - 1)]);
+export function wheelPool(eligible, limit = 6) {
+  return shuffle(eligible).slice(0, limit);
 }
 
 export function winningRotation(previous, index, count, turns = 5) {

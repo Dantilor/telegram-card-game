@@ -49,15 +49,15 @@ export default function RussiaTravelPlay() {
   const { deckId = '' } = useParams<{ deckId: string }>()
   const navigate = useNavigate()
   const handleBackToDecks = useBack('/russia-travel')
-  const { isPremium } = usePremium()
+  const { isPremium, loading, authError, refreshPremium } = usePremium()
 
   const deck = useMemo(() => getRussiaTravelDeckById(deckId), [deckId])
   const cards = useMemo(() => getRussiaTravelCardsByDeck(deckId), [deckId])
   const gameLocked = isGameLocked('russia-travel', isPremium)
   const locked = gameLocked || (deck ? isRussiaTravelDeckLocked(deck, isPremium) : true)
+  const checkingAccess = isWebShell() && locked && (loading || authError)
   useHoldGameSessionLease('russia-travel', Boolean(deck) && !locked)
 
-  const [premiumOverlayOpen, setPremiumOverlayOpen] = useState(false)
   const [progressMap, setProgressMap] = useState<DeckProgressMap>(() => loadDeckProgressMap())
   const [currentCard, setCurrentCard] = useState<RussiaTravelCard | null>(null)
   const [revealAnswer, setRevealAnswer] = useState(false)
@@ -77,12 +77,7 @@ export default function RussiaTravelPlay() {
   }, [])
 
   useEffect(() => {
-    if (!deck || cards.length === 0) return
-
-    if (gameLocked || isRussiaTravelDeckLocked(deck, isPremium)) {
-      setPremiumOverlayOpen(true)
-      return
-    }
+    if (!deck || !cards.length || locked) return
 
     const map = loadDeckProgressMap()
     let deckProgress = getDeckProgress(map, deck.id, cards.length)
@@ -100,7 +95,7 @@ export default function RussiaTravelPlay() {
     setRevealAnswer(false)
     setMythChoice(null)
     setDeckComplete(false)
-  }, [deck, cards, isPremium])
+  }, [deck, cards, locked])
 
   const resetCardState = () => {
     setRevealAnswer(false)
@@ -210,7 +205,10 @@ export default function RussiaTravelPlay() {
         </div>
       ) : null}
 
-      {deckComplete && !currentCard ? (
+      {checkingAccess ? <div className="rt-play__empty rt-travel-card" role="status">
+        <p>{loading ? 'Проверяем доступ…' : 'Не удалось проверить Premium.'}</p>
+        {!loading && <button type="button" className="game-page__cta" onClick={() => void refreshPremium()}>Повторить проверку</button>}
+      </div> : locked ? null : deckComplete && !currentCard ? (
         <div className="rt-play__complete rt-travel-card">
           <span className="rt-play__complete-icon" aria-hidden>{isWebShell() ? <ActionGlyph icon={Backpack} size={44} tone="pine"/> : '🎒'}</span>
           <h2 className="rt-play__complete-title">Маршрут пройден!</h2>
@@ -331,9 +329,8 @@ export default function RussiaTravelPlay() {
       ) : null}
 
       <PremiumOverlay
-        isOpen={premiumOverlayOpen || locked}
+        isOpen={locked && !checkingAccess}
         onClose={() => {
-          setPremiumOverlayOpen(false)
           if (locked) navigate('/russia-travel')
         }}
       />

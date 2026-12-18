@@ -1,13 +1,10 @@
 .app.app--web:has(.gnh-design) { padding: 0; overflow: hidden; background: #efe7ff; }
 .app--web > .gnh-design { flex: 1 1 100%; width: 100%; min-height: 0; height: 100%; }
 .gnh-design > .pageScroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-.gnh-design .catalog { padding-block: 20px 60px; }
+.gnh-design .catalog { padding-bottom: 36px; }
 .gnh-design .webInterior { width: min(100% - 32px, 1180px); margin: 0 auto; padding-block: 24px 80px; }
 .gnh-design .extras { padding-bottom: 32px; }
 .gnh-design .webFoot { margin-top: 40px; }
-.gnh-design .webFilters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px 24px; }
-.gnh-design .webFilters button { background: white; border-radius: 30px; padding: 8px 17px; }
-.gnh-design .webFilters button[aria-pressed=true] { background: var(--purple); color: white; }
 .gnh-design .webCoverBadge { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 20px; color: #281944; background: #ffd557; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .gnh-design *, .gnh-design *::after, .gnh-design *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }

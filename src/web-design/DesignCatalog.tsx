@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { LockKeyhole, Play, X } from 'lucide-react'
+import { LockKeyhole, Play, Users, X } from 'lucide-react'
 import type { Game } from '../data/games'
 import { COMIC_SERIES } from '../data/comics'
 import { GAMES } from '../data/games'
@@ -8,7 +8,7 @@ import { isGameLocked } from '../utils/access'
 import { hapticSelection } from '../utils/haptics'
 import { LibraryIcon } from './LibraryIcons'
 import { Draw } from './Draw'
-import { artKeys } from './data'
+import { artKeys, collection } from './data'
 import { asset } from './assets'
 
 export function LibraryTabs({ comics = false }) {
@@ -22,13 +22,16 @@ export function LibraryTabs({ comics = false }) {
 
 export function ArtCard({ game, premium, open }: { game: Game; premium: boolean; open: () => void }) {
   const index = artKeys.indexOf(game.id)
+  const metadata = collection[index]
   const badge = isGameLocked(game.id, premium) ? 'Premium' : game.catalogKey === 'online' ? 'Онлайн' : null
   return <article className="game" data-game-id={game.id}><button className="tile" onClick={open}>
     <div className="cover" data-game={index}>
       <img loading="lazy" src={index < 0 ? game.image : asset('/art/g' + index + '.webp')} alt=""/>
       <span className="play"><Play fill="currentColor"/></span>
       {badge && <span className="webCoverBadge">{badge === 'Premium' && <LockKeyhole size={13}/>} {badge}</span>}
-    </div><strong>{game.title}</strong><small>{game.playersLabel || game.description.split('•')[0]}</small>
+    </div><strong>{game.title}</strong><small>{metadata ? <>
+      <Users aria-hidden/>{metadata.people}<span className="genre"><b>·</b> {metadata.type}</span>
+    </> : game.playersLabel || game.description.split('•')[0]}</small>
   </button></article>
 }
 

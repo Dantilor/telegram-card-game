@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePremium } from '../contexts/PremiumContext'
 import { apiGet } from '../lib/api'
@@ -89,7 +90,7 @@ export default function HomeReference(props: Props) {
       modes={<Modes comics={() => navigate('/comics')} premium={isPremium} select={openMode}/>}/>
     <div className="wrap extras">
       {props.showPremium && <Offer label={props.plansLoading ? 'Проверяем…' : props.plansPriceLabel} open={props.onPremium}/>}
-      <section className="shelf"><div className="heading"><InkHeading kind="fresh"/><Link className="link" to="/games">Весь каталог</Link></div>
+      <section className="shelf"><div className="heading"><InkHeading kind="fresh"/><Link className="link" to="/games">Весь каталог<ChevronRight aria-hidden/></Link></div>
         <div className="games rail">{['who-is-who','russia-travel','infected','sled'].map(key =>
           <ArtCard key={key} game={getGameById(key)!} premium={isPremium} open={() => inspect(getGameById(key)!)}/>
         )}</div>

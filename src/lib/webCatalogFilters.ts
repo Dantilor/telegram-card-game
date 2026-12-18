@@ -22,9 +22,9 @@ export type WebCatalogCategory = {
 export const WEB_CATALOG_CATEGORIES: readonly WebCatalogCategory[] = [
   { id: 'all', label: 'Все игры' },
   { id: 'online', label: 'Онлайн' },
-  { id: 'card', label: 'Карточные' },
   { id: 'company', label: 'Для компании' },
   { id: 'couples', label: 'Для двоих' },
+  { id: 'card', label: 'Карточные' },
   { id: 'free', label: 'Бесплатные' },
 ] as const
 

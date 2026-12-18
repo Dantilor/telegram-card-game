@@ -3,7 +3,7 @@ import { getGameById, type Game } from '../data/games'
 import { WEB_CATALOG_CATEGORIES, type WebCatalogCategoryId } from '../lib/webCatalogFilters'
 import { ArtCard, DrawDialog, LibraryTabs } from './DesignCatalog'
 import { Spotlight } from './Spotlight'
-import { artKeys } from './data'
+import { artKeys, storefrontOrder } from './data'
 import { useGamePreview } from './useGamePreview'
 import { DeckIcon } from './Draw'
 
@@ -23,17 +23,22 @@ export default function WebCatalog({ games, premium, category, changeCategory, o
     const game = getGameById(artKeys[index])
     if (game) inspect(game)
   }
+  const rank = (game: Game) => {
+    const index = storefrontOrder.indexOf(game.id)
+    return index < 0 ? storefrontOrder.length : index
+  }
+  const ordered = [...games].sort((a, b) => rank(a) - rank(b))
   const pool = games.map(g => artKeys.indexOf(g.id)).filter(i => i >= 0)
-  return <section className="wrap catalog">
+  return <section className="wrap catalog reveal">
     <LibraryTabs/>
     <Spotlight motion blocked={drawing || Boolean(preview)} onSelect={choose}/>
     <div className="heading"><h1>Каталог игр</h1>
       <button className="drawGame" disabled={!pool.length} onClick={() => setDrawing(true)}><DeckIcon/>Вытянуть игру</button>
     </div>
-    <div className="webFilters" aria-label="Категории игр">{WEB_CATALOG_CATEGORIES.map(c =>
+    <div className="filters" role="group" aria-label="Категории игр">{WEB_CATALOG_CATEGORIES.map(c =>
       <button key={c.id} aria-pressed={category === c.id} onClick={() => changeCategory(c.id)}>{c.label}</button>
     )}</div>
-    <div className="games">{games.map(game => <ArtCard key={game.id} game={game} premium={premium} open={() => inspect(game)}/>)}</div>
+    <div className="games">{ordered.map(game => <ArtCard key={game.id} game={game} premium={premium} open={() => inspect(game)}/>)}</div>
     {preview}
     {drawing && <DrawDialog pool={pool} close={() => setDrawing(false)} select={choose}/>}
   </section>

@@ -539,3 +539,7 @@
     font-size: 0.78rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .gnh .vista .sparks { display: none; }
+}

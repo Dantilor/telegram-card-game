@@ -1,9 +1,21 @@
 import { InkHeading } from "./InkHeading";
 import { type ReactNode } from "react";
-import { Gem, BookOpen, Play, Disc3 as WheelIcon } from "lucide-react";
+import { Gem, BookOpen, Play } from "lucide-react";
 import { MODES, type ModeId } from "../data/modes";
 import { isModeLocked } from "../utils/access";
 import { asset } from "./assets";
+
+function WheelIcon() {
+  const colors = ["#ffc638", "#9c52f6", "#87e8d0", "#fa658b", "#ffdd59", "#7d66fc", "#9ae3ff", "#ff855b"];
+  return <span className="dialIcon" aria-hidden="true">
+    <svg viewBox="-160 -160 320 320">
+      {colors.map((color, i) => <path key={color} transform={`rotate(${i * 45})`}
+        d="M0 0L-58.17 -140.43A152 152 0 0 1 58.17 -140.43Z" fill={color} stroke="#301549" strokeWidth="8"/>)}
+      <circle r="40" fill="#fffdf3" stroke="#31194f" strokeWidth="14"/>
+      <circle r="152" fill="none" stroke="#301549" strokeWidth="16"/>
+    </svg>
+  </span>;
+}
 
 export function Vista({
   catalog,

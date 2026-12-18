@@ -6,6 +6,7 @@ import { Spotlight } from './Spotlight'
 import { artKeys, storefrontOrder } from './data'
 import { useGamePreview } from './useGamePreview'
 import { DeckIcon } from './Draw'
+import FavoriteGameGrid from './FavoriteGameGrid'
 
 type Props = {
   games: Game[]
@@ -38,7 +39,8 @@ export default function WebCatalog({ games, premium, category, changeCategory, o
     <div className="filters" role="group" aria-label="Категории игр">{WEB_CATALOG_CATEGORIES.map(c =>
       <button key={c.id} aria-pressed={category === c.id} onClick={() => changeCategory(c.id)}>{c.label}</button>
     )}</div>
-    <div className="games">{ordered.map(game => <ArtCard key={game.id} game={game} premium={premium} open={() => inspect(game)}/>)}</div>
+    {import.meta.env.MODE === 'web' ? <FavoriteGameGrid games={ordered} premium={premium} open={inspect} /> :
+      <div className="games">{ordered.map(game => <ArtCard key={game.id} game={game} premium={premium} open={() => inspect(game)}/>)}</div>}
     {preview}
     {drawing && <DrawDialog pool={pool} close={() => setDrawing(false)} select={choose}/>}
   </section>

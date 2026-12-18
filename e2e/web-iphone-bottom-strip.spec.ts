@@ -1,102 +1,52 @@
 import { test, expect, type Page } from '@playwright/test'
+import { BASE_URL } from './helpers'
 
-const BASE = process.env.GNH_E2E_BASE_URL || 'http://127.0.0.1:5173'
-const MAUVE = { r: 136, g: 112, b: 153 }
-const KIT = { r: 21, g: 16, b: 37 }
-
-function near(actual: { r: number; g: number; b: number }, expected: { r: number; g: number; b: number }, tol = 28) {
-  return (
-    Math.abs(actual.r - expected.r) <= tol &&
-    Math.abs(actual.g - expected.g) <= tol &&
-    Math.abs(actual.b - expected.b) <= tol
-  )
+async function expectBottomNavigation(page: Page, bottomInset: number) {
+  const nav = page.getByRole('navigation', { name: 'Навигация на телефоне' })
+  await expect(nav).toBeVisible()
+  await expect.poll(() => nav.evaluate(node => {
+    const viewport = window.visualViewport
+    // On iOS the initial layout viewport can itself end at the top of the gap.
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+    const bottom = standalone ? window.screen.height : (viewport ? viewport.offsetTop + viewport.height : window.innerHeight)
+    return Math.abs(node.getBoundingClientRect().bottom - bottom)
+  })).toBeLessThanOrEqual(1)
+  const geometry = await nav.evaluate(node => ({
+    controlsBottom: Math.max(...Array.from(node.querySelectorAll('a'), link => link.getBoundingClientRect().bottom)),
+    barBottom: node.getBoundingClientRect().bottom,
+    lastPixel: node.contains(document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 1)),
+  }))
+  expect(geometry.barBottom - geometry.controlsBottom).toBeGreaterThanOrEqual(bottomInset - 1)
+  expect(geometry.lastPixel).toBe(true)
 }
 
-function isNearWhite(c: { r: number; g: number; b: number }) {
-  return c.r > 235 && c.g > 235 && c.b > 235
-}
+test.describe('iPhone WEB navigation', () => {
+  test.use({ viewport: { width: 402, height: 874 }, screen: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 })
 
-function isTransparent(input: string) {
-  return input === 'transparent' || input === 'rgba(0, 0, 0, 0)'
-}
-
-function parseRgb(input: string) {
-  const m = input.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i)
-  if (!m) return { r: 255, g: 255, b: 255 }
-  return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) }
-}
-
-async function sampleBottom(page: Page) {
-  return page.evaluate(() => {
-    const root = document.getElementById('root')
-    const app = document.querySelector('.app') as HTMLElement | null
-    return {
-      innerHeight: window.innerHeight,
-      shell: document.documentElement.getAttribute('data-gnh-shell'),
-      htmlH: document.documentElement.clientHeight,
-      rootH: root?.clientHeight ?? 0,
-      appH: app?.clientHeight ?? 0,
-      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
-      bodyBg: getComputedStyle(document.body).backgroundColor,
-      rootBg: root ? getComputedStyle(root).backgroundColor : 'missing',
-      appBg: app ? getComputedStyle(app).backgroundColor : 'missing',
-      overflowY: getComputedStyle(document.documentElement).overflowY,
-    }
-  })
-}
-
-test.describe('iPhone PWA bottom strip', () => {
-  test.use({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 3,
-  })
-
-  for (const [name, route, expected] of [
-    ['home', '/', MAUVE],
-    ['catalog', '/games', MAUVE],
-    ['comics', '/comics', MAUVE],
-    ['profile', '/profile', MAUVE],
-    ['premium', '/premium', KIT],
-  ] as const) {
-    test(`${name}: no white strip at bottom`, async ({ page }) => {
-      await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' })
-      await page.waitForTimeout(500)
-      await page.evaluate(() => {
-        const root =
-          (document.querySelector('.app.app--web > .gnh-inside') as HTMLElement | null) ||
-          (document.querySelector('.app.app--web > .gnh-home-scroll') as HTMLElement | null) ||
-          (document.querySelector('.app.app--web') as HTMLElement | null)
-        if (root) root.scrollTop = root.scrollHeight
-        window.scrollTo(0, document.body.scrollHeight)
+  for (const mode of ['standalone', 'browser'] as const) {
+    test(`navigation reaches the viewport edge in ${mode} mode`, async ({ page, context, browserName }) => {
+      await page.addInitScript(() => {
+        sessionStorage.setItem('gnh_legal_sheet_closed', '1')
+        localStorage.setItem('gnh_web_welcome_v1', '1')
       })
-      await page.waitForTimeout(200)
-
-      const info = await sampleBottom(page)
-      expect(info.shell, 'data-gnh-shell').toBe('web')
-
-      // Canvas must fill the phone viewport (short --app-height left a white gap under #root).
-      expect(info.htmlH).toBeGreaterThanOrEqual(info.innerHeight - 2)
-      expect(info.rootH).toBeGreaterThanOrEqual(info.innerHeight - 2)
-
-      const painted = [info.htmlBg, info.rootBg, info.appBg]
-        .filter((bg) => !isTransparent(bg))
-        .map(parseRgb)
-
-      expect(painted.length, `${route} needs an opaque painted layer`).toBeGreaterThan(0)
-      for (const c of painted) {
-        expect(isNearWhite(c), `${route} painted layer is white`).toBeFalsy()
-        expect(near(c, expected), `${route} painted ${JSON.stringify(c)}`).toBeTruthy()
+      // Chromium exposes device insets through CDP. WebKit supplies them on the device.
+      const bottomInset = browserName === 'chromium' && mode === 'standalone' ? 34 : 0
+      if (browserName === 'chromium') {
+        const cdp = await context.newCDPSession(page)
+        await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: mode }] })
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: bottomInset ? 62 : 0, bottom: bottomInset } })
       }
-
-      // Body may be transparent if html/#root paint — but must never be white.
-      if (!isTransparent(info.bodyBg)) {
-        const body = parseRgb(info.bodyBg)
-        expect(isNearWhite(body), `${route} body white`).toBeFalsy()
+      for (const route of ['/', '/games', '/comics', '/profile', '/premium']) {
+        await page.goto(`${BASE_URL}${route}`, { waitUntil: 'domcontentloaded' })
+        await expectBottomNavigation(page, bottomInset)
+        const scroller = page.locator('.gnh-design > .pageScroll')
+        await scroller.evaluate(node => { node.scrollTop = node.scrollHeight })
+        await expectBottomNavigation(page, bottomInset)
       }
-
-      expect(info.overflowY === 'hidden' || info.overflowY === 'clip').toBeTruthy()
+      await page.setViewportSize({ width: 874, height: 402 })
+      await expect(page.getByRole('link', { name: 'Каталог', exact: true }).first()).toBeVisible()
+      await page.setViewportSize({ width: 402, height: 874 })
+      await expectBottomNavigation(page, bottomInset)
     })
   }
 })

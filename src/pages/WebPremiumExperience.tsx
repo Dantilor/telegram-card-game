@@ -18,6 +18,7 @@ import PremiumOverlay from '../components/PremiumOverlay'
 import { artKeys } from '../web-design/data'
 import { asset } from '../web-design/assets'
 import './WebPremiumExperience.css'
+import { watchWebLoad } from '../web-design/slowWebLoad'
 
 const featuredGameIds = [...WEB_PREMIUM_FEATURED_IDS]
 
@@ -119,7 +120,13 @@ export default function WebPremiumExperience({ initialView = 'premium' }: Props)
       }
     }
 
-    void load(0)
+    if (import.meta.env.MODE === 'web') {
+      const stop = watchWebLoad()
+      if (stop) ac.signal.addEventListener('abort', stop, { once: true })
+      void load(0).finally(stop)
+    } else {
+      void load(0)
+    }
     return () => {
       cancelled = true
       ac.abort()

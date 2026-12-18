@@ -1,0 +1,38 @@
+/* The mobile WEB frame owns both viewport edges. Only its first row scrolls.
+   The shared app container also hosts the older Telegram and game layouts. */
+@media (max-width: 760px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  html[data-gnh-shell="web"] .app.app--web > .gnh-design {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    width: auto;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  .app.app--web > .gnh-design > .pageScroll {
+    height: auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app.app--web > .gnh-design:has(dialog[open]) > .pageScroll {
+    overflow-y: hidden;
+  }
+
+  /* iOS can start a Home Screen app with its layout viewport shorter than
+     the display by the status-bar inset. Size its painting ancestors too:
+     extending only the frame leaves its last row clipped by the root. */
+  @media (display-mode: standalone) {
+    html[data-gnh-shell="web"]:has(.app--web > .gnh-design),
+    html[data-gnh-shell="web"]:has(.app--web > .gnh-design) :is(body, #root, .app.app--web),
+    html[data-gnh-shell="web"] .app.app--web > .gnh-design {
+      height: 100lvh;
+      min-height: 100lvh;
+    }
+  }
+}

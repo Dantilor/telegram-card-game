@@ -8,6 +8,10 @@ for (const width of [1440, 768, 390, 320]) {
     const agreement = page.locator('.legal-choice')
     await agreement.waitFor()
     if (await agreement.isVisible()) await agreement.getByRole('button', { name: 'Принимаю соглашение' }).click()
+    if (width <= 850) {
+      await page.locator('.sled-nav').getByRole('button', { name: 'Назад' }).click()
+      await expect(page).toHaveURL(/\/games$/)
+    }
     await page.locator('header a[href="/premium"]:visible').click()
     await page.getByRole('link', { name: 'Профиль', exact: true }).click()
     const portrait = page.getByRole('button', { name: 'Сменить аватар' })
@@ -23,7 +27,7 @@ for (const width of [1440, 768, 390, 320]) {
     const favorites = page.getByRole('link', { name: 'Избранное', exact: true })
     await favorites.focus()
     await favorites.press('Enter')
-    const title = page.getByRole('heading', { name: 'Избранные вопросы', exact: true })
+    const title = page.getByRole('heading', { name: 'Избранное с Premium', exact: true })
     await expect(title).toBeFocused()
     await expect(page.getByRole('link', { name: 'Premium', exact: true })).toHaveAttribute('aria-current', 'page')
     await page.getByRole('button', { name: 'Приостановить показ игр' }).click()

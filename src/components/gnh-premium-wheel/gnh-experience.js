@@ -130,8 +130,8 @@ export function mountGnhExperience(root, options = {}) {
       <section class="nightPass phase-plans" id="${uid}-plans" aria-labelledby="${uid}-pricing-title">
         <div class="gnh-reel-slot"></div>
         <div class="nightPanel">
-          <h1 tabindex="-1" id="${uid}-pricing-title">${options.fromFavorites ? 'Избранные вопросы' : 'Premium <em class="nightInk">для компании</em>'}</h1>
-          <p class="nightLead">${options.fromFavorites ? 'С Premium можно сохранять вопросы из колод и возвращаться к ним в избранном.' : 'Выберите срок доступа ко всем играм и колодам. В онлайн-игры друзья входят бесплатно по коду.'}</p>
+          <h1 tabindex="-1" id="${uid}-pricing-title">${options.fromFavorites ? (import.meta.env.MODE === 'web' ? 'Избранное с Premium' : 'Избранные вопросы') : 'Premium <em class="nightInk">для компании</em>'}</h1>
+          <p class="nightLead">${options.fromFavorites ? (import.meta.env.MODE === 'web' ? 'Сохраняйте любимые игры и вопросы из колод, чтобы быстро вернуться к ним в избранном.' : 'С Premium можно сохранять вопросы из колод и возвращаться к ним в избранном.') : 'Выберите срок доступа ко всем играм и колодам. В онлайн-игры друзья входят бесплатно по коду.'}</p>
           <div class="gnh-plans nightOptions">${planCards()}</div>
           ${selected ? `<button class="nightCTA" data-action="choose-plan" data-plan="${esc(selected.id)}">${hasPremium() ? 'Продлить Premium' : 'Открыть Premium'} · ${esc(rub(selected.price))}</button>` : ''}
           ${companyCostBlock()}

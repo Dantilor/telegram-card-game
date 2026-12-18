@@ -22,6 +22,7 @@ import GameSessionLimitModal from './components/GameSessionLimitModal'
 import { WebAuthGate } from './shell/WebAuthGate'
 import WebInstallBanner from './components/web/WebInstallBanner'
 import './App.css'
+import { watchWebLoad } from './web-design/slowWebLoad'
 
 const Home = lazy(() => import('./pages/Home'))
 const WebInsideLayout = lazy(() => import('./shell/WebInsideLayout'))
@@ -101,6 +102,10 @@ function DelayedFallback({ delayMs, children }: { delayMs: number; children: Rea
 
   useEffect(() => {
     const id = window.setTimeout(() => setShow(true), delayMs)
+    if (import.meta.env.MODE === 'web') {
+      const stop = watchWebLoad()
+      return () => { window.clearTimeout(id); stop?.() }
+    }
     return () => window.clearTimeout(id)
   }, [delayMs])
 

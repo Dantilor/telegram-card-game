@@ -102,7 +102,7 @@ export default function WebProfile(props: Props) {
         {section === 'overview' && <div id="membership">
           <Offer label={props.premium ? 'Мой Premium' : 'Посмотреть тарифы'} open={premium}/>
           <div className="split"><aside><LayoutGrid/><h2>Обзор</h2><p>{props.membership}</p></aside><div className="lines">
-            <ProfileLine icon={Heart} detail="Вопросы из ваших колод" onClick={() => navigate(props.premium ? '/favorites' : '/premium?focus=plans&from=favorites')}>Избранное</ProfileLine>
+            <ProfileLine icon={Heart} detail={import.meta.env.MODE === 'web' ? 'Любимые игры и вопросы' : 'Вопросы из ваших колод'} onClick={() => navigate(props.premium ? '/favorites' : '/premium?focus=plans&from=favorites')}>Избранное</ProfileLine>
             <ProfileLine icon={LayoutGrid} onClick={() => navigate('/games')}>Каталог игр</ProfileLine>
           </div></div></div>}
         {section === 'settings' && <div className="split"><aside><Settings2/><h2>Настройки</h2>

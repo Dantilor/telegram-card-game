@@ -1,0 +1,18 @@
+.gnh-design .ws-frame:has(.savedLibrary) { display: block; max-width: 860px; }
+.gnh-design .ws-frame:has(.savedLibrary) :is(.ws-aside, .ws-phase) { display: none; }
+.gnh-design .ws-board:has(.savedLibrary) .deck-select-page__top {
+  display: flex; justify-content: space-between; flex-direction: row-reverse; position: static;
+}
+.gnh-design .ws-board:has(.savedLibrary) .deck-select-page__top .home-btn {
+  position: static; transform: none; min-height: 44px; min-width: 44px; width: auto;
+}
+.gnh-design .ws-board:has(.savedLibrary) .deck-select-page__top .ui-icon-with-text { font-size: .9rem; gap: 6px; }
+.gnh-design .savedLibrary { display: grid; gap: clamp(24px, 4vw, 38px); }
+.gnh-design .savedLibrary h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); color: var(--ink); }
+.gnh-design .savedLibrary h2 { text-align: left; font-size: clamp(1.25rem, 2.6vw, 1.65rem); }
+.savedLibrary-games { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.savedLibrary-games li { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #ded5ec; border-radius: 16px; }
+.savedLibrary-games a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: 48px; }
+.savedLibrary-games a img { width: clamp(60px, 14vw, 90px); aspect-ratio: 1.65; object-fit: cover; border-radius: 10px; }
+.savedLibrary-games a strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.savedLibrary-games button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #fff0f6; color: #902851; }

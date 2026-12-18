@@ -42,6 +42,7 @@ try {
 
 const web = isWebShell()
 document.documentElement.dataset.gnhShell = web ? 'web' : 'telegram'
+if (import.meta.env.MODE === 'web') void import('./styles/web-navigation.css')
 if (web) {
   void import('./web-design/prompts.css')
   const paper = '#efe7ff'

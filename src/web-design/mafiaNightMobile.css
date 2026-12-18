@@ -1,0 +1,59 @@
+@media (max-width: 760px) {
+  .gnh-design .webInterior:has(> .webStage[data-stage="mafia"][data-scene="night"]) {
+    width: 100%;
+    padding-block: 0;
+  }
+  .gnh-design .webStage[data-stage="mafia"][data-scene="night"] {
+    padding: 0 0 24px;
+    background: radial-gradient(ellipse at 85% 87%, #261e36, transparent 53%), #171429;
+    min-height: calc(100svh - 112px);
+  }
+  .gnh-design .webStage[data-scene="night"] .ws-frame { gap: 0; }
+  .gnh-design .webStage[data-scene="night"] .ws-poster {
+    box-shadow: none;
+    border-radius: 0;
+    min-height: 108px;
+    background: #171429;
+  }
+  .gnh-design .webStage[data-scene="night"] .ws-poster::after {
+    background: linear-gradient(0deg, #171429, transparent 38%), linear-gradient(90deg, #171429 20%, transparent 76%);
+  }
+  .gnh-design .webStage[data-scene="night"] .ws-board {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  }
+  .gnh-design .webStage[data-scene="night"] .ws-phase { top: 26px; }
+  html[data-theme] .app.app--web .webStage[data-scene="night"] .mafia-page__top .mafia-page__nav-btn {
+    width: 44px !important;
+    min-width: 44px !important;
+    flex: 0 0 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    justify-content: center;
+    color: #fbf7ff !important;
+    background: #302940 !important;
+    border: 1px solid #554963 !important;
+  }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step { max-width: 480px; }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step__card {
+    flex: none;
+    min-height: 0;
+    max-width: none;
+    padding: 22px 18px 18px;
+    gap: 18px;
+    border: 1px solid #625064;
+    box-shadow: none;
+    background: radial-gradient(ellipse at 75% 115%, #493045, transparent 68%), #252037;
+  }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step__role { margin: 0; }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step__description { margin: 12px 0 0; }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step__footer { padding: 0; }
+  .gnh-design .webStage[data-scene="night"] .mafia-night-step__content { overflow: visible; }
+  html[data-theme] .app.app--web .gnh-design .webStage[data-scene="night"] .mafia-night-step__btn:not(:disabled) {
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor;
+  }
+}

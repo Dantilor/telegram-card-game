@@ -9,6 +9,7 @@ import { canOpenDeck } from '../lib/access'
 import { getDeckQuestions } from '../lib/deckQuestions'
 import { defaultUserState, type UserState } from '../data/types'
 import { useLocalState } from '../hooks/useLocalState'
+import { useWebCardState } from '../web-design/useWebCardState'
 import { usePremium } from '../contexts/PremiumContext'
 import { useHoldGameSessionLease } from '../hooks/useHoldGameSessionLease'
 import { isQuestionBeyondFreeLimit, isFavoritesLocked } from '../utils/access'
@@ -111,7 +112,7 @@ export default function Play() {
   const [displayIndex, setDisplayIndex] = useState(0)
   const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle')
   const animationPhaseRef = useRef<TransitionPhase>('idle')
-  const [localState, setLocalState] = useLocalState<UserState>('tcg_state', defaultUserState)
+  const [localState, setLocalState] = (import.meta.env.MODE === 'web' ? useWebCardState : useLocalState)<UserState>('tcg_state', defaultUserState)
   const { isPremium, loading: premiumLoading } = usePremium()
   useHoldGameSessionLease('cards', state.status === 'ready')
   const [premiumOverlayOpen, setPremiumOverlayOpen] = useState(false)

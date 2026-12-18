@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { isWebShell } from '../config/shell'
 import GnhInsideFrame from '../pages/gnh-inside/GnhInsideFrame'
 
+if (import.meta.env.MODE === 'web') void import('./webPartyScenes.css')
+
 const Interior = lazy(() => import('../web-design/Interior'))
 const WebRoomCreateGate = import.meta.env.MODE === 'web' ? lazy(() => import('./WebRoomCreateGate')) : null
 const roomGames = new Set(['/bunker', '/v-teme', '/new-year-mystery', '/last-snowflake'])

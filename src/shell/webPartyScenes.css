@@ -1,0 +1,193 @@
+/* The game owns the phone viewport. Keep the desktop shell and the game's own
+   scroll, dialog and room state intact when the viewport changes. */
+@media (max-width: 850px), (pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
+  html[data-gnh-shell='web']:has(.gnh-inside > .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root)) {
+    background: #080c18 !important;
+    &::before { display: none; }
+    & body, & #root { background: #080c18 !important; }
+  }
+
+  html[data-gnh-shell='web'] #root .app.app--web .gnh-inside:has(> .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root)) {
+    --room-gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --room-top: max(10px, env(safe-area-inset-top));
+    --room-bottom: max(18px, env(safe-area-inset-bottom));
+    --app-inset-top: env(safe-area-inset-top, 0px);
+    --web-bottom-nav-clear: 0px;
+    background: #080c18 !important;
+    padding: 0 !important;
+    scroll-padding-block: var(--room-top) var(--room-bottom);
+
+    & > :is(.app-header, .bottom-nav, .ambient-layer, footer) { display: none !important; }
+    & > .content {
+      box-sizing: border-box;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100%;
+      background: none !important;
+    }
+    & > .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root) {
+      margin: 0;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      min-height: 100svh;
+      border: 0;
+      border-radius: 0;
+    }
+
+    & :is(.ms-nav, .dv-nav, .inf-nav, .sled-nav).game-page {
+      min-height: 0;
+      max-width: none;
+      margin: 0;
+      padding: 0 !important;
+      overflow: visible;
+      background: none;
+    }
+    & :is(.ms-nav, .dv-nav, .inf-nav, .sled-nav) .game-page__top {
+      position: static;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      min-height: 44px;
+      margin: 0 !important;
+      padding: 0;
+    }
+    & .game-page__top .btn.home-btn.game-page__nav-btn {
+      box-sizing: border-box;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      min-width: 44px !important;
+      min-height: 44px !important;
+      margin: 0;
+      padding: 0 13px !important;
+      border: 1px solid #ffffff38;
+      border-radius: 22px;
+      background: #0c101cde;
+      color: #faf8ff;
+      box-shadow: none;
+      font: 650 14px/1.15 Manrope, sans-serif;
+    }
+    & .game-page__top a[aria-label='Домой'] {
+      order: 1;
+      display: inline-flex !important;
+      width: 44px;
+    }
+    & .game-page__top a[aria-label='Домой'] .ui-icon-with-text { gap: 0; font-size: 0; }
+    & .game-page__top .ui-icon-with-text svg { width: 17px; height: 17px; }
+
+    /* Back and sound share a single toolbar over the original poster. */
+    & :is(.mafia-shadows, .doubles) .landing-inner {
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'nav sound' 'title title' 'entry entry';
+      grid-template-rows: auto minmax(min-content, 1fr) auto;
+      align-items: start;
+      gap: 16px 8px;
+      width: min(100%, 560px);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: var(--room-top) var(--room-gutter) var(--room-bottom) !important;
+    }
+    & :is(.mafia-shadows, .doubles) .landing-inner > :is(.ms-nav, .dv-nav) { grid-area: nav; }
+    & :is(.mafia-shadows, .doubles) :is(.top, .landing-top) {
+      grid-area: sound;
+      align-self: start;
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+    & :is(.mafia-shadows, .doubles) :is(.top, .landing-top) > .brand { display: none; }
+    & :is(.mafia-shadows .sound, .doubles .sound-toggle) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      gap: 7px;
+      margin: 0;
+      padding: 0 10px;
+      border: 1px solid #ffffff38;
+      border-radius: 22px;
+      background: #0c101cde;
+      color: #faf8ff;
+    }
+    & :is(.mafia-shadows, .doubles) .game-title {
+      grid-area: title;
+      align-self: end;
+      margin: 0;
+      padding: clamp(7rem, 19svh, 13rem) 0 0;
+      text-align: left;
+      text-shadow: 0 2px 12px #070914;
+    }
+    & :is(.mafia-shadows, .doubles) .game-title h1 {
+      margin: 8px 0 5px;
+      color: #fffaf5;
+      font: 750 clamp(2.15rem, 9.4vw, 3.5rem)/1.04 Unbounded, Manrope, sans-serif;
+      letter-spacing: -.06em;
+    }
+    & :is(.mafia-shadows, .doubles) .game-title p {
+      margin: 10px 0 0;
+      max-width: 42ch;
+      color: #f0edf4;
+      font: 500 .94rem/1.45 Manrope, sans-serif;
+    }
+    & :is(.mafia-shadows .entry, .doubles .entry-card) {
+      grid-area: entry;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: clamp(13px, 3.8vw, 20px);
+      border-radius: 20px;
+    }
+    & :is(.mafia-shadows, .doubles, .infected-game) :is(.tabs, .mode-tabs, .mode-switch) button { min-width: 0; min-height: 44px; }
+    & :is(.mafia-shadows, .doubles, .infected-game) input { max-width: 100%; font-size: 16px; }
+
+    & .infected-game .home-layout { width: min(100%, 560px); padding: var(--room-top) var(--room-gutter) var(--room-bottom) !important; }
+    & .infected-game .home-story { margin: 0; padding: 0; }
+    & .infected-game .entry-panel { min-width: 0; max-width: 100%; }
+    & .infected-game .header-icon { min-width: 44px; min-height: 44px; }
+
+    /* Sled keeps its actionable archive brand and the per-room controls. */
+    & .sled-root .topbar {
+      position: relative;
+      gap: 8px;
+      justify-content: space-between;
+      min-height: calc(var(--room-top) + 52px);
+      padding: var(--room-top) var(--room-gutter) 8px calc(var(--room-gutter) + 52px) !important;
+    }
+    & .sled-root .topbar .brand { min-width: 0; margin: 0; padding: 0; }
+    & .sled-root .topbar-status { min-width: 0; gap: 6px !important; }
+    & .sled-root .sound-control { min-height: 44px !important; }
+    & .sled-root .sled-nav.game-page { position: absolute; top: var(--room-top); left: var(--room-gutter); width: 44px !important; }
+    & .sled-nav .game-page__top .btn.home-btn.game-page__nav-btn { width: 44px; padding: 0 !important; }
+    & .sled-nav .game-page__nav-btn .ui-icon-with-text { gap: 0; font-size: 0; }
+    & .sled-root:has(.intro-screen) .header-join { display: none; }
+    & .sled-root .screen-pad { padding-inline: var(--room-gutter); }
+    & .sled-root .intro-copy h1 { font-weight: 750; line-height: 1.12; }
+    @media (max-width: 380px) {
+      & .sled-root:not(:has(.intro-screen)) .topbar .brand > span:not(.brand-mark) { display: none; }
+    }
+
+    & :is(button, a, input):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gnh-inside > .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root) { animation: web-room-arrive 180ms ease-out; }
+    @keyframes web-room-arrive { from { opacity: .7; } to { opacity: 1; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gnh-inside > .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root),
+    .gnh-inside > .content > :is(.mafia-shadows, .doubles, .infected-game, .sled-root) :is(.hero, .radar-sweep, .landing-shade, .orbits) { animation: none !important; }
+  }
+}

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocalState } from '../hooks/useLocalState'
+import { useWebCardState } from '../web-design/useWebCardState'
 import { useBack } from '../hooks/useBack'
 import { useTheme } from '../hooks/useTheme'
 import { usePremium } from '../contexts/PremiumContext'
@@ -23,9 +24,11 @@ import iconSunsetChevron from '../assets/icons/gnh-sunset-pro/sunset-chevron-rig
 import iconCalmChevron from '../assets/icons/gnh-calm-pro/calm-chevron-right-pro.svg'
 import PremiumOverlay from '../components/PremiumOverlay'
 import { isWebShell } from '../config/shell'
+import SavedLibraryNav from '../web-design/SavedLibraryNav'
 import './Favorites.css'
 
-const SavedQuestions = lazy(() => import('../web-design/SavedQuestions'))
+const SavedQuestions = lazy(() => import.meta.env.MODE === 'web'
+  ? import('../web-design/SavedLibrary') : import('../web-design/SavedQuestions'))
 
 const STAR_BY_THEME = {
   'neon-dark': iconFavoriteStar,
@@ -78,7 +81,7 @@ function Favorites() {
   const accessUnavailable = isWebShell() && (authError || authError401 || serverError503)
   const showPaywall = favoritesLocked && !waitingForAccess && !accessUnavailable
   const [premiumOverlayOpen, setPremiumOverlayOpen] = useState(false)
-  const [state, setState] = useLocalState<UserState>('tcg_state', defaultUserState)
+  const [state, setState] = (import.meta.env.MODE === 'web' ? useWebCardState : useLocalState)<UserState>('tcg_state', defaultUserState)
   const [search, setSearch] = useState('')
 
   useEffect(() => {
@@ -150,7 +153,8 @@ function Favorites() {
   }
 
   if (isWebShell()) return <div className="deck-select-page">
-    <div className="deck-select-page__top"><HomeButton/><BackButton onClick={handleBack} className="deck-select-page__back"/></div>
+    {import.meta.env.MODE === 'web' ? <SavedLibraryNav /> :
+      <div className="deck-select-page__top"><HomeButton/><BackButton onClick={handleBack} className="deck-select-page__back"/></div>}
     {favoritesLocked && waitingForAccess && <p className="ws-saved-status" role="status">Проверяем доступ…</p>}
     {favoritesLocked && accessUnavailable && !waitingForAccess && <div className="ws-saved"><div className="ws-saved-empty">
       <p role="alert">Не удалось проверить доступ к избранному.</p><button onClick={refetch}>Повторить проверку</button>

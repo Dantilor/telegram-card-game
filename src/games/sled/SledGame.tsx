@@ -158,7 +158,9 @@ function publicAbilityText(effect: string) {
 function resetPageScroll() {
   if (typeof window === "undefined") return;
   const moveToTop = () => {
-    const appScroll = document.querySelector(".app") as HTMLElement | null;
+    const appScroll = document.querySelector<HTMLElement>(
+      import.meta.env.MODE === "web" ? ".app.app--web > .gnh-inside" : ".app"
+    );
     if (appScroll) appScroll.scrollTop = 0;
   };
 

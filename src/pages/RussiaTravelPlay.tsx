@@ -58,6 +58,7 @@ export default function RussiaTravelPlay() {
   const checkingAccess = isWebShell() && locked && (loading || authError)
   useHoldGameSessionLease('russia-travel', Boolean(deck) && !locked)
 
+  const [telegramOfferOpen, setTelegramOfferOpen] = useState(false)
   const [progressMap, setProgressMap] = useState<DeckProgressMap>(() => loadDeckProgressMap())
   const [currentCard, setCurrentCard] = useState<RussiaTravelCard | null>(null)
   const [revealAnswer, setRevealAnswer] = useState(false)
@@ -77,7 +78,11 @@ export default function RussiaTravelPlay() {
   }, [])
 
   useEffect(() => {
-    if (!deck || !cards.length || locked) return
+    if (!deck || !cards.length) return
+    if (locked) {
+      if (!isWebShell()) setTelegramOfferOpen(true)
+      return
+    }
 
     const map = loadDeckProgressMap()
     let deckProgress = getDeckProgress(map, deck.id, cards.length)
@@ -208,7 +213,7 @@ export default function RussiaTravelPlay() {
       {checkingAccess ? <div className="rt-play__empty rt-travel-card" role="status">
         <p>{loading ? 'Проверяем доступ…' : 'Не удалось проверить Premium.'}</p>
         {!loading && <button type="button" className="game-page__cta" onClick={() => void refreshPremium()}>Повторить проверку</button>}
-      </div> : locked ? null : deckComplete && !currentCard ? (
+      </div> : isWebShell() && locked ? null : deckComplete && !currentCard ? (
         <div className="rt-play__complete rt-travel-card">
           <span className="rt-play__complete-icon" aria-hidden>{isWebShell() ? <ActionGlyph icon={Backpack} size={44} tone="pine"/> : '🎒'}</span>
           <h2 className="rt-play__complete-title">Маршрут пройден!</h2>
@@ -329,8 +334,9 @@ export default function RussiaTravelPlay() {
       ) : null}
 
       <PremiumOverlay
-        isOpen={locked && !checkingAccess}
+        isOpen={telegramOfferOpen || (locked && !checkingAccess)}
         onClose={() => {
+          setTelegramOfferOpen(false)
           if (locked) navigate('/russia-travel')
         }}
       />

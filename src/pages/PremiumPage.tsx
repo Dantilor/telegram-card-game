@@ -10,7 +10,8 @@ import { StatePanel, StateBack } from '../web-design/WebStates'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import PremiumOverlay from '../components/PremiumOverlay'
-import PaymentReturnBanner from '../components/PaymentReturnBanner'
+import TelegramPaymentReturnBanner from '../components/PaymentReturnBanner'
+import WebPaymentReturnBanner from '../web-design/WebPaymentReturnBanner'
 import { usePaymentReturn } from '../hooks/usePaymentReturn'
 import WebPremiumExperience from './WebPremiumExperience'
 import '../styles/GamePageShell.css'
@@ -26,6 +27,7 @@ function PremiumPage() {
   // WEB return_url from YooKassa: confirm the stored order on the server, then force /api/me.
   // Never treats the return alone as paid; see usePaymentReturn / paymentReturnFlow.
   const { phase: paymentPhase, retry: retryPaymentCheck } = usePaymentReturn(refreshPremium)
+  const PaymentReturnBanner = isWebShell() ? WebPaymentReturnBanner : TelegramPaymentReturnBanner
   const paymentBanner = (
     <PaymentReturnBanner
       phase={paymentPhase}

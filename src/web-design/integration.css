@@ -47,11 +47,6 @@
 .gnh-design .webPlayers { display:flex; gap:8px; justify-content:center; margin: 20px auto; }
 .gnh-design .profile-page__header, .gnh-design .favorites-page__top { margin-block: 0 14px; }
 .gnh-design .comic-reader__page-img { object-fit: contain; }
-body:has(.app--web .gnh-design) .premium-checkout__head {
-  background: #f0e2ff url('./art/premium-host.webp') right center / auto 100% no-repeat;
-  padding: 16px 31% 16px 16px; border-radius: 16px;
-}
-body:has(.app--web .gnh-design) .premium-checkout__head :is(h2,p) { color: #291945; }
 @media (max-width: 760px) {
   .gnh-design .gnh-experience .gnh-main { width: calc(100% - 24px) !important; }
   .gnh-design .nightPanel { padding-inline: 14px; }

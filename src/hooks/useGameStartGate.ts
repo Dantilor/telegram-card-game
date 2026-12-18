@@ -23,13 +23,18 @@ export function useGameStartGate(gameId: string, ctaBaseClass = 'game-page__cta'
   const gatedStart = useCallback(
     (onStart: () => void) => {
       hapticSelection()
-      if (busy.current) return
+      const web = isWebShell()
+      if (!web && startLocked) {
+        setPremiumOverlayOpen(true)
+        return
+      }
+      if (web ? busy.current : sessionBusy) return
       busy.current = true
       setSessionBusy(true)
       void (async () => {
         try {
           let locked = startLocked
-          if (isWebShell() && locked && (loading || authError)) {
+          if (web && locked && (loading || authError)) {
             const status = await refreshPremium()
             if (!mounted.current) return
             if (!status) {
@@ -39,8 +44,7 @@ export function useGameStartGate(gameId: string, ctaBaseClass = 'game-page__cta'
             locked = isGameLocked(gameId, status.isPremium)
           }
           if (locked) {
-            if (isWebShell()) navigate('/premium?focus=plans')
-            else setPremiumOverlayOpen(true)
+            navigate('/premium?focus=plans')
             return
           }
           const lease = await acquireGameSessionLease(gameId)
@@ -48,14 +52,14 @@ export function useGameStartGate(gameId: string, ctaBaseClass = 'game-page__cta'
             notifyGameSessionLimitReached()
             return
           }
-          if (mounted.current) onStart()
+          if (!web || mounted.current) onStart()
         } finally {
           busy.current = false
           if (mounted.current) setSessionBusy(false)
         }
       })()
     },
-    [startLocked, loading, authError, refreshPremium, gameId, navigate],
+    [startLocked, sessionBusy, loading, authError, refreshPremium, gameId, navigate],
   )
 
   const startCtaClassName = startLocked

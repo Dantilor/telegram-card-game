@@ -670,17 +670,13 @@ export default function PremiumOverlay({
     )
   }
 
-  const offerBlock = (
-    <div className={`premium-offer${checkoutOnly ? ' premium-offer--checkout' : ''}`}>
-      {!checkoutOnly && selectedPlan && (
-        <p className="premium-offer__summary">
-          {selectedPlan.title}: {selectedPlan.priceRub} ₽, {formatPlanPeriod(selectedPlan.durationDays)}. Автопродления нет.
-        </p>
-      )}
-      {checkoutOnly ? <CatalogNotice plans={plansResource} offer={offerResource} /> : null}
+  const webCheckout = checkoutOnly && isWebShell()
+  const offerLink = (
       <button type="button" className="premium-overlay__legal-link" onClick={() => { haptic('light'); legal.openDocument('offer') }}>
         Публичная оферта
       </button>
+  )
+  const offerCheck = (
       <label className={`legal-choice__check${checkoutOnly ? ' legal-choice__check--gnh' : ''}`}>
         <input
           type="checkbox"
@@ -697,6 +693,16 @@ export default function PremiumOverlay({
           {offerStatementText(offerDocument, offerResource.status) ?? 'Текст оферты ещё не загружен'}
         </span>
       </label>
+  )
+  const offerBlock = (
+    <div className={`premium-offer${checkoutOnly ? ' premium-offer--checkout' : ''}`}>
+      {!checkoutOnly && selectedPlan && (
+        <p className="premium-offer__summary">
+          {selectedPlan.title}: {selectedPlan.priceRub} ₽, {formatPlanPeriod(selectedPlan.durationDays)}. Автопродления нет.
+        </p>
+      )}
+      {checkoutOnly ? <CatalogNotice plans={plansResource} offer={offerResource} /> : null}
+      {!webCheckout && <>{offerLink}{offerCheck}</>}
       <label className="premium-offer__field">
         <span>Email для кассового чека</span>
         <input
@@ -718,8 +724,8 @@ export default function PremiumOverlay({
       ) : null}
       {isWebShell() && !accountVerified ? (
         <p className="premium-offer__hint">
-          После оплаты этот email автоматически сохранится в вашем профиле вместе с покупкой.
-          Premium откроется сразу, без регистрации.
+          {webCheckout ? 'После оплаты почта и покупка сохранятся в профиле. Premium откроется сразу.' :
+            'После оплаты этот email автоматически сохранится в вашем профиле вместе с покупкой. Premium откроется сразу, без регистрации.'}
         </p>
       ) : null}
       {isWebShell() && accountVerified && !receiptMatchesVerified ? (
@@ -727,11 +733,13 @@ export default function PremiumOverlay({
           Email для чека можно изменить. Подтверждённый email входа при этом не меняется.
         </p>
       ) : null}
+      {webCheckout && offerCheck}
       <p className="premium-overlay__legal">
+        {webCheckout && offerLink}
         <button type="button" className="premium-overlay__legal-link" onClick={() => { haptic('light'); legal.openDocument('privacy') }}>
           Политика конфиденциальности
         </button>
-        {' · '}
+        {webCheckout ? ' ' : ' · '}
         <button type="button" className="premium-overlay__legal-link" onClick={() => { haptic('light'); legal.openDocument('agreement') }}>
           Пользовательское соглашение
         </button>
@@ -786,14 +794,10 @@ export default function PremiumOverlay({
 
   const cardContent = checkoutOnly ? (
     <div
-      className="premium-overlay__card premium-overlay__card--checkout-only premium-checkout"
+      className={'premium-overlay__card premium-overlay__card--checkout-only premium-checkout' + (webCheckout ? ' webPassCheckout' : '')}
       data-testid="premium-checkout"
       onClick={asPage ? undefined : (e: React.MouseEvent) => e.stopPropagation()}
     >
-      {isWebShell() && <aside className="webCheckoutPoster" aria-hidden="true">
-        <div>Один Premium <em>на всю компанию</em></div>
-        <p>Покупка одна на всех.<br/>Гости играют по коду бесплатно.</p>
-      </aside>}
       <div className="premium-checkout__top">
         <button type="button" className="premium-checkout__home" onClick={goHome}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -811,20 +815,20 @@ export default function PremiumOverlay({
             }}
             aria-label="Закрыть"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {webCheckout ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
+            </svg> : <img src={iconCloseX} alt="" className="premium-overlay__close-icon" decoding="async" />}
           </button>
         )}
       </div>
       {/* Single scroll owner: plan + offer + email. CTAs stay in a fixed footer below. */}
       <div className="premium-checkout__scroll" data-testid="premium-checkout-scroll">
         <header className="premium-checkout__head">
-          <p className="premium-checkout__eyebrow">GAMENIGHT HOST</p>
+          {!webCheckout && <p className="premium-checkout__eyebrow">GAMENIGHT HOST</p>}
           <h2 id="premium-overlay-title" className="premium-checkout__title">
             Оформление Premium
           </h2>
-          <p className="premium-checkout__lead">Один Premium — играет вся компания</p>
+          {!webCheckout && <p className="premium-checkout__lead">Один Premium — играет вся компания</p>}
         </header>
         {success && <p className="premium-overlay__success">Premium активирован</p>}
         {error && <p className="premium-overlay__error" role="alert">{error}</p>}
@@ -832,6 +836,7 @@ export default function PremiumOverlay({
         <div className="premium-checkout__body">
           {selectedPlan && checkoutCopy ? (
             <article className="premium-checkout__plan" aria-label="Выбранный тариф">
+              {webCheckout && <span className="passSignature" aria-hidden="true">GameNight Host</span>}
               <h3 className="premium-checkout__plan-title">{checkoutCopy.title}</h3>
               <p className="premium-checkout__plan-sub">{checkoutCopy.subtitle}</p>
               <p className="premium-checkout__plan-price">

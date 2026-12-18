@@ -42,23 +42,6 @@ html[data-theme] .app.app--web .gnh-design .gnh-experience .gnh-footer span { co
 .gnh-design .gnh-experience .gnh-footer { gap: 8px 18px; flex-wrap: wrap; font-size: 13px; }
 
 .gnh-design .webStage[data-stage="card"] .ws-aside { gap: 12px; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout.premium-overlay__card--checkout-only.premium-overlay__card {
-  color: var(--gn-ink); background: var(--gn-paper); border: 1px solid var(--gn-line); font-family: var(--gn-body);
-}
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout :is(.premium-checkout__top,.premium-overlay__dock--checkout) { background: var(--gn-paper) !important; border-color: var(--gn-line); }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-checkout__body { background: #f7f1ff; border: 1px solid var(--gn-line); box-shadow: none; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout :is(.premium-checkout__top button,.premium-checkout__change,.premium-overlay__btn--restore) { background: #f4edfc; color: #4a3363; border-color: var(--gn-line); }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout :is(h2,h3,p,label,span,.premium-offer__field,.premium-overlay__legal,.premium-offer__hint) { color: var(--gn-ink); -webkit-text-fill-color: currentColor; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer--checkout .premium-overlay__legal-link { color: var(--gn-accent); -webkit-text-fill-color: currentColor; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .legal-choice__check--gnh { border-color: var(--gn-line); background: white; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .legal-choice__check--gnh input { background: white; border-color: #9c80bb; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .legal-choice__check--gnh input:checked { background: #e5d4fb; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__field input { background: white; border-color: #a88dbc; color: var(--gn-ink); }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__field input::placeholder { color: #796a84; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-overlay__dock--checkout .premium-overlay__btn--buy { background: var(--gn-accent); color: white; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-overlay__btn--buy span { color: white; }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__error { color: #962851; }
-
 .gnh-design .gnh-experience .webWheel { width: min(calc(100% - 32px),1040px); margin: clamp(12px,3vw,32px) auto; color: var(--gn-ink); padding: 0; }
 .gnh-design .webWheel .casino { border-radius: 24px; padding: 22px 14px; color: #fffbef; box-shadow: 0 5px #312144, 0 12px 30px #34215329; }
 .app.app--web .gnh-design .webWheel .casino h1 { font: 800 clamp(23px,3vw,32px)/1.1 var(--gn-display); color: #fff7eb; margin: 0; }
@@ -77,25 +60,6 @@ html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__er
 .gnh-design .webWheelFilters .gnh-player-picker :is(b,span) { color: var(--gn-ink); }
 .gnh-design .webWheelBack { display: flex; align-items: center; gap: 8px; margin: 12px auto; color: #593481; font-weight: 750; }
 
-.webCheckoutPoster { display: none; }
-@media (min-width: 800px) {
-  html[data-gnh-shell="web"] .premium-overlay .premium-checkout.premium-overlay__card--checkout-only.premium-overlay__card {
-    width: min(94vw, 1020px); max-width: 1020px; display: grid;
-    grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr);
-    grid-template-rows: auto minmax(0,1fr) auto; align-items: stretch;
-  }
-  .premium-checkout .webCheckoutPoster {
-    display: flex; flex-direction: column; justify-content: space-between; grid-area: 1/1/4/2;
-    padding: clamp(24px,3vw,42px) 22px; text-align: center;
-    background: linear-gradient(0deg,#0c102ae8,transparent 30%,transparent 68%,#13112fdd), url('./art/premium-host.webp') center / cover;
-  }
-  .webCheckoutPoster > div { color: white; font: 800 clamp(23px,3.2vw,38px)/1.2 var(--gn-display); }
-  .webCheckoutPoster em { display: block; color: #ffe4a8; font: 700 clamp(24px,3vw,36px)/1.2 Caveat,cursive; }
-  html[data-gnh-shell="web"] .premium-overlay .premium-checkout .webCheckoutPoster p { color: #fff6e3; font-weight: 650; }
-  .premium-checkout :is(.premium-checkout__top,.premium-checkout__scroll,.premium-overlay__dock) { grid-column: 2; }
-  body:has(.app--web .gnh-design) .premium-checkout__head { background: transparent; padding: 8px 0 16px; }
-}
-
 html[data-theme] .app.app--web .gnh-design .gnh-experience .webWheel {
   width: min(calc(100% - 32px),1040px) !important; padding-bottom: 0;
 }
@@ -104,10 +68,6 @@ html[data-theme] .app.app--web .gnh-design .webWheel .won :is(span,strong,small)
 html[data-theme] .app.app--web .gnh-design .gnh-experience .nightPanel .nightInk {
   color: #7623c8 !important; -webkit-text-fill-color: #7623c8; background: none;
 }
-html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-offer__field input::placeholder {
-  color: #706276; -webkit-text-fill-color: #706276; opacity: 1;
-}
-html[data-gnh-shell="web"] .webCheckoutPoster em { font-family: NightScript, cursive; }
 .gnh-design footer.webInteriorFooter { margin-top: 0; display: flex; padding-block: 18px 26px; align-items: center; gap: 20px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); }
 .gnh-design .webInteriorFooter span { margin-right: auto; font-weight: 750; }
 .gnh-design .webInteriorFooter a { display: inline-flex; min-height: 44px; align-items: center; color: #513367; }
@@ -154,13 +114,6 @@ html[data-gnh-shell="web"]:has(.gnh-design) .gnh-session-limit__desc { color: va
 html[data-gnh-shell="web"]:has(.gnh-design) .gnh-session-limit__btn { border-radius: 13px; background: #f2eafb; color: var(--gn-ink); border: 1px solid var(--gn-line); }
 html[data-gnh-shell="web"]:has(.gnh-design) .gnh-session-limit__btn--primary { background: var(--gn-accent); color: white; }
 html[data-theme] .app.app--web .gnh-design .webWheelFilters { --gnh-text: var(--gn-ink); color: var(--gn-ink); }
-@media (max-width: 799px) {
-  body:has(.app--web .gnh-design) .premium-checkout__head {
-    background: linear-gradient(90deg,#23162e 0%,#23162efa 40%,#23162e54 70%,transparent), url('./art/premium-host.webp') right 40% / cover;
-  }
-  html[data-gnh-shell="web"] .premium-overlay .premium-checkout .premium-checkout__head :is(h2,p) { color: #fff7ec; }
-}
-
 /* Price per guest is an estimate. Keep the amount charged to the host beside it. */
 .gnh-design .nightPanel .gnh-company-cost {
   display: grid;

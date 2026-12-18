@@ -53,6 +53,19 @@ export const APP_ROUTE_PREFIXES = [
   '/legal',
 ] as const
 
+// The build tool also reads this module in Node, outside Vite's browser runtime.
+declare const __GNH_SHELL__: string | undefined
+
+// These games keep room codes in the query and deck navigation in the hash.
+// Only their actual entry paths should resolve to the private app shell.
+const EXACT_APP_ROUTES: readonly string[] = [
+  '/evening-under-the-tree',
+  '/new-year-mystery',
+  '/last-snowflake',
+  '/year-review',
+  '/year-review/play',
+]
+
 /**
  * Crawl-blocked paths: API and one-time token flows only.
  * Account/game screens stay crawlable so robots can see their noindex.
@@ -68,6 +81,7 @@ export type SeoManifest = {
   pages: Record<string, string>
   appShell: string
   notFound: string
+  appRoutes: string[]
   appRoutePrefixes: string[]
 }
 
@@ -94,6 +108,8 @@ export function prerenderFileForPath(path: string): string {
 }
 
 export function isAppRoutePath(pathname: string): boolean {
+  const isMini = typeof __GNH_SHELL__ === 'string' && __GNH_SHELL__ === 'telegram'
+  if (!isMini && EXACT_APP_ROUTES.includes(pathname.replace(/\/+$/, ''))) return true
   return APP_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }
 
@@ -391,6 +407,7 @@ export function buildSeoManifest(): SeoManifest {
     pages,
     appShell: `${SEO_PRERENDER_DIR}/app.html`,
     notFound: `${SEO_PRERENDER_DIR}/404.html`,
+    appRoutes: [...EXACT_APP_ROUTES],
     appRoutePrefixes: [...APP_ROUTE_PREFIXES],
   }
 }

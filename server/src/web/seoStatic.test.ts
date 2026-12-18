@@ -15,6 +15,7 @@ const manifest: WebSeoManifest = {
   },
   appShell: '_seo/app.html',
   notFound: '_seo/404.html',
+  appRoutes: ['/new-year-mystery', '/year-review', '/year-review/play'],
   appRoutePrefixes: ['/profile', '/mafia', '/mafia-shadows', '/premium', '/recover', '/login', '/link-web'],
 }
 
@@ -35,9 +36,24 @@ test('app routes keep the SPA shell (200) but are noindex', () => {
 })
 
 test('unknown paths return the 404 page with HTTP 404', () => {
-  for (const p of ['/nope', '/discover/unknown', '/mafiaxyz', '/games/extra', '/_seo/manifest.json']) {
+  for (const p of ['/nope', '/discover/unknown', '/mafiaxyz', '/games/extra', '/_seo/manifest.json', '/year-review/never-existed', '/new-year-mystery/missing.png']) {
     assert.deepEqual(resolveWebHtml(manifest, p), { kind: 'file', file: '_seo/404.html', status: 404, noindex: true })
   }
+})
+
+test('seasonal entries and room invites get the shell, including trailing slashes', () => {
+  for (const p of ['/new-year-mystery', '/new-year-mystery/', '/year-review/play']) {
+    assert.deepEqual(resolveWebHtml(manifest, p, '?room=A1B2C3'), {
+      kind: 'file', file: '_seo/app.html', status: 200, noindex: true,
+    })
+  }
+})
+
+test('previous WEB manifests still use their route prefixes', () => {
+  const { appRoutes: _exactRoutes, ...previous } = manifest
+  assert.deepEqual(resolveWebHtml(previous, '/mafia/night'), {
+    kind: 'file', file: '_seo/app.html', status: 200, noindex: true,
+  })
 })
 
 test('trailing slash and /index.html redirect to the canonical path, keeping the query', () => {

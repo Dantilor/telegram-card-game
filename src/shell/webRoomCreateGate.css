@@ -1,0 +1,26 @@
+.web-room-gate__dialog {
+  margin: auto;
+  width: min(26rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #d5c6ef;
+  border-radius: 1.5rem;
+  background: #fcfaff;
+  color: #281a42;
+  box-shadow: 0 16px 64px #2517353b;
+}
+.web-room-gate__dialog::backdrop { background: #23163785; }
+.web-room-gate__dialog h2 { margin: 0; font-size: 1.35rem; }
+.web-room-gate__dialog p { margin: .65rem 0 1.25rem; }
+.web-room-gate__actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.web-room-gate__actions button {
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid #c5b0e1;
+  border-radius: .75rem;
+  background: #f1eafb;
+  color: #32204c;
+  font: inherit;
+  cursor: pointer;
+}
+.web-room-gate__actions button:not(:last-child) { background: #6527ce; color: white; }

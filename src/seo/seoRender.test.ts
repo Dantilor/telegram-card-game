@@ -202,6 +202,18 @@ describe('server manifest and routing data', () => {
     }
   })
 
+  it('uses the same exact seasonal entries for the client and the Express manifest', () => {
+    const entries = [
+      '/evening-under-the-tree', '/year-review', '/year-review/play', '/new-year-mystery', '/last-snowflake',
+    ]
+    expect(buildSeoManifest().appRoutes).toEqual(expect.arrayContaining(entries))
+    for (const path of entries) {
+      expect(isAppRoutePath(path)).toBe(true)
+      expect(isAppRoutePath(`${path}/`)).toBe(true)
+      expect(isAppRoutePath(`${path}/missing`)).toBe(false)
+    }
+  })
+
   it('keeps the WEB footer links in sync with the landing pages', () => {
     const footer = fs.readFileSync(path.join(root, 'src', 'components', 'web', 'WebSiteFooter.tsx'), 'utf8')
     for (const page of LANDING_PAGES) expect(footer).toContain(`to: '${page.path}'`)

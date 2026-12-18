@@ -1,4 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import legacy from '@vitejs/plugin-legacy'
 import { SEO_PAGES } from './src/seo/seoContent'
@@ -18,6 +20,37 @@ import {
 } from './src/seo/seoRender'
 
 const apiProxy = 'http://127.0.0.1:3001'
+
+// Keep relative artwork URLs beside the original sheets. The web loader requests
+// optional fonts separately so an unavailable font server cannot block the lobby.
+function webEveningStyles(): Plugin {
+  const styles = new Map<string, string>(
+    ['gnh-new-year-mystery', 'last-snowflake'].map((game) => {
+      const directory = `evening-under-the-tree/${game}`
+      return [`/${directory}/style.web.css`, `${directory}/style.css`] as const
+    }),
+  )
+  let publicDir: string
+  const readStyle = (file: string) => readFileSync(resolve(publicDir, file), 'utf8')
+    .replace(/^@import\s+url\("https:\/\/fonts\.googleapis\.com\/[^"]+"\);\s*/gm, '')
+  return {
+    name: 'gnh-web-evening-styles',
+    configResolved(config) { publicDir = config.publicDir },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const file = styles.get((request.url ?? '').split('?')[0])
+        if (!file) return next()
+        response.setHeader('Content-Type', 'text/css; charset=utf-8')
+        response.end(readStyle(file))
+      })
+    },
+    generateBundle() {
+      for (const [url, file] of styles) {
+        this.emitFile({ type: 'asset', fileName: url.slice(1), source: readStyle(file) })
+      }
+    },
+  }
+}
 
 /**
  * WEB-only static SEO output: prerendered public pages, noindex app shell, 404 page,
@@ -96,7 +129,7 @@ export default defineConfig(({ mode }) => {
             .replace('</head>', `${tags}\n  </head>`)
         },
       },
-      ...(isWeb ? [webSeoPrerender()] : []),
+      ...(isWeb ? [webEveningStyles(), webSeoPrerender()] : []),
     ],
     build: {
       target: 'es2018',

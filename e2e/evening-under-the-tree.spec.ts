@@ -35,10 +35,8 @@ test.describe('Evening under the tree — WEB', () => {
     expect(login.ok()).toBeTruthy()
     await dismissLegalSheet(page)
     await page.goto(`${BASE_URL}/games`)
-    await expect(page.getByRole('heading', { name: 'Вечер под ёлкой' }).or(page.getByText('Вечер под ёлкой').first())).toBeVisible({
-      timeout: 20_000,
-    })
-    await page.getByRole('link', { name: /Вечер под ёлкой/i }).first().click()
+    await page.locator('[data-game-id="evening-under-the-tree"]').getByRole('button', { name: /Вечер под ёлкой/i }).click()
+    await page.getByRole('dialog', { name: 'Вечер под ёлкой' }).getByRole('button', { name: 'Играть' }).click()
     await expect(page).toHaveURL(/evening-under-the-tree/)
     await expect(page.locator('.evening-collection')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('link', { name: /Кто украл Новый год/ })).toBeVisible()
@@ -138,14 +136,11 @@ test.describe('Evening under the tree — WEB', () => {
     await page.goto(`${BASE_URL}/new-year-mystery`)
     const later = page.getByRole('button', { name: /Позже/i })
     if (await later.isVisible().catch(() => false)) await later.click()
-    await expect(page.locator('.nym, .evening-host')).toBeVisible({ timeout: 25_000 })
-    const createBtn = page.getByRole('button', { name: /Создать|создать комнату|Начать/i }).first()
-    if (await createBtn.isVisible().catch(() => false)) {
-      const nameInput = page.locator('input').first()
-      if (await nameInput.isVisible().catch(() => false)) await nameInput.fill('UIHost')
-      await createBtn.click()
-      await expect(page.getByText(/код|игроки|лобби|комнат/i).first()).toBeVisible({ timeout: 15_000 })
-    }
+    const game = page.locator('.nym')
+    await game.getByRole('button', { name: /^Создать комнату/ }).click()
+    await game.getByLabel('Ваше имя').fill('UIHost')
+    await game.getByRole('button', { name: 'Создать комнату', exact: true }).click()
+    await expect(game.getByRole('heading', { name: /^Комната [A-F0-9]{6}$/ })).toBeVisible()
     await context.close()
   })
 
@@ -173,7 +168,12 @@ test.describe('Evening under the tree — WEB', () => {
     await guestPage.goto(`${BASE_URL}/new-year-mystery?room=${code}`)
     const later = guestPage.getByRole('button', { name: /Позже/i })
     if (await later.isVisible().catch(() => false)) await later.click()
-    await expect(guestPage.locator('.nym, .evening-host')).toBeVisible({ timeout: 25_000 })
+    const game = guestPage.locator('.nym')
+    await expect(game.getByRole('heading', { name: `Комната ${code}` })).toBeVisible()
+    await game.getByLabel('Ваше имя').fill('LifeGuest')
+    await game.getByRole('button', { name: 'Войти в комнату' }).click()
+    await expect(game.getByText('LifeGuest', { exact: true })).toBeVisible()
+    await expect(game.getByRole('listitem').filter({ hasText: 'LifeHost' })).toContainText('Создатель комнаты')
 
     await host.close()
     await guest.close()

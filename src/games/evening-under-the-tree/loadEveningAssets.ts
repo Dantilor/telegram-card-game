@@ -1,3 +1,5 @@
+import { webMysteryStylesheet, webSnowflakeStylesheet } from './eveningStylesheets'
+
 type LoadedBundle = {
   cssHrefs: string[]
   scriptSrcs: string[]
@@ -84,8 +86,10 @@ async function loadBundle(
       }
     }
 
-    // Styles + optional font CSS in parallel; scripts sequential for deps.
-    await Promise.all([...fontJobs, ...css.map((href) => loadCss(href))])
+    // On the web only the local game styles are required before mounting.
+    await Promise.all(import.meta.env.MODE === 'web'
+      ? css.map((href) => loadCss(href))
+      : [...fontJobs, ...css.map((href) => loadCss(href))])
     for (const src of scripts) await loadScript(src)
     return { cssHrefs: css, scriptSrcs: scripts }
   })()
@@ -115,7 +119,7 @@ export function loadYearReviewAssets() {
 export function loadNewYearMysteryAssets() {
   return loadBundle(
     'new-year-mystery',
-    [`${BASE}/gnh-new-year-mystery/style.css?v=bg-arch-2`],
+    [import.meta.env.MODE === 'web' ? webMysteryStylesheet : `${BASE}/gnh-new-year-mystery/style.css?v=bg-arch-2`],
     [`${BASE}/gnh-new-year-mystery/app.js?v=bg-arch-2`],
     {
       images: [`${BASE}/gnh-new-year-mystery/assets/lobby-night.webp`],
@@ -127,7 +131,7 @@ export function loadNewYearMysteryAssets() {
 export function loadLastSnowflakeAssets() {
   return loadBundle(
     'last-snowflake',
-    [`${BASE}/last-snowflake/style.css?v=bg-arch-3`],
+    [import.meta.env.MODE === 'web' ? webSnowflakeStylesheet : `${BASE}/last-snowflake/style.css?v=bg-arch-3`],
     [`${BASE}/last-snowflake/config.js`, `${BASE}/last-snowflake/app.js?v=bg-arch-3`],
     {
       images: [`${BASE}/last-snowflake/winter.webp`],

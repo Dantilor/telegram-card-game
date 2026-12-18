@@ -219,7 +219,8 @@ export function usePremiumStatus(): {
 
   const fetchStatus = useCallback(
     async (bypassCache = false): Promise<PremiumStatusSnapshot | null> => {
-      const initData = (await waitForInitData(3000)) || getInitData()
+      // Browser accounts authenticate with the session cookie on /api/me.
+      const initData = import.meta.env.MODE === 'web' ? '' : (await waitForInitData(3000)) || getInitData()
 
       if (!initData && !isWebShell()) {
         devLog('[TCG] Premium: no initData (open in Telegram)')

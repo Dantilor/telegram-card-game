@@ -14,7 +14,11 @@ const LANDINGS = [
   '/discover/associacii-alias',
 ]
 const PUBLIC_PAGES = ['/', '/games', ...LANDINGS]
-const PRIVATE_PAGES = ['/profile', '/recover', '/login', '/premium?payment=return', '/mafia-shadows?room=123456']
+const PRIVATE_PAGES = [
+  '/profile', '/recover', '/login', '/premium?payment=return', '/mafia-shadows?room=123456',
+  '/evening-under-the-tree', '/year-review', '/year-review/play',
+  '/new-year-mystery?room=A1B2C3', '/last-snowflake?room=A1B2C3',
+]
 
 const local = (url: string) => url.replace(ORIGIN, BASE_URL)
 
@@ -133,7 +137,11 @@ test.describe('SEO: crawlable HTML without JavaScript', () => {
   })
 
   test('unknown URLs return 404 noindex instead of an indexable home page', async ({ request }) => {
-    for (const path of ['/discover/neizvestnaya-stranica', '/no-such-page', '/games/extra']) {
+    for (const path of [
+      '/discover/neizvestnaya-stranica', '/no-such-page', '/games/extra',
+      '/year-review/never-existed', '/new-year-mystery/unknown', '/last-snowflake/missing.webp',
+      '/evening-under-the-tree/missing.webp',
+    ]) {
       const page = await headOf(request, path)
       expect(page.res.status(), path).toBe(404)
       expect(page.res.headers()['x-robots-tag'], path).toBe('noindex')
@@ -150,6 +158,28 @@ test.describe('SEO: crawlable HTML without JavaScript', () => {
 test.describe('SEO: pages in the browser', () => {
   test.beforeEach(async ({ page }) => {
     await quietOverlays(page)
+  })
+
+  test('seasonal room invitations hydrate into the correct guest room', async ({ page }) => {
+    for (const path of ['/new-year-mystery', '/last-snowflake']) {
+      const response = await page.goto(`${BASE_URL}${path}?room=A1B2C3`)
+      expect(response?.status(), path).toBe(200)
+      await expect(page.getByRole('heading', { name: 'Комната A1B2C3' })).toBeVisible()
+      await expect(page.locator('input[name="code"]')).toHaveValue('A1B2C3')
+      await expect(page.getByRole('button', { name: 'Войти в комнату' })).toBeVisible()
+    }
+  })
+
+  test('year-review entry and saved question links survive a cold visit', async ({ page }) => {
+    for (const path of ['/year-review', '/year-review/play']) {
+      const response = await page.goto(`${BASE_URL}${path}?from=invite#/year-review/friends/2`)
+      expect(response?.status(), path).toBe(200)
+      await expect(page.locator('.yr[data-view="friends/2"] [data-question]')).toBeVisible()
+      await expect(page).toHaveURL(`${BASE_URL}${path}?from=invite#/year-review/friends/2`)
+    }
+    const unknown = await page.goto(`${BASE_URL}/year-review/never-existed`)
+    expect(unknown?.status()).toBe(404)
+    await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible()
   })
 
   test('direct landing URL hydrates into the SPA with the same content', async ({ page }) => {

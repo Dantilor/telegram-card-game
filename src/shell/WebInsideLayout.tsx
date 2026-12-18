@@ -4,6 +4,8 @@ import { isWebShell } from '../config/shell'
 import GnhInsideFrame from '../pages/gnh-inside/GnhInsideFrame'
 
 const Interior = lazy(() => import('../web-design/Interior'))
+const WebRoomCreateGate = import.meta.env.MODE === 'web' ? lazy(() => import('./WebRoomCreateGate')) : null
+const roomGames = new Set(['/bunker', '/v-teme', '/new-year-mystery', '/last-snowflake'])
 const designRoutes = new Set([
   'legal', 'premium', 'wheel', 'games', 'game', 'comics', 'decks', 'favorites', 'mode', 'card', 'play', 'profile', 'login',
   'recover', 'email', 'link-web', 'alias', 'activity', 'quiz', 'mafia', 'sabotage', 'truth-dare',
@@ -17,7 +19,9 @@ export default function WebInsideLayout() {
   if (designRoutes.has(pathname.split('/')[1])) return <Suspense fallback={null}><Interior/></Suspense>
   return (
     <GnhInsideFrame>
-      <Outlet />
+      {WebRoomCreateGate && roomGames.has(pathname.replace(/\/$/, ''))
+        ? <WebRoomCreateGate key={pathname}><Outlet /></WebRoomCreateGate>
+        : <Outlet />}
     </GnhInsideFrame>
   )
 }

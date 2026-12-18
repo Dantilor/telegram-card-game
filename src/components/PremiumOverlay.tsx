@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { haptic } from '../utils/telegram'
 import { getTelegramWebApp, ensureInitData } from '../lib/telegram'
 import { isWebShell } from '../config/shell'
+import { manageWebCheckoutFocus } from './web/checkoutFocus'
 import { useLegal } from '../legal/LegalProvider'
 import { classifyReceipt, LegalClientError, submitNewPremiumOrder, userFacingLoadError } from '../legal/client'
 import type { PublicDocument } from '../legal/types'
@@ -362,10 +363,12 @@ export default function PremiumOverlay({
       const handleEsc = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose()
       }
+      const releaseFocus = import.meta.env.VITE_GNH_SHELL === 'web' && checkoutOnly ? manageWebCheckoutFocus(preferredPlanId) : undefined
       document.addEventListener('keydown', handleEsc)
       document.body.style.overflow = 'hidden'
       return () => {
         document.removeEventListener('keydown', handleEsc)
+        releaseFocus?.()
         document.body.style.overflow = ''
       }
     }

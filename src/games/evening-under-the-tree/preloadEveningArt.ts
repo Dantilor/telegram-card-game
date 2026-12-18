@@ -4,6 +4,7 @@
  */
 
 import { preloadImages } from '../../utils/preloadImages'
+import { webMysteryStylesheet, webSnowflakeStylesheet } from './eveningStylesheets'
 
 const ART = '/evening-under-the-tree/catalog/art'
 
@@ -45,12 +46,12 @@ type GameId = 'mystery' | 'snowflake' | 'year'
 
 const BUNDLES: Record<GameId, { css: string[]; scripts: string[]; images: string[] }> = {
   mystery: {
-    css: ['/evening-under-the-tree/gnh-new-year-mystery/style.css?v=bg-arch-2'],
+    css: [import.meta.env.MODE === 'web' ? webMysteryStylesheet : '/evening-under-the-tree/gnh-new-year-mystery/style.css?v=bg-arch-2'],
     scripts: ['/evening-under-the-tree/gnh-new-year-mystery/app.js?v=bg-arch-2'],
     images: [EVENING_SCENE_ART.mystery],
   },
   snowflake: {
-    css: ['/evening-under-the-tree/last-snowflake/style.css?v=bg-arch-3'],
+    css: [import.meta.env.MODE === 'web' ? webSnowflakeStylesheet : '/evening-under-the-tree/last-snowflake/style.css?v=bg-arch-3'],
     scripts: [
       '/evening-under-the-tree/last-snowflake/config.js',
       '/evening-under-the-tree/last-snowflake/app.js?v=bg-arch-3',

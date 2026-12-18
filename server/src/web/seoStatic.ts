@@ -8,6 +8,7 @@ export type WebSeoManifest = {
   pages: Record<string, string>
   appShell: string
   notFound: string
+  appRoutes?: string[]
   appRoutePrefixes: string[]
 }
 
@@ -26,6 +27,7 @@ export function loadWebSeoManifest(webRoot: string): WebSeoManifest | null {
       !parsed.pages ||
       typeof parsed.appShell !== 'string' ||
       typeof parsed.notFound !== 'string' ||
+      (parsed.appRoutes !== undefined && !Array.isArray(parsed.appRoutes)) ||
       !Array.isArray(parsed.appRoutePrefixes)
     ) {
       return null
@@ -39,7 +41,8 @@ export function loadWebSeoManifest(webRoot: string): WebSeoManifest | null {
 }
 
 function isAppRoute(manifest: WebSeoManifest, pathname: string): boolean {
-  return manifest.appRoutePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
+  return Boolean(manifest.appRoutes?.includes(pathname)) ||
+    manifest.appRoutePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }
 
 /**
@@ -66,7 +69,7 @@ export function resolveWebHtml(
     return { kind: 'redirect', location: `${trimmed}${search}` }
   }
 
-  if (isAppRoute(manifest, pathname)) {
+  if (isAppRoute(manifest, trimmed)) {
     return { kind: 'file', file: manifest.appShell, status: 200, noindex: true }
   }
   return { kind: 'file', file: manifest.notFound, status: 404, noindex: true }

@@ -88,7 +88,8 @@ const TruthDareResult = lazy(() => import('./pages/TruthDareResult'))
 const Profile = lazy(() => import('./pages/Profile'))
 const PremiumPage = lazy(() => import('./pages/PremiumPage'))
 const WebPremiumExperience = lazy(() => import('./pages/WebPremiumExperience'))
-const WebPurchaseRecover = lazy(() => import('./pages/WebPurchaseRecover'))
+const WebPurchaseRecover = lazy(() => import.meta.env.VITE_GNH_SHELL === 'web'
+  ? import('./pages/WebPurchaseRecoverWithFocus') : import('./pages/WebPurchaseRecover'))
 const WebEmailConfirm = lazy(() => import('./pages/WebEmailConfirm'))
 const WebTelegramLink = lazy(() => import('./pages/WebTelegramLink'))
 const LegalDocumentPage = lazy(() => import('./pages/LegalDocumentPage'))
@@ -317,7 +318,12 @@ function App() {
         <Route path="/bunker" element={<BunkerLayout />} />
         <Route path="/v-teme" element={<VTemeLayout />} />
         <Route path="/evening-under-the-tree" element={<EveningUnderTheTreeLayout />} />
-        <Route path="/year-review/*" element={<YearReviewLayout />} />
+        {import.meta.env.VITE_GNH_SHELL === 'web' ? (
+          <>
+            <Route path="/year-review" element={<YearReviewLayout />} />
+            <Route path="/year-review/play" element={<YearReviewLayout />} />
+          </>
+        ) : <Route path="/year-review/*" element={<YearReviewLayout />} />}
         <Route path="/new-year-mystery" element={<NewYearMysteryLayout />} />
         <Route path="/last-snowflake" element={<LastSnowflakeLayout />} />
         <Route

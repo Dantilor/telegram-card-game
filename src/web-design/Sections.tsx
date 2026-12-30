@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { usePremium } from '../contexts/PremiumContext'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -55,7 +56,16 @@ export function useSection() {
 }
 export function LibraryTabs({comics = false}) {
   const selected = useSection()
-  return <nav className="libraryBar gnhSections" aria-label="Раздел каталога">
+  // Keep the five links outside the iOS scrolling layer on phones.
+  const [dock, setDock] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)')
+    const sync = () => setDock(mobile.matches ? document.getElementById('catalogDock') : null)
+    sync()
+    mobile.addEventListener('change', sync)
+    return () => mobile.removeEventListener('change', sync)
+  }, [])
+  const tabs = <nav className="libraryBar gnhSections" aria-label="Раздел каталога">
     {sections.map(([key,title,short]) => {
       const current = key === (comics ? 'comics' : selected)
       return <Link key={key} aria-label={title} aria-current={current ? 'page' : undefined}
@@ -66,6 +76,7 @@ export function LibraryTabs({comics = false}) {
       </Link>
     })}
   </nav>
+  return dock ? createPortal(tabs, dock) : tabs
 }
 
 export function Leisure({section, premium}:{section:Benefit;premium:boolean}) {

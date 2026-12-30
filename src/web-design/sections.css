@@ -7,19 +7,19 @@
 .gnh.gnh-design .leisureHost{display:block;min-width:0}
 .gnh.gnh-design:has(.leisureHost.freeze) .pageScroll{overflow-y:hidden}
 @media(max-width:940px){.gnh.gnh-design .gnhSections small{display:none}}
-@media(max-width:760px){
- .gnh.gnh-design :is(.catalog,.library):has(.gnhSections){animation:none;transform:none;opacity:1}
- .gnh.gnh-design .libraryBar.gnhSections{position:absolute;height:60px;z-index:9;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%;margin:0;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:18px 18px 0 0;background:#eee6fc;box-shadow:0 -4px 15px #2710421a;padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px));gap:2px}
+@media(max-width:760px), (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .gnh-design > #catalogDock{min-width:0;z-index:9}
+ .gnh-design > #catalogDock:empty{display:none}
+ .gnh.gnh-design :is(.catalog,.library){animation:none;transform:none;opacity:1}
+ .gnh.gnh-design .libraryBar.gnhSections{min-height:60px;width:100%;margin:0;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:18px 18px 0 0;background:#eee6fc;box-shadow:0 -4px 15px #2710421a;padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px));gap:2px}
  .gnh.gnh-design .gnhSections .fullLabel{display:none}
  .gnh.gnh-design .gnhSections .shortLabel{display:inline}
  .gnh.gnh-design .gnhSections a{flex-direction:column;gap:2px;line-height:1.18;font-size:clamp(10px,2.95vw,12px);min-height:50px;border-radius:12px}
  .gnh.gnh-design .gnhSections a .libraryIcon{width:28px;height:24px}
- .gnh.gnh-design .pageScroll:has(.gnhSections){margin-bottom:60px;padding-bottom:0;scroll-padding-bottom:12px}
  .gnh.gnh-design:has(.gnhSections) .bottom{height:calc(64px + env(safe-area-inset-bottom,0px));min-height:calc(64px + env(safe-area-inset-bottom,0px))}
 }
-@media(max-height:500px) and (max-width:760px){
- .gnh.gnh-design .pageScroll:has(.gnhSections){margin-bottom:44px}
- .gnh.gnh-design .libraryBar.gnhSections{height:44px}
+@media(max-height:500px) and (max-width:760px), (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .gnh.gnh-design .libraryBar.gnhSections{min-height:44px}
  .gnh.gnh-design .libraryBar.gnhSections a{min-height:34px}
  .gnh.gnh-design .gnhSections a .libraryIcon{display:none}
 }

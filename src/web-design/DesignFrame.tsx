@@ -68,6 +68,7 @@ export default function DesignFrame({ children }: { children: ReactNode }) {
         <a href={GNH_OPERATOR.supportUrl} target="_blank" rel="noopener noreferrer">Поддержка</a>
       </footer>}
     </div>
+    <div id="catalogDock" />
     <nav className="bottom" aria-label="Навигация на телефоне">{nav(true)}</nav>
   </div>
 }

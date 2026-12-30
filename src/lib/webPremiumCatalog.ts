@@ -37,6 +37,7 @@ function moodsFor(game: Game): CatalogGame['moods'] {
 }
 
 function minutesFor(game: Game): number {
+  if (game.id === 'ne-po-pravilam') return 55
   if (game.id === 'mafia-shadows') return 40
   if (game.id === 'sled') return 40
   if (game.id === 'mafia') return 45
@@ -140,6 +141,7 @@ export function gameStartPath(gameId: string): string {
     'mafia-shadows': '/mafia-shadows',
     doubles: '/doubles',
     infected: '/infected',
+    'ne-po-pravilam': '/ne-po-pravilam',
     bunker: '/bunker',
     'v-teme': '/v-teme',
     'evening-under-the-tree': '/evening-under-the-tree',

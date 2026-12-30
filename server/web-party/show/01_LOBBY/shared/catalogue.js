@@ -1,0 +1,327 @@
+const TITLES = [
+  {
+    "id": "debut",
+    "name": "Первый эфир",
+    "metric": "games",
+    "goal": 1,
+    "group": "Шоу",
+    "rule": "Заверши первую партию.",
+    "rarity": "common"
+  },
+  {
+    "id": "regular",
+    "name": "Завсегдатай",
+    "metric": "games",
+    "goal": 10,
+    "group": "Шоу",
+    "rule": "Заверши 10 партий.",
+    "rarity": "rare"
+  },
+  {
+    "id": "all",
+    "name": "Всё по плечу",
+    "metric": "unique",
+    "goal": 18,
+    "group": "Шоу",
+    "rule": "Сыграй во все 18 испытаний.",
+    "rarity": "common"
+  },
+  {
+    "id": "winner",
+    "name": "Первая корона",
+    "metric": "wins",
+    "goal": 1,
+    "group": "Шоу",
+    "rule": "Выиграй шоу единолично.",
+    "rarity": "common"
+  },
+  {
+    "id": "legend",
+    "name": "Легенда шоу",
+    "metric": "wins",
+    "goal": 10,
+    "group": "Шоу",
+    "rule": "Выиграй шоу единолично 10 раз.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "return",
+    "name": "Рано списали",
+    "metric": "comeback",
+    "goal": 10,
+    "group": "Финал",
+    "rule": "Выиграй шоу единолично, отыграв отставание в 10 очков или больше. Считается твой лучший камбэк.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "fate",
+    "name": "Любимчик судьбы",
+    "metric": "narrow",
+    "goal": 1,
+    "group": "Финал",
+    "rule": "Выиграй шоу с отрывом ровно в 1 очко от второго места.",
+    "rarity": "epic"
+  },
+  {
+    "id": "risk",
+    "name": "Пан или пропал",
+    "metric": "single",
+    "goal": 5,
+    "group": "Финал",
+    "rule": "Пять раз успешно сыграй «Ва-банк».",
+    "rarity": "epic"
+  },
+  {
+    "id": "ambition",
+    "name": "Двойная корона",
+    "metric": "double",
+    "goal": 3,
+    "group": "Финал",
+    "rule": "Трижды выиграй ставку «Безумие амбиций».",
+    "rarity": "epic"
+  },
+  {
+    "id": "perfect",
+    "name": "Все козыри",
+    "metric": "final_best",
+    "goal": 24,
+    "group": "Финал",
+    "rule": "Набери 24 очка за один финал.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "sabotage",
+    "name": "Король саботажа",
+    "metric": "hits",
+    "goal": 10,
+    "group": "Магазин",
+    "rule": "10 раз обойди цель своего саботажа по очкам в том же испытании. Блокировки, возвраты и неактивные цели не считаются.",
+    "rarity": "epic"
+  },
+  {
+    "id": "shield",
+    "name": "Как за стеной",
+    "metric": "blocks",
+    "goal": 5,
+    "group": "Магазин",
+    "rule": "Пять раз отрази саботаж купленной защитой.",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_01",
+    "name": "Антикризисный директор",
+    "metric": "trial_01",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 8 очков в испытании «Кризисный штаб».",
+    "trial": 1,
+    "minimum": 8,
+    "trial_name": "Кризисный штаб",
+    "rarity": "common"
+  },
+  {
+    "id": "trial_02",
+    "name": "Молоток на миллион",
+    "metric": "trial_02",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 10 очков в испытании «Теневой аукцион».",
+    "trial": 2,
+    "minimum": 10,
+    "trial_name": "Теневой аукцион",
+    "rarity": "common"
+  },
+  {
+    "id": "trial_03",
+    "name": "Алиби на ходу",
+    "metric": "trial_03",
+    "goal": 2,
+    "group": "Испытания",
+    "rule": "Дважды набери не менее 10 очков в испытании «Выкручивайся!».",
+    "trial": 3,
+    "minimum": 10,
+    "trial_name": "Выкручивайся!",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_04",
+    "name": "Дело раскрыто",
+    "metric": "trial_04",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 9 очков в испытании «Закрытое досье».",
+    "trial": 4,
+    "minimum": 9,
+    "trial_name": "Закрытое досье",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_05",
+    "name": "Читаю мысли",
+    "metric": "trial_05",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 12 очков в испытании «Чужая логика».",
+    "trial": 5,
+    "minimum": 12,
+    "trial_name": "Чужая логика",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_06",
+    "name": "Алмазный глаз",
+    "metric": "trial_06",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 8 очков в испытании «Территория риска».",
+    "trial": 6,
+    "minimum": 8,
+    "trial_name": "Территория риска",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_07",
+    "name": "Хозяин ядра",
+    "metric": "trial_07",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 9 очков в испытании «Перехват управления».",
+    "trial": 7,
+    "minimum": 9,
+    "trial_name": "Перехват управления",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_08",
+    "name": "Мастер переговоров",
+    "metric": "trial_08",
+    "goal": 3,
+    "group": "Испытания",
+    "rule": "Трижды набери не менее 8 очков в испытании «Цена обещания».",
+    "trial": 8,
+    "minimum": 8,
+    "trial_name": "Цена обещания",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_09",
+    "name": "Человек без следа",
+    "metric": "trial_09",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 12 очков в испытании «Под прикрытием».",
+    "trial": 9,
+    "minimum": 12,
+    "trial_name": "Под прикрытием",
+    "rarity": "common"
+  },
+  {
+    "id": "trial_10",
+    "name": "Слово за слово",
+    "metric": "trial_10",
+    "goal": 2,
+    "group": "Испытания",
+    "rule": "Дважды набери не менее 8 очков в испытании «Провокатор».",
+    "trial": 10,
+    "minimum": 8,
+    "trial_name": "Провокатор",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_11",
+    "name": "Магнит для инвестиций",
+    "metric": "trial_11",
+    "goal": 2,
+    "group": "Испытания",
+    "rule": "Дважды набери не менее 12 очков в испытании «Гениально. Бесполезно.».",
+    "trial": 11,
+    "minimum": 12,
+    "trial_name": "Гениально. Бесполезно.",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_12",
+    "name": "Главный редактор",
+    "metric": "trial_12",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 9 очков в испытании «Бред с печатью».",
+    "trial": 12,
+    "minimum": 9,
+    "trial_name": "Бред с печатью",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_13",
+    "name": "Железные нервы",
+    "metric": "trial_13",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 9 очков в испытании «Красная кнопка».",
+    "trial": 13,
+    "minimum": 9,
+    "trial_name": "Красная кнопка",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_14",
+    "name": "Золотая отмычка",
+    "metric": "trial_14",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 8 очков в испытании «Запретный ход».",
+    "trial": 14,
+    "minimum": 8,
+    "trial_name": "Запретный ход",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_15",
+    "name": "Цепная реакция",
+    "metric": "trial_15",
+    "goal": 2,
+    "group": "Испытания",
+    "rule": "Дважды набери не менее 10 очков в испытании «Эффект домино».",
+    "trial": 15,
+    "minimum": 10,
+    "trial_name": "Эффект домино",
+    "rarity": "epic"
+  },
+  {
+    "id": "trial_16",
+    "name": "Знаю себе цену",
+    "metric": "trial_16",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 10 очков в испытании «У каждого своя цена».",
+    "trial": 16,
+    "minimum": 10,
+    "trial_name": "У каждого своя цена",
+    "rarity": "common"
+  },
+  {
+    "id": "trial_17",
+    "name": "Видал и похуже",
+    "metric": "trial_17",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 10 очков в испытании «Хуже уже не будет».",
+    "trial": 17,
+    "minimum": 10,
+    "trial_name": "Хуже уже не будет",
+    "rarity": "rare"
+  },
+  {
+    "id": "trial_18",
+    "name": "Наследник империи",
+    "metric": "trial_18",
+    "goal": 1,
+    "group": "Испытания",
+    "rule": "Набери не менее 10 очков в испытании «Грязное наследство».",
+    "trial": 18,
+    "minimum": 10,
+    "trial_name": "Грязное наследство",
+    "rarity": "rare"
+  }
+];
+if(typeof module!=="undefined") module.exports=TITLES;

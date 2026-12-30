@@ -33,13 +33,16 @@ test.describe('WEB community section', () => {
 
     const section = page.locator('section.gnh-community')
     await expect(section).toBeVisible()
-    await expect(section).toContainText('GAME NIGHT COMMUNITY')
+    await expect(title).toHaveText('Новости и поддержка')
+    await expect(section).toContainText('@gamenighthostbot')
+    await expect(section).toContainText('Meta Platforms Inc.')
+    await expect(section.locator('a').first()).toHaveAttribute('href', 'https://t.me/GameNightHostBot?startapp')
 
     const telegram = page.locator('section.gnh-community a[href="https://t.me/GameNightHostBot_news"]')
     const instagram = page.locator(
       'section.gnh-community a[href="https://www.instagram.com/gamenighthostbot/"]'
     )
-    const miniapp = page.locator('section.gnh-community a[href="https://t.me/GameNightHostBot"]')
+    const miniapp = page.locator('section.gnh-community a[href="https://t.me/GameNightHostBot?startapp"]')
     await expect(telegram).toBeVisible()
     await expect(instagram).toBeVisible()
     await expect(miniapp).toBeVisible()
@@ -47,7 +50,7 @@ test.describe('WEB community section', () => {
     await expect(instagram).toHaveAttribute('rel', /noopener/)
     await expect(miniapp).toHaveAttribute('rel', /noopener/)
 
-    await expect(page.locator('section.gnh-community a[href="https://t.me/GameNightHelp"]')).toHaveCount(0)
+    await expect(page.locator('section.gnh-community a[href="https://t.me/GameNightHelp"]')).toHaveCount(1)
     await expect(page.locator('a[href="https://t.me/GameNightHelp"]').first()).toBeAttached()
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

@@ -739,6 +739,7 @@ export default function PremiumOverlay({
       {webCheckout && offerCheck}
       <p className="premium-overlay__legal">
         {webCheckout && offerLink}
+        {webCheckout && <a className="premium-overlay__legal-link" href="/contacts.html" target="_blank" rel="noopener noreferrer">Контакты и реквизиты</a>}
         <button type="button" className="premium-overlay__legal-link" onClick={() => { haptic('light'); legal.openDocument('privacy') }}>
           Политика конфиденциальности
         </button>

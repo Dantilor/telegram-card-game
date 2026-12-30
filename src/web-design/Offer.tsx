@@ -14,7 +14,7 @@ export function Offer({ label, open }: { label: string; open: () => void }) {
         <h2>
           GameNight <span>Premium</span>
         </h2>
-        <p>Все игры и колоды. Гостям по коду бесплатно.</p>
+        <p>Все игры и комиксы, подборки кино, идеи для встреч и рецепты на компанию.</p>
         <button className="champagne" onClick={open}>
           {label} <ArrowRight />
         </button>

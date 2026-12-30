@@ -52,6 +52,7 @@ const READY_GAME_ROUTES: Record<string, string> = {
   'mafia-shadows': '/mafia-shadows',
   doubles: '/doubles',
   infected: '/infected',
+  ...(import.meta.env.MODE === 'web' ? { 'ne-po-pravilam': '/ne-po-pravilam' } : {}),
   bunker: '/bunker',
   'v-teme': '/v-teme',
   'evening-under-the-tree': '/evening-under-the-tree',

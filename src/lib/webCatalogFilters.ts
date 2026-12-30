@@ -50,6 +50,7 @@ const GAME_MECHANIC_TAGS: Readonly<Record<string, readonly WebCatalogCategoryId[
   'mafia-shadows': ['online', 'company'],
   doubles: ['online', 'company'],
   infected: ['online', 'company'],
+  'ne-po-pravilam': ['online', 'company'],
   bunker: ['online', 'company'],
   'v-teme': ['online', 'company'],
   /**

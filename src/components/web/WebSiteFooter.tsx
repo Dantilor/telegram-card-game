@@ -53,12 +53,9 @@ export default function WebSiteFooter() {
           <button type="button" onClick={() => { haptic('light'); legal.openDocument('offer') }}>
             Публичная оферта Premium
           </button>
+          <a href="/contacts.html">Контакты и реквизиты</a>
         </nav>
         <div className="web-site-footer__legal">
-          <p>{GNH_OPERATOR.legalName}</p>
-          <p>
-            ИНН {GNH_OPERATOR.inn} · ОГРНИП {GNH_OPERATOR.ogrnip}
-          </p>
           <p className="web-site-footer__copy">© {year} GameNight Host</p>
         </div>
       </div>

@@ -3,8 +3,9 @@ import { Play, Pause, ArrowLeft, ArrowRight, Users } from "lucide-react";
 import { collection } from "./data";
 import { asset } from "./assets";
 
-// Three editorial slots in release order. Game information always comes from the catalogue.
+// Editorial slots in release order. Game information always comes from the catalogue.
 const releases = [
+  { id: 18, artwork: "g18", scene: "showstage" },
   { id: 0, artwork: "spot1", scene: "shelter" },
   { id: 1, artwork: "g1", scene: "masquerade" },
   { id: 17, artwork: "g17", scene: "winter" },

@@ -68,7 +68,7 @@ function PremiumPage() {
     if (isPremium) return <div className="wrap">{paymentBanner}<div className="gState">
       <StateBack onBack={handleBack}>Назад</StateBack>
       <StatePanel art="premium-host" icon={Crown} kicker="GameNight Premium" title="Premium активен" tone="good"
-        description={formatPremiumUntilLabel(activeUntil)}>
+        description={[formatPremiumUntilLabel(activeUntil), "Вам доступны все игры и комиксы, подборки кино, планы встреч и рецепты с расчётом порций."].join(" ")}>
         <div className="gState-actions">
           <button className="primary" onClick={() => navigate('/games')}>К играм</button>
           <button className="gState-link" onClick={handleRestorePurchase} disabled={restoreLoading}>

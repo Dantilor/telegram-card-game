@@ -68,7 +68,7 @@ html[data-theme] .app.app--web .gnh-design .webWheel .won :is(span,strong,small)
 html[data-theme] .app.app--web .gnh-design .gnh-experience .nightPanel .nightInk {
   color: #7623c8 !important; -webkit-text-fill-color: #7623c8; background: none;
 }
-.gnh-design footer.webInteriorFooter { margin-top: 0; display: flex; padding-block: 18px 26px; align-items: center; gap: 20px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); }
+.gnh-design footer.webInteriorFooter { flex-wrap: wrap; margin-top: 0; display: flex; padding-block: 18px 26px; align-items: center; gap: 20px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); }
 .gnh-design .webInteriorFooter span { margin-right: auto; font-weight: 750; }
 .gnh-design .webInteriorFooter a { display: inline-flex; min-height: 44px; align-items: center; color: #513367; }
 .gnh-design .webPassMore { margin: 0 auto; padding: 8px 0 24px; }

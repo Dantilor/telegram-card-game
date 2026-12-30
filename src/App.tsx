@@ -52,6 +52,7 @@ const SledLayout = lazy(() => import('./pages/SledLayout'))
 const MafiaShadowsLayout = lazy(() => import('./pages/MafiaShadowsLayout'))
 const DoublesLayout = lazy(() => import('./pages/DoublesLayout'))
 const InfectedLayout = lazy(() => import('./pages/InfectedLayout'))
+const ShowEntry = import.meta.env.MODE === 'web' ? lazy(() => import('./web-design/ShowEntry')) : null
 const BunkerLayout = lazy(() => import('./pages/BunkerLayout'))
 const VTemeLayout = lazy(() => import('./pages/VTemeLayout'))
 const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTreeLayout'))
@@ -260,6 +261,7 @@ function App() {
         {!isWebShell() ? <Route path="/login" element={<Home />} /> : null}
         {isWebShell() ? <Route path="/discover/:slug" element={<SeoLandingPage />} /> : null}
         {isWebShell() ? <Route path="*" element={<NotFoundPage />} /> : null}
+        {ShowEntry && <Route path="/ne-po-pravilam" element={<ShowEntry />} />}
         <Route element={<WebInsideLayout />}>
         <Route path="/games" element={<Games />} />
         <Route path="/comics" element={<Comics />} />

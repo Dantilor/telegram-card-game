@@ -205,6 +205,10 @@ export const GAMES: Game[] = [
   },
 ]
 
+if (import.meta.env.MODE === 'web') {
+  GAMES.push({"id": "ne-po-pravilam", "title": "Не по правилам", "emoji": "🎭", "icon": "users", "description": "Шесть испытаний, секретные сделки и финал со ставками. Договаривайтесь, блефуйте и решайте, кому доверить победу. Партия длится 50–60 минут. Для создания комнаты нужен Premium. Гости входят бесплатно по коду.", "status": "ready", "image": "/leisure/assets/mask.webp", "playersLabel": "3–8 игроков", "catalogBadge": "new", "catalogKey": "online"})
+}
+
 export function getGameById(gameId: string): Game | undefined {
   return GAMES.find((g) => g.id === gameId)
 }

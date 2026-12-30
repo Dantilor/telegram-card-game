@@ -1,3 +1,4 @@
+import { Leisure, useSection } from './Sections'
 import { useState } from 'react'
 import { getGameById, type Game } from '../data/games'
 import { WEB_CATALOG_CATEGORIES, type WebCatalogCategoryId } from '../lib/webCatalogFilters'
@@ -19,6 +20,8 @@ type Props = {
 export default function WebCatalog({ games, premium, category, changeCategory, open }: Props) {
   const [drawing, setDrawing] = useState(false)
   const { inspect, preview } = useGamePreview(open)
+  const section = useSection()
+  if (section !== 'games') return <Leisure key={section} section={section as "cinema"|"ideas"|"table"} premium={premium}/>
   const choose = (index: number) => {
     setDrawing(false)
     const game = getGameById(artKeys[index])

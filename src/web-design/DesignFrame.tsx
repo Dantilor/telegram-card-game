@@ -64,6 +64,7 @@ export default function DesignFrame({ children }: { children: ReactNode }) {
       <main>{children}</main>
       {showFooter && <footer className="wrap webInteriorFooter">
         <span>GameNight Host</span><Link to="/profile#help">Помощь</Link>
+        <a href="/contacts.html">Контакты и реквизиты</a>
         <a href={GNH_OPERATOR.supportUrl} target="_blank" rel="noopener noreferrer">Поддержка</a>
       </footer>}
     </div>

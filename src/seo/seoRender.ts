@@ -40,6 +40,7 @@ export const APP_ROUTE_PREFIXES = [
   '/mafia-shadows',
   '/doubles',
   '/infected',
+  '/ne-po-pravilam',
   '/bunker',
   '/v-teme',
   '/play',
@@ -202,9 +203,9 @@ function renderFooter(): string {
     '<a href="/legal/documents/privacy">Политика конфиденциальности</a>',
     '<a href="/legal/documents/agreement">Пользовательское соглашение</a>',
     '<a href="/legal/documents/offer">Публичная оферта Premium</a>',
+    '<a href="/contacts.html">Контакты и реквизиты</a>',
     `<a href="${GNH_OPERATOR.supportUrl}" rel="noopener noreferrer">Поддержка</a>`,
     '</nav>',
-    `<p class="gnh-seo__footer-legal">${escapeHtml(GNH_OPERATOR.legalName)} · ИНН ${GNH_OPERATOR.inn} · ОГРНИП ${GNH_OPERATOR.ogrnip}</p>`,
     '</footer>',
   ].join('')
 }

@@ -219,3 +219,21 @@ describe('server manifest and routing data', () => {
     for (const page of LANDING_PAGES) expect(footer).toContain(`to: '${page.path}'`)
   })
 })
+
+describe('Публичные реквизиты WEB', () => {
+  it('показывает в подвалах ссылку вместо данных ИП', () => {
+    const contacts = fs.readFileSync(path.join(root, 'src/seo/contacts.html'), 'utf8')
+    expect(contacts).toContain('name="robots" content="noindex, follow"')
+    expect(contacts).toContain('mailto:noreply@gamenighthost.ru')
+    expect(contacts).not.toMatch(/@gmail\.com|tel:|\+7\s*\(/i)
+    expect(buildSitemapXml()).not.toContain('contacts.html')
+    const numbers = [...contacts.matchAll(/<dd>(\d{12,15})<\/dd>/g)].map(m => m[1])
+    expect(numbers).toHaveLength(2)
+    for (const page of SEO_PAGES) {
+      const body = renderSeoPageBody(page)
+      expect(body).toContain('href="/contacts.html"')
+      expect(body).not.toContain('ОГРНИП')
+      for (const number of numbers) expect(body).not.toContain(number)
+    }
+  })
+})

@@ -1,5 +1,5 @@
 html[data-gnh-shell="web"] .gnh-design .web-site-footer { margin: 0; background: #2e2043; padding: 28px var(--edge,18px); font-family: var(--gn-body); }
-.gnh-design .web-site-footer__inner { width: min(100%, 1120px); max-width: none; margin: auto; display: grid; grid-template-columns: 1.1fr 1fr 1.2fr 1.1fr; gap: 22px; align-items: start; }
+.gnh-design .web-site-footer__inner { width: min(100%, 1120px); max-width: none; margin: auto; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 22px; align-items: start; }
 .gnh-design .web-site-footer__inner :is(nav,.web-site-footer__brand,.web-site-footer__legal) { display: grid; gap: 5px; align-content: start; justify-items: start; }
 .gnh-design .web-site-footer__inner :is(a,button) { text-align: left; min-height: 24px; padding: 2px 0; line-height: 1.4; text-decoration: none; }
 html[data-theme] .app .gnh-design .web-site-footer :is(p,strong) { color: #eee1fa !important; -webkit-text-fill-color: currentColor; }
@@ -16,3 +16,5 @@ html[data-gnh-shell="web"] .app .gnh-design .web-site-footer :is(a,button) {
 .gnh-design .web-site-footer__inner :is(a,button):hover { text-decoration: underline; }
 .gnh-design .web-site-footer__tagline,.gnh-design .web-site-footer__legal { font-size: 13px; line-height: 1.5; }
 .gnh-design .web-site-footer__name { font: 720 17px/1.4 var(--gn-display); }
+
+.gnh-design .web-site-footer__legal { grid-column: 1/-1; border-top: 1px solid #ffffff30; padding-top: 14px; }

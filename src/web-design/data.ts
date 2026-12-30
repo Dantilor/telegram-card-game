@@ -9,6 +9,7 @@ const artwork = [
   ['phrase-translator', 'Импровизация'], ['freebie-trash', 'Юмор'], ['russia-travel', 'Путешествия'],
   ['sled', 'Детектив'], ['mafia-shadows', 'Скрытые роли'], ['doubles', 'Блеф'],
   ['infected', 'Выживание'], ['card', 'Вопросы'], ['evening-under-the-tree', 'Праздничная серия'],
+  ...(import.meta.env.MODE === 'web' ? [['ne-po-pravilam', 'Игра-шоу']] : []),
 ]
 export const artKeys = artwork.map(([key]) => key)
 
@@ -24,7 +25,7 @@ export const collection = artwork.map(([key, type], id) => {
 
 /** Display order of the archive storefront. Permissions and filters use the live catalogue. */
 export const storefrontOrder = [
-  'mafia-shadows', 'bunker', 'v-teme', 'alias', 'sled', 'card', 'quiz', 'truth-dare',
+  'ne-po-pravilam', 'mafia-shadows', 'bunker', 'v-teme', 'alias', 'sled', 'card', 'quiz', 'truth-dare',
   'evening-under-the-tree', 'doubles', 'infected', 'mafia', 'activity', 'sabotage',
   'who-is-who', 'phrase-translator', 'freebie-trash', 'russia-travel',
 ]

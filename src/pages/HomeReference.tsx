@@ -91,7 +91,7 @@ export default function HomeReference(props: Props) {
     <div className="wrap extras">
       {props.showPremium && <Offer label={props.plansLoading ? 'Проверяем…' : props.plansPriceLabel} open={props.onPremium}/>}
       <section className="shelf"><div className="heading"><InkHeading kind="fresh"/><Link className="link" to="/games">Весь каталог<ChevronRight aria-hidden/></Link></div>
-        <div className="games rail">{['who-is-who','russia-travel','infected','sled'].map(key =>
+        <div className="games rail">{['ne-po-pravilam','who-is-who','russia-travel','infected','sled'].map(key =>
           <ArtCard key={key} game={getGameById(key)!} premium={isPremium} open={() => inspect(getGameById(key)!)}/>
         )}</div>
       </section>

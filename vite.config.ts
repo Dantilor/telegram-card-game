@@ -92,6 +92,18 @@ export default defineConfig(({ mode }) => {
     base: isWeb ? '/' : '/telegram-card-game/',
     plugins: [
       react(),
+      ...(isWeb ? [{
+        name: 'gnh-web-contacts',
+        configureServer(server) {
+          server.middlewares.use('/contacts.html', (_req, res) => {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8')
+            res.end(readFileSync(resolve('src/seo/contacts.html')))
+          })
+        },
+        generateBundle() {
+          this.emitFile({ type: 'asset', fileName: 'contacts.html', source: readFileSync(resolve('src/seo/contacts.html')) })
+        },
+      } satisfies Plugin] : []),
       // Legacy polyfills only for Mini App WebViews — WEB modern browsers skip the ~1MB legacy chunk.
       ...(isWeb
         ? []
@@ -149,6 +161,8 @@ export default defineConfig(({ mode }) => {
           },
           proxy: {
             '/api': { target: apiProxy, changeOrigin: true },
+            '/leisure': { target: apiProxy, changeOrigin: true },
+            '/show': { target: apiProxy, changeOrigin: true },
             '/legal/documents': { target: apiProxy, changeOrigin: true },
             '/health': { target: apiProxy, changeOrigin: true },
           },
@@ -158,6 +172,8 @@ export default defineConfig(({ mode }) => {
       ? {
           proxy: {
             '/api': { target: apiProxy, changeOrigin: true },
+            '/leisure': { target: apiProxy, changeOrigin: true },
+            '/show': { target: apiProxy, changeOrigin: true },
             '/legal/documents': { target: apiProxy, changeOrigin: true },
           },
         }

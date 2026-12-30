@@ -1,0 +1,48 @@
+/* Общая сцена. Во время показа интерфейс студии не выводится. */
+body[data-film]{overflow:hidden}
+body[data-film] #preview,body[data-film] #bar,body[data-film] #dust{visibility:hidden}
+body[data-film] #main{padding:0;position:fixed;inset:0;display:block;min-height:0}
+body[data-film] #launchBurst{z-index:31;background-color:#01030b}
+body[data-film=metal] #launchBurst:after{content:"";position:absolute;inset:0;z-index:15;pointer-events:none;background:#01030b;animation:metalOut 8s linear var(--elapsed,0ms) both}
+@keyframes metalOut{0%,91%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){body[data-film=metal] #launchBurst:after{display:none}}
+#introScreen{position:fixed;inset:0;width:100%;height:100%;z-index:32;background:#01030b;animation:none}
+#filmSound{z-index:35;position:fixed;top:max(14px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));width:42px;height:42px;padding:0;opacity:.35;background:#0309219e;transition:opacity .2s}
+#filmSound:focus-visible,#filmSound:hover,#filmSound.need{opacity:1}
+#filmSound.need{color:#ffdc91;min-width:42px;width:auto;max-width:80vw;padding:0 12px;border-color:#ffc45689;font-size:13px}
+#introLive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#countdownScene[data-phase=ready] #bridge{font-size:15px}
+#countdownScene[data-phase=ready]{animation:appear .5s both}
+/* Сцены правил. Навигация наложена поверх области нажатия. */
+#lesson{animation:none;position:fixed;inset:0;z-index:34;overflow:hidden;background:#010517;user-select:none;-webkit-user-select:none}
+#ruleCanvas,#tapRule{position:absolute;inset:0;width:100%;height:100%}
+#ruleCanvas{display:block}
+#tapRule,#tapRule:hover,#tapRule:active{display:block;transform:none;box-shadow:none;background:none;border:0;outline-offset:-5px}
+#tapHint{position:absolute;bottom:max(4.3%,env(safe-area-inset-bottom));left:0;right:0;font:700 clamp(13px,1.9vh,21px) Manrope;text-align:center;color:#ffdf9a;text-shadow:0 2px 6px #000;animation:tapInvite 2.6s ease infinite}
+#tapHint:after{content:'';display:inline-block;width:.44em;height:.44em;transform:rotate(-45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor;margin:0 0 .04em .65em}
+@keyframes tapInvite{0%,100%{opacity:.73}50%{opacity:1}}
+#lessonControls{position:absolute;inset:max(12px,env(safe-area-inset-top),2.6vh) 3.2% auto;display:flex;align-items:center;pointer-events:none}
+#lessonControls>div{margin-left:auto;display:flex;align-items:center;gap:10px}
+#lessonControls button{pointer-events:auto}
+#lessonSound.unlock{color:var(--gold);border-color:var(--gold)}
+#lessonLive{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#lessonDecision{position:absolute;top:76%;left:50%;transform:translateX(-50%);width:min(90%,340px);display:grid;justify-items:center;gap:clamp(7px,1.7vh,18px)}
+#lessonDecision .primary,#lessonDecision .sub{min-height:clamp(40px,6.6vh,60px);padding:10px 24px;width:min(100%,292px)}
+#lessonStatus{font-size:clamp(15px,2.2vh,20px);color:var(--gold);text-align:center}
+@media(max-aspect-ratio:94/100){#lessonDecision{top:72%}#tapHint{bottom:max(7%,env(safe-area-inset-bottom));font-size:clamp(12px,3.8vw,20px)}}
+@media(max-height:540px){#lessonControls{top:6px;left:2%;right:2%}#lessonControls button{min-height:32px;font-size:12px}#lessonControls .round{width:34px}#tapHint{bottom:2.7%;font-size:12px}#lessonDecision{top:74%;gap:5px}#lessonDecision button,#lessonDecision .primary,#lessonDecision .sub{min-height:30px;font-size:13px;padding:5px 15px}}
+/* Жеребьёвка и переход к экрану текущего испытания */
+#drawScene{position:fixed;inset:0;z-index:36;animation:none;background:#020519;overflow:hidden}
+#drawCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#drawNav{position:absolute;top:max(env(safe-area-inset-top),2.6vh);left:3.2%;right:3.2%;display:flex;align-items:center;justify-content:space-between}
+#drawNav .pill{min-width:max-content}
+#drawCommands{position:absolute;top:87%;left:0;right:0;display:grid;justify-items:center}
+#drawAction{width:auto;max-width:94vw;min-width:min(230px,88vw);font:700 clamp(14px,2vh,19px) Manrope;min-height:clamp(38px,6.6vh,62px);padding:7px 21px}
+#drawWait{color:var(--gold);font:700 clamp(14px,2vh,19px) Manrope}
+#drawLive{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-aspect-ratio:1/1){#drawCommands{top:82%}#drawNav{top:max(env(safe-area-inset-top),12px)}#drawNav .pill{width:auto;padding:0 12px}}
+@media(max-height:500px){#drawNav{top:5px}#drawAction,#drawNav button{min-height:32px;font-size:13px}}
+.summaryRow{display:grid;grid-template-columns:32px minmax(0,1fr) 44px 68px;gap:6px;align-items:center;text-align:center;padding:8px 0;border-bottom:1px solid #fff2;font-size:13px}
+.summaryRow .mask{width:30px;height:30px}
+.summaryRow strong,.summaryRow span:last-child{color:#ffda8b}
+.summaryRow b{text-align:left;overflow-wrap:anywhere}

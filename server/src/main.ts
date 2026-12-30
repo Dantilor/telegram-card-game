@@ -3,6 +3,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import express from 'express'
 import cors from 'cors'
+import { webPartyRouter } from './web/party.js'
 import compression from 'compression'
 import authRouter from './routes/auth.js'
 import premiumRouter from './routes/premium.js'
@@ -236,6 +237,7 @@ if (serveWebStaticEnabled()) {
     console.warn('[TCG] GNH_SERVE_WEB_STATIC set but index.html missing at', webRoot)
   } else {
     const seoManifest = loadWebSeoManifest(webRoot)
+    app.use(webPartyRouter())
     console.log('[TCG] serving WEB static from', webRoot, seoManifest ? '(seo manifest)' : '(no seo manifest)')
     const sendWebHtml: express.RequestHandler = (req, res, next) => {
       const queryIndex = req.originalUrl.indexOf('?')

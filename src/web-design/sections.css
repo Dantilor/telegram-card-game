@@ -9,15 +9,17 @@
 @media(max-width:940px){.gnh.gnh-design .gnhSections small{display:none}}
 @media(max-width:760px){
  .gnh.gnh-design :is(.catalog,.library):has(.gnhSections){animation:none;transform:none;opacity:1}
- .gnh.gnh-design .libraryBar.gnhSections{position:fixed;z-index:9;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%;margin:0;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:18px 18px 0 0;background:#eee6fc;box-shadow:0 -4px 15px #2710421a;padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px));gap:2px}
+ .gnh.gnh-design .libraryBar.gnhSections{position:absolute;height:60px;z-index:9;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%;margin:0;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:18px 18px 0 0;background:#eee6fc;box-shadow:0 -4px 15px #2710421a;padding:5px max(5px,env(safe-area-inset-right,0px)) 5px max(5px,env(safe-area-inset-left,0px));gap:2px}
  .gnh.gnh-design .gnhSections .fullLabel{display:none}
  .gnh.gnh-design .gnhSections .shortLabel{display:inline}
  .gnh.gnh-design .gnhSections a{flex-direction:column;gap:2px;line-height:1.18;font-size:clamp(10px,2.95vw,12px);min-height:50px;border-radius:12px}
  .gnh.gnh-design .gnhSections a .libraryIcon{width:28px;height:24px}
- .gnh.gnh-design .pageScroll:has(.gnhSections){padding-bottom:64px;scroll-padding-bottom:72px}
- .gnh.gnh-design .bottom{min-height:calc(64px + env(safe-area-inset-bottom,0px))}
+ .gnh.gnh-design .pageScroll:has(.gnhSections){margin-bottom:60px;padding-bottom:0;scroll-padding-bottom:12px}
+ .gnh.gnh-design:has(.gnhSections) .bottom{height:calc(64px + env(safe-area-inset-bottom,0px));min-height:calc(64px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:500px) and (max-width:760px){
+ .gnh.gnh-design .pageScroll:has(.gnhSections){margin-bottom:44px}
+ .gnh.gnh-design .libraryBar.gnhSections{height:44px}
  .gnh.gnh-design .libraryBar.gnhSections a{min-height:34px}
  .gnh.gnh-design .gnhSections a .libraryIcon{display:none}
 }
@@ -61,3 +63,17 @@
  html[data-gnh-shell=web] .mafia-shadows.show-entry .landing-inner{min-height:100svh}
  html[data-gnh-shell=web] .mafia-shadows.show-entry .game-title{margin:0;padding-top:clamp(20px,calc(100svh - 705px),140px)}
 }
+
+.catalogWait {
+  display:grid;
+  place-items:center;
+  height:clamp(210px,42vh,360px);
+  border-radius:22px;
+  color:#47316d;
+  font-weight:700;
+  background:linear-gradient(110deg,#dfd2f9 32%,#f6efff 50%,#dfd2f9 68%) 100% 0 / 250% 100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .catalogWait {animation:catalogWait 1.6s ease-in-out infinite}
+}
+@keyframes catalogWait {to {background-position:0 0}}

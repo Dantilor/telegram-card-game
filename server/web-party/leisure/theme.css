@@ -4522,3 +4522,7 @@ body{background:radial-gradient(ellipse at 12% 0,#e5d6ff 0,transparent 45rem),li
 }
 @media(max-width:385px){.catalog-heading{gap:2px}.catalog-heading h2{font-size:clamp(13px,4.35vw,16px)}.top-tools{gap:2px}.top-tools button.bare{height:32px;width:32px}}
 .calendar-storage { margin: 16px 2px 0; color: var(--sub); font-size: 14px; line-height: 1.5; }
+
+@media (max-width:760px) {
+  .hero-art,.hero-copy,.feed {animation:none}
+}

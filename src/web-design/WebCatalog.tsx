@@ -21,7 +21,7 @@ export default function WebCatalog({ games, premium, category, changeCategory, o
   const [drawing, setDrawing] = useState(false)
   const { inspect, preview } = useGamePreview(open)
   const section = useSection()
-  if (section !== 'games') return <Leisure key={section} section={section as "cinema"|"ideas"|"table"} premium={premium}/>
+  if (section !== 'games') return <Leisure section={section as "cinema"|"ideas"|"table"} premium={premium}/>
   const choose = (index: number) => {
     setDrawing(false)
     const game = getGameById(artKeys[index])

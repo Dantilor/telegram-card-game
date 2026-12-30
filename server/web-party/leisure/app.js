@@ -587,7 +587,7 @@ function savedPage() {
 }
 
 function open(type, data = {}) {
-  if(type === 'premium') return openPremium(initial);
+  if(type === 'premium') return openPremium(lastCatalog);
   const current = stack.at(-1);
   if (current) current.scroll = panel.scrollTop;
   stack.push({ type, ...data });
@@ -1883,7 +1883,7 @@ root.addEventListener('click', (event) => {
     const { id = '', action } = button.dataset;
     if (!Object.hasOwn(actions, action)) return;
     if (!premium && needsPremium(action)) {
-      const reason = /^k/.test(id) ? 'table' : /^[ar]/.test(id) ? 'ideas' : /^[cm]/.test(id) ? 'cinema' : initial;
+      const reason = /^k/.test(id) ? 'table' : /^[ar]/.test(id) ? 'ideas' : /^[cm]/.test(id) ? 'cinema' : lastCatalog;
       return openPremium(reason);
     }
     actions[action](id);
@@ -1957,4 +1957,5 @@ window.addEventListener('storage', (e) => {
 },{signal});
 signal.addEventListener('abort',()=>{clearTimeout(toastId);host.classList.remove('freeze');if(panel.open)panel.close()},{once:true})
 navigate(initial);
+return navigate;
 }

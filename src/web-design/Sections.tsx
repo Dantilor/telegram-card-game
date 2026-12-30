@@ -1,5 +1,5 @@
 import { usePremium } from '../contexts/PremiumContext'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LibraryIcon } from './LibraryIcons'
 import { hapticSelection } from '../utils/haptics'
@@ -72,8 +72,17 @@ export function Leisure({section, premium}:{section:Benefit;premium:boolean}) {
   const host = useRef<HTMLDivElement>(null)
   const {loading} = usePremium()
   const [notice,setNotice] = useState<Benefit|null>(null)
-  const [failed, setFailed] = useState(false)
+  const [phase,setPhase] = useState<'pending'|'ready'|'error'>('pending')
+  const active = useRef(section)
+  const switchTab = useRef<((key: Benefit) => void) | null>(null)
+  useLayoutEffect(() => {
+    active.current = section
+    setNotice(null)
+    switchTab.current?.(section)
+  }, [section])
+
   useEffect(() => {
+    setPhase('pending')
     if (loading) return
     const node = host.current!
     const root = node.shadowRoot || node.attachShadow({mode:'open'})
@@ -81,14 +90,30 @@ export function Leisure({section, premium}:{section:Benefit;premium:boolean}) {
     const { signal } = controller
     node.closest('.pageScroll')?.scrollTo(0,0)
     const url = '/leisure/app.js'
-    import(/* @vite-ignore */ url).then(module => {
-      if (!signal.aborted) return module.mount(root,section,premium,signal,setNotice)
-    }).catch(() => { if (!signal.aborted) setFailed(true) })
-    return () => { controller.abort(); root.replaceChildren() }
-  },[section,premium,loading])
+    import(/* @vite-ignore */ url).then(async module => {
+      if (signal.aborted) return
+      const first = active.current
+      const select = await module.mount(root,first,premium,signal,setNotice)
+      if (signal.aborted) return
+      switchTab.current = select
+      if (first !== active.current) select(active.current)
+      const css = root.querySelector('link')
+      if (css && !css.sheet) {
+        css.addEventListener('load', () => setPhase('ready'), {once:true,signal})
+        css.addEventListener('error', () => setPhase('error'), {once:true,signal})
+      } else setPhase('ready')
+    }).catch(() => { if (!signal.aborted) setPhase('error') })
+    return () => {
+      switchTab.current = null
+      controller.abort()
+      root.replaceChildren()
+    }
+  },[premium,loading])
   return <section className="wrap catalog leisureCatalog">
     <LibraryTabs/>
-    <div ref={host} className="leisureHost">{failed ? <button className="primary" onClick={()=>location.reload()}>Повторить загрузку</button> : <span role="status">Загружаем…</span>}</div>
+    {phase === 'pending' && <div className="catalogWait" role="status">Готовим подборки…</div>}
+    {phase === 'error' && <button className="primary" onClick={()=>location.reload()}>Повторить загрузку</button>}
+    <div ref={host} className="leisureHost" style={{display:phase === 'ready' ? undefined : 'none'}}/>
     {notice && !premium && <PremiumNotice reason={notice} close={()=>setNotice(null)}/>}
   </section>
 }

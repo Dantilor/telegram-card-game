@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePremium } from '../contexts/PremiumContext'
+import './show-viewport.css'
 import PremiumOverlay from '../components/PremiumOverlay'
 import { ensureHostGameSessionLease, releaseGameSessionLease } from '../lib/gameSessionLease'
 import { csrfHeadersForMutation } from '../lib/csrf'
@@ -13,6 +14,7 @@ export default function ShowEntry() {
   const join = params.get('mode') === 'join'
   const { loading, isPremium, authError, refreshPremium } = usePremium()
   const [premium, setPremium] = useState(false)
+  const [ready, setReady] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
 
   // The original lobby runs on the same origin. Keep WEB account checks in the shell.
@@ -41,10 +43,13 @@ export default function ShowEntry() {
   }, [loading, isPremium, authError, refreshPremium])
 
   return <>
-    <iframe ref={frame} title="Не по правилам"
+    <div className="showViewport">
+      {!ready && <span role="status">Готовим сцену…</span>}
+      <iframe ref={frame} onLoad={() => setReady(true)} title="Не по правилам"
       src={'/show/' + (room ? '?room=' + room : join ? '?mode=join' : '')}
       allow="clipboard-write; fullscreen"
-      style={{ position:'fixed', inset:0, width:'100%', height:'100%', border:0, zIndex:1000, background:'#070914' }} />
+      style={{ opacity: ready ? 1 : 0 }} />
+    </div>
     <PremiumOverlay isOpen={premium} onClose={() => setPremium(false)} />
   </>
 }

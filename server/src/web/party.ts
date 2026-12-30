@@ -1,6 +1,7 @@
 import express, { type Request } from 'express'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { callerIsPremium } from '../auth/premiumCaller.js'
 import { readInitDataFromRequest } from '../auth/resolveAuth.js'
@@ -71,6 +72,37 @@ export function webPartyRouter() {
         console.error('[web-show]', e instanceof Error ? e.name : 'error')
         res.status(400).json({error:'Не удалось выполнить действие. Повторите попытку.'})
       }
+    }
+  })
+  // Keep the original static lobby as a fallback. Only include the public
+  // scripts listed in its HTML, in their original order, after the body.
+  const client = join(root, 'client')
+  async function prepareLobby() {
+    const source = await readFile(join(client, 'index.html'), 'utf8')
+    const scripts: string[] = []
+    const html = source.replace(/<script src="([\w/-]+\.js)"><\/script>/g, (tag, file: string) => {
+      if (file === 'decode.js') return tag
+      scripts.push(file)
+      return ''
+    })
+    if (!scripts.length) throw Error('Empty lobby')
+    const parts = await Promise.all(scripts.map(file => readFile(join(client, file), 'utf8')))
+    return {
+      html: html.replace('</body>', '<script src="lobby.js"></script></body>'),
+      js: parts.join('\n;\n'),
+    }
+  }
+  let bundle: ReturnType<typeof prepareLobby> | undefined
+  router.get(['/show/', '/show/index.html', '/show/lobby.js'], async (req, res, next) => {
+    if (req.path === '/show') return next()
+    try {
+      const lobby = await (bundle ??= prepareLobby())
+      const script = req.path.endsWith('.js')
+      res.set({'X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'})
+      res.type(script ? 'js' : 'html').send(script ? lobby.js : lobby.html)
+    } catch {
+      bundle = undefined
+      next()
     }
   })
   router.use('/show', express.static(join(root,'client'), {

@@ -26,19 +26,36 @@ function getTimerApi(): {
   }
 }
 
+function showIsOpen(): boolean {
+  if (typeof window === 'undefined') return false
+  const { pathname, hash } = window.location
+  return /^\/ne-po-pravilam\/?$/.test(pathname) || /^#\/ne-po-pravilam\/?(?:\?|$)/.test(hash)
+}
+
 /**
  * Run work after the browser is idle (or after timeout).
  * Prefer this for warm-up that must not compete with first paint / input.
  */
 export function scheduleWhenIdle(task: IdleTask, timeoutMs = 2500): () => void {
   const timers = getTimerApi()
-  if (timers.requestIdleCallback) {
-    const id = timers.requestIdleCallback(() => task(), { timeout: timeoutMs })
-    return () => timers.cancelIdleCallback?.(id)
+  // Failed optional imports can trigger Vite's reload during a live show.
+  // Leave the game running and wait for connectivity before warming assets.
+  const resume = () => task()
+  const run = () => {
+    if (showIsOpen() && window.navigator.onLine === false) {
+      window.addEventListener('online', resume, { once: true })
+      return
+    }
+    task()
   }
-
-  const id = timers.setTimeout(task, Math.min(timeoutMs, 1200))
-  return () => timers.clearTimeout(id)
+  const id = timers.requestIdleCallback
+    ? timers.requestIdleCallback(run, { timeout: timeoutMs })
+    : timers.setTimeout(run, Math.min(timeoutMs, 1200))
+  return () => {
+    if (timers.requestIdleCallback) timers.cancelIdleCallback?.(id)
+    else timers.clearTimeout(id)
+    if (typeof window !== 'undefined') window.removeEventListener('online', resume)
+  }
 }
 
 /** React 18 has no `fetchPriority` prop; the lowercase attribute reaches the DOM without a warning. */
@@ -100,7 +117,7 @@ export function scheduleIdleImports(
   const runNext = (index: number) => {
     if (cancelled || index >= importers.length) return
     cancelIdle = scheduleWhenIdle(() => {
-      if (cancelled) return
+      if (cancelled || showIsOpen()) return
       void importers[index]().catch(() => {})
       const gapTimer = timers.setTimeout(() => runNext(index + 1), gapMs)
       timeoutIds.push(gapTimer)

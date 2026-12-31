@@ -459,7 +459,13 @@ function tone(freq=620,duration=.12){
 }
 function dialog(html){
  $('modal').innerHTML='<button class="round close" aria-label="Закрыть" data-act="close">'+icon('close')+'</button>'+html+'<div role="alert" id="modalError"></div>';
- if(!$('modal').open)$('modal').showModal();
+ const box=$('modal'),heading=box.querySelector(':scope > h2');
+ if(heading){
+  heading.id='dialogTitle';heading.tabIndex=-1;heading.setAttribute('autofocus','');
+  box.setAttribute('aria-labelledby',heading.id);
+ }else box.removeAttribute('aria-labelledby');
+ if(!box.open)box.showModal();
+ heading?.focus({preventScroll:true});
 }
 let toastTimer;
 function notify(s){
@@ -496,7 +502,7 @@ pages.start=()=>`<section class="hero">
 <path d="M5 267 Q298 248 593 271 Q330 259 54 279L81 272Z M80 283 Q332 258 561 276 Q336 268 80 283" fill="url(#foil)"/>
 </svg><i class="sparkle"></i><i class="sparkle"></i></h1>
 <div class="facts"><span>${icon('users')}3–8 игроков</span><i></i><span>${icon('cards')}6 испытаний</span><i></i><span>${icon('time')}50–60 мин</span></div>
-<div class="landingActions"><button class="primary" data-act="create">${icon('plus',23)}Создать комнату</button>
+<div class="landingActions">${resumeButton()}<button class="${resumeSeat()?'sub':'primary'}" data-act="create">${icon('plus',23)}Создать комнату</button>
 <button class="sub" data-act="join">${icon('enter',22)}Войти по коду</button>
 ${integrated?'<button class="myStats" data-act="career">'+icon('crown',16)+' Моя статистика</button>':''}</div></section>`;
 actions.create=async()=>{if(!await hostAccess())return;await getCareer();flow='create';settings={...Lobby.defaults};prepareProfile([]);go('profile')};
@@ -520,6 +526,7 @@ actions.lookup=async()=>{
  }catch{}
  code=text.replace(/[\s-]/g,'');
  if(!/^\d{6}$/.test(code)){code='';throw Error('Нужны шесть цифр или ссылка на комнату.')}
+ if(resumeSeat()?.code===code)return actions.resume();
  const [{taken}]=await Promise.all([request('look'),getCareer()]);flow='join';prepareProfile(taken);go('profile');
 };
 

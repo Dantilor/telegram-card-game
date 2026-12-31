@@ -55,3 +55,14 @@ body[data-view="start"] main{justify-content:flex-start;padding:24px 0 70px 6.5v
  .hero .facts{margin:12px 0}
  .landingActions{gap:8px}
 }
+
+.landingActions .resumeCode{font-size:.77em;letter-spacing:.07em;padding:.2em .56em;border-radius:20px;background:#57300017;font-variant-numeric:tabular-nums}
+.landingActions:has([data-act=resume]){gap:12px;width:min(100%,400px)}
+.landingActions [data-act=resume]{gap:9px;padding-inline:10px}
+@media(max-width:600px){
+ .landingActions:has([data-act=resume]){width:min(90vw,370px);gap:10px}
+ .landingActions:has([data-act=resume]) button{min-height:48px;padding-block:10px}
+}
+@media(max-height:700px) and (orientation:portrait){
+ body[data-view=start]:has([data-act=resume]) main{padding-block:calc(30svh - 52px) 16px}
+}

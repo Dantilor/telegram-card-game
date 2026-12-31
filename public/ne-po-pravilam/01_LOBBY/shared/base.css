@@ -61,6 +61,12 @@ dialog{width:min(465px,94%);padding:30px;max-height:88svh;text-align:center;over
 dialog[open]{animation:appear .2s ease-out}
 dialog::backdrop{background:#000517c9;backdrop-filter:blur(9px)}
 dialog p{margin-bottom:20px}dialog h2{padding:0 16px}
+/* Keep the title and close target on separate rows, even with large text. */
+#modal:has(> #dialogTitle){padding-top:66px}
+#modal > #dialogTitle{outline:none;padding:0;overflow-wrap:anywhere;font-size:clamp(23px,6.8vw,32px);text-wrap:balance}
+#modal > .close:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#modal:has(> #dialogTitle) > .close{top:9px;right:9px;width:42px;min-height:42px}
+#modalError:empty{margin:0}
 .close{position:absolute;top:10px;right:10px;width:37px;min-height:37px;border:0;background:#ffffff0b}
 .danger{color:#ffb6b8;border-color:#ff797983}
 #toast{position:fixed;z-index:15;bottom:22px;left:50%;transform:translateX(-50%);background:#101f3e;color:white;box-shadow:0 8px 38px #0008;border:1px solid #e8cf96a3;border-radius:18px;padding:13px 20px;max-width:92vw;width:max-content;font-size:15px;text-align:center;pointer-events:none}

@@ -1,3 +1,4 @@
+import { pool } from '../db.js'
 import express, { type Request } from 'express'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -22,7 +23,7 @@ async function webPremium(req: Request) {
 
 // Loaded only on the same-origin WEB service. Paid modules never enter public/ or dist-web.
 export function webPartyRouter() {
-  const { dispatch } = createRequire(import.meta.url)('../../web-party/show/rooms.cjs')
+  const dispatch = createRequire(import.meta.url)('../../web-party/show/rooms.cjs').using(pool)
   const router = express.Router()
   const attempts = new Map<string, number>()
   setInterval(() => attempts.clear(), 60000).unref()
@@ -50,7 +51,7 @@ export function webPartyRouter() {
         JSON.stringify(body).length > 4096 ||
         !['create','progress'].includes(body.action) && !/^\d{6}$/.test(body.code))
       return res.status(400).json({error:'Проверьте код и данные игрока.'})
-    if (['create','join'].includes(body.action) &&
+    if (['create','join','settings'].includes(body.action) &&
         (body.bot || body.bots || body.data?.bot || body.data?.bots || body.data?.settings?.bots))
       return res.status(400).json({error:'Для игры пригласите участников по коду комнаты.'})
     if (['look','join','create'].includes(body.action)) {
@@ -64,13 +65,13 @@ export function webPartyRouter() {
         return res.status(403).json({code:'PREMIUM_REQUIRED', error:'Premium нужен только для создания комнаты.'})
     } catch (e) { return next(e) }
     try {
-      res.json(dispatch(body))
+      res.json(await dispatch(body))
     } catch (e) {
       if (e instanceof Error && e.constructor === Error && /^[А-ЯЁа-яё]/.test(e.message)) {
-        res.status(400).json({error:e.message})
+        res.status(400).json({error:e.message, ...(e.message.startsWith('Комната не найдена') ? {code:'ROOM_GONE'} : {})})
       } else {
         console.error('[web-show]', e instanceof Error ? e.name : 'error')
-        res.status(400).json({error:'Не удалось выполнить действие. Повторите попытку.'})
+        res.status(503).json({error:'Связь с комнатой временно недоступна. Повторите попытку.'})
       }
     }
   })

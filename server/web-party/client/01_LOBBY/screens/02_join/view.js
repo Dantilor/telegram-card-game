@@ -9,5 +9,6 @@ actions.lookup=async()=>{
  try{text=new URL(raw).searchParams.get('room')||''}catch{}
  code=text.replace(/[\s-]/g,'');
  if(!/^\d{6}$/.test(code)){code='';throw Error('Нужны шесть цифр или ссылка на комнату.')}
+ if(resumeSeat()?.code===code)return actions.resume();
  const {taken}=await request('look');if(integrated)await getCareer();flow='join';prepareProfile(taken);go('profile');
 };

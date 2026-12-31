@@ -44,7 +44,13 @@ function tone(freq=620,duration=.12){
 }
 function dialog(html){
  $('modal').innerHTML='<button class="round close" aria-label="Закрыть" data-act="close">'+icon('close')+'</button>'+html+'<div role="alert" id="modalError"></div>';
- if(!$('modal').open)$('modal').showModal();
+ const box=$('modal'),heading=box.querySelector(':scope > h2');
+ if(heading){
+  heading.id='dialogTitle';heading.tabIndex=-1;heading.setAttribute('autofocus','');
+  box.setAttribute('aria-labelledby',heading.id);
+ }else box.removeAttribute('aria-labelledby');
+ if(!box.open)box.showModal();
+ heading?.focus({preventScroll:true});
 }
 let toastTimer;
 function notify(s){

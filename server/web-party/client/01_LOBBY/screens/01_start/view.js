@@ -14,7 +14,7 @@ pages.start=()=>`<section class="hero">
 <path d="M5 267 Q298 248 593 271 Q330 259 54 279L81 272Z M80 283 Q332 258 561 276 Q336 268 80 283" fill="url(#foil)"/>
 </svg><i class="sparkle"></i><i class="sparkle"></i></h1>
 <div class="facts"><span>${icon('users')}3–8 игроков</span><i></i><span>${icon('cards')}6 испытаний</span><i></i><span>${icon('time')}50–60 мин</span></div>
-<div class="landingActions"><button class="primary" data-act="create">${icon('plus',23)}Создать комнату</button>
+<div class="landingActions">${resumeButton()}<button class="${resumeSeat()?'sub':'primary'}" data-act="create">${icon('plus',23)}Создать комнату</button>
 <button class="sub" data-act="join">${icon('enter',22)}Войти по коду</button>
 ${integrated?'<button class="myStats" data-act="career">'+icon('crown',16)+' Моя статистика</button>':''}</div></section>`;
 actions.create=async()=>{if(!await hostAccess())return;await getCareer();flow='create';settings={...Lobby.defaults};prepareProfile([]);go('profile')};

@@ -1,3 +1,4 @@
+import { pool } from '../db.js'
 import express, { type Request } from 'express'
 import { createRequire } from 'node:module'
 import { verifyInitData } from '../telegram/verifyInitData.js'
@@ -17,8 +18,8 @@ const actions = new Set([
   'settings', 'transfer', 'start', 'cancel', 'reset', 'rulesReady', 'play', 'finishTrial', 'finishEvent',
 ])
 
-export function showRouter(checkPremium = canHost) {
-  const { dispatch } = createRequire(import.meta.url)('../../ne-po-pravilam/show/rooms.cjs')
+export function showRouter(checkPremium = canHost, database = pool) {
+  const dispatch = createRequire(import.meta.url)('../../ne-po-pravilam/show/rooms.cjs').using(database)
   const router = express.Router()
   const attempts = new Map<string, number>()
   setInterval(() => attempts.clear(), 60000).unref()
@@ -43,13 +44,13 @@ export function showRouter(checkPremium = canHost) {
         return res.status(403).json({code:'PREMIUM_REQUIRED', error:'Premium нужен только для создания комнаты.'})
     } catch (e) { return next(e) }
     try {
-      res.json(dispatch(body))
+      res.json(await dispatch(body))
     } catch (e) {
       if (e instanceof Error && e.constructor === Error && /^[А-ЯЁа-яё]/.test(e.message)) {
-        res.status(400).json({error:e.message})
+        res.status(400).json({error:e.message, ...(e.message.startsWith('Комната не найдена') ? {code:'ROOM_GONE'} : {})})
       } else {
         console.error('[mini-show]', e instanceof Error ? e.name : 'error')
-        res.status(400).json({error:'Не удалось выполнить действие. Повторите попытку.'})
+        res.status(503).json({error:'Связь с комнатой временно недоступна. Повторите попытку.'})
       }
     }
   })

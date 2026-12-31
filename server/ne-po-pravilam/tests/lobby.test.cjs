@@ -5,10 +5,11 @@ const express = require('express')
 
 test('Лобби шоу — Premium, закрытая комната, восемь живых игроков и возврат после обрыва', async t => {
   const { showRouter } = await import('../../dist/routes/show.js')
+  const database = await require('./database.cjs').testDatabase(t)
   const app = express()
   app.use(express.json())
   app.use('/unsigned', showRouter())
-  app.use('/local', showRouter(async req => req.get('x-test') === 'host'))
+  app.use('/local', showRouter(async req => req.get('x-test') === 'host', database))
   const http = await new Promise(resolve => {
     const server = app.listen(0, '127.0.0.1', () => resolve(server))
   })

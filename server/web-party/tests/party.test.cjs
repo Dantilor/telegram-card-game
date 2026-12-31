@@ -27,6 +27,29 @@ test('Сеть. 3 участника, 18 разных карт, начало н�
   const result=await res.json();assert.doesNotMatch(JSON.stringify(result),/"(_round|_seats|seen|plan|db)"|player-test-/);
   return result
  }
+ const restored=new Set()
+ async function restartAfter(i,data,kind){
+   if(process.env.GNH_LOCAL_DATABASE!=='1'||!process.env.LOCAL_DATABASE_URL||restored.has(kind))return
+   restored.add(kind)
+   const {worker}=require('../../ne-po-pravilam/tests/worker.cjs')
+   const single=worker(t,'web-party')
+   const action={code,token:tokens[i],profileKey:'player-test-'+i,action:'play',data,requestId:require('node:crypto').randomUUID()}
+   const accepted=await single.send(action,time)
+   single.kill()
+   const fresh=worker(t,'web-party')
+   const replay=await fresh.send(action,time)
+   assert.deepEqual(replay.room,accepted.room)
+   assert.equal(replay.id,accepted.id)
+   if(kind==='bet'){
+     assert.deepEqual(replay.room.finale.submitted,[2])
+     const other=await fresh.send({action:'poll',code,token:tokens[2]},time)
+     assert(!other.room.finale.players[1].bet)
+     assert(!other.room.finale.submitted)
+   }
+   fresh.kill()
+   console.log('Restart and replay OK',kind)
+   return replay
+ }
  async function call(...args){const result=await send(...args);assert(!result.error,result.error);assert(!result.gone);return result}
  assert.match((await send(0,'create',Lobby.example(0))).error,/закрыт/);
  assert.equal((await send(1,'create',{...Lobby.example(1),title:''})).code,'PREMIUM_REQUIRED');
@@ -60,6 +83,10 @@ test('Сеть. 3 участника, 18 разных карт, начало н�
         if(trial.balance<trial.prices[0])more={type:-1};
         else boosted.add(i)
       }
+     }
+     if(op==='vote'){
+       const checked=await restartAfter(i,{...choice,op,...more},'vote')
+       if(checked)return checked
      }
      return call(i,'play',{...choice,op,...more})
    };
@@ -507,7 +534,8 @@ test('Сеть. 3 участника, 18 разных карт, начало н�
       if(step==='first')assert(!guest.players[0].first);
       if(['bet','last','glory','power','throne','bets'].includes(step)){assert(!guest.players[1].bet);assert(!guest.players[1].reward)}
       if(step==='glory')assert.equal(guest.players[1].last.length,1);
-      await call(i,'play',data);
+      const check=(step==='bet'&&i===1)||(step==='bets'&&i===2)
+      if(!check||!await restartAfter(i,data,step))await call(i,'play',data);
       assert((await send(i,'play',data)).error)
     }
   }

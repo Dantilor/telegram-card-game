@@ -77,4 +77,30 @@ describe('scheduleWhenIdle', () => {
     await vi.advanceTimersByTimeAsync(100)
     expect(order).toEqual([0, 1, 2])
   })
+
+  it.each(['/ne-po-pravilam?play=guest','/#/ne-po-pravilam?room=112233'])(
+    'keeps the show open offline and cancels abandoned idle downloads at %s', path => {
+      vi.useFakeTimers()
+      vi.stubGlobal('requestIdleCallback', undefined)
+      vi.stubGlobal('navigator', { onLine: false })
+      const before = window.location.href
+      window.history.replaceState(null, '', path)
+      const ran: string[] = []
+      const cancel = scheduleWhenIdle(() => ran.push('cancelled'), 20)
+      const stop = scheduleWhenIdle(() => ran.push('resumed'), 20)
+      try {
+        vi.advanceTimersByTime(40)
+        expect(ran).toEqual([])
+        cancel()
+        vi.stubGlobal('navigator', { onLine: true })
+        window.dispatchEvent(new Event('online'))
+        window.dispatchEvent(new Event('online'))
+        expect(ran).toEqual(['resumed'])
+      } finally {
+        window.history.replaceState(null, '', before)
+        stop()
+        cancel()
+      }
+    },
+  )
 })

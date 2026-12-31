@@ -23,25 +23,69 @@ async function hostAccess(){
  if(!access()){window.top.location.replace('/ne-po-pravilam');return false}
  return access().allowHost()
 }
-async function request(action,data={}){
- const before=Date.now();
- let result;
+const tabKey='gnh.show04.session',resumeKey='gnh.show04.resume.web';
+const validSeat=s=>s && /^\d{6}$/.test(s.code) && typeof s.token==='string' && !!s.token;
+let savedSession='',savedAt=0,revision=0,retryAt=0,failures=0;
+function resumeSeat(){
+ const saved=read(resumeKey);
+ if(validSeat(saved)&&saved.until>Date.now())return saved;
+ if(saved)forgetSeat(saved.token);
+}
+function resumeButton(){
+ const saved=resumeSeat();
+ return saved?'<button class="primary" data-act="resume">Продолжить игру <span class="resumeCode">'+esc(saved.code)+'</span></button>':'';
+}
+function rememberSeat(){
+ if(!room||!token)return;
+ const seat=JSON.stringify({code,token});
+ if(seat===savedSession && Date.now()-savedAt<60000)return;
+ try{sessionStorage.setItem(tabKey,seat)}catch{}
+ savedSession=seat;savedAt=Date.now();
+ write(resumeKey,{code,token,until:savedAt+86400000});
+}
+function forgetSeat(oldToken){
  try{
-  const res=await fetch('/api/web/ne-po-pravilam',{method:'POST',headers:{...access()?.headers(),'Content-Type':'application/json'},body:JSON.stringify({action,code,token,data,profileKey:integrated?profileKey():undefined}),signal:AbortSignal.timeout(6000)});
-  result=await res.json();
- }catch{throw Error('Нет связи с лобби. Проверь подключение к интернету.')}
- if(result.code==='PREMIUM_REQUIRED'){access()?.premium();throw Error(result.error)}
- if(result.error)throw Error(result.error);
- if(result.now)offset=result.now-(before+Date.now())/2;
- return result;
+   if(JSON.parse(sessionStorage.getItem(tabKey))?.token===oldToken)sessionStorage.removeItem(tabKey);
+ }catch{}
+ if(read(resumeKey)?.token!==oldToken)return;
+ memory.delete(resumeKey);
+ try{localStorage.removeItem(resumeKey)}catch{}
+}
+function expired(error){return error.code==='ROOM_GONE'||error.message.startsWith('Комната не найдена')}
+async function request(action,data={}){
+ const changes=!['poll','progress','look'].includes(action);
+ const requestId=changes?Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''):undefined;
+ const body=JSON.stringify({action,code,token,data,requestId,profileKey:integrated?profileKey():undefined});
+ const headers={...(access()?.headers()),'Content-Type':'application/json'};
+ // A retry sends the identical nonce, including when a committed response was lost.
+ for(let attempt=0;;attempt++){
+  const before=Date.now();
+  let result;
+  try{
+   const res=await fetch('/api/web/ne-po-pravilam',{method:'POST',headers,body,signal:AbortSignal.timeout(6000)});
+   if(res.status>=500)throw Error();
+   result=await res.json();
+   if(!result||(!res.ok&&!result.error))throw Error();
+  }catch{
+   if(changes&&!attempt){await new Promise(resolve=>setTimeout(resolve,450));continue}
+   throw Error('Нет связи с комнатой. Проверь подключение к интернету.');
+  }
+  if(result.code==='PREMIUM_REQUIRED')access()?.premium();
+  if(result.error)throw Object.assign(Error(result.error),{code:result.code});
+  if(result.now)offset=result.now-(before+Date.now())/2;
+  return result;
+ }
 }
 function accept(response){
+ if(response.gone || !response.room)throw Error('Место в комнате больше недоступно.');
+ if(room && (response.token!==token || response.revision<revision))return;
+ revision=response.revision||0;
  if(response.progress)career=response.progress;
  room=response.room;myId=response.id;code=room.code;
  // Invitations must follow the browser origin, including a local preview proxy's public port.
  invitation=new URL('/ne-po-pravilam?room='+encodeURIComponent(code),location.origin).href;token=response.token||'';
 
- if(!offline)try{sessionStorage.setItem((window.GNHSequence?'gnh.show04.session':'gnh.session'),JSON.stringify({code,token}))}catch{}
+ rememberSeat();
 }
 async function enter(action,data){
  if(action==='create' && (!await hostAccess() || !await access().acquire()))return;
@@ -60,21 +104,29 @@ async function change(action,data){
  accept(result);go(room.startAt?'countdown':'room');
 }
 function clearRoom(){
+ forgetSeat(token);pendingSeat=null;clearTimeout(retryTimer);
+ revision=0;savedSession='';
  room=null;myId=token=code=invitation='';offset=0;settings={...Lobby.defaults};
- try{sessionStorage.removeItem((window.GNHSequence?'gnh.show04.session':'gnh.session'));if(!offline)history.replaceState(null,'',location.pathname);else if(location.search)history.replaceState(null,'',location.href.split('?')[0])}catch{}
+ try{history.replaceState(null,'',location.pathname)}catch{}
  $('modal').close();void access()?.release();window.top.location.replace('/ne-po-pravilam');
 }
 let failed=false;
 async function sync(){
- if(!room||busy||polling)return;
+ if(!room||busy||polling||document.hidden||Date.now()<retryAt)return;
  polling=true;
  const stamp=room;
  try{
   const r=await request('poll');
   if(busy||stamp!==room)return;
   if(r.gone){clearRoom();notify('Ты больше не в комнате.');return}
+  failures=0;retryAt=0;rememberSeat();
   if(failed){notify('Связь восстановлена');failed=false}
-  if(JSON.stringify(room)===JSON.stringify(r.room))return;
+  if(r.revision<revision)return;
+  if(JSON.stringify(room)===JSON.stringify(r.room)){
+   revision=r.revision||revision;
+   if(r.progress)career=r.progress;
+   return;
+  }
   const wasHost=isHost();accept(r);
   if(window.GNHSequence&&view==='countdown'&&room.startAt&&room.startAt===stamp.startAt&&wasHost===isHost()){window.GNHSteps?.refresh();return}
   if(view==='profile'&&!room.startAt){
@@ -85,11 +137,16 @@ async function sync(){
   if(view==='rules'&&!room.startAt)return;
   $('modal').close();go(room.startAt?'countdown':'room');
  }catch(e){
-  if(e.message.startsWith('Комната не найдена')){clearRoom();notify(e.message)}
+  if(stamp!==room)return;
+  retryAt=Date.now()+Math.min(6000,650*(2**Math.min(4,failures++)));
+  if(expired(e)){clearRoom();notify(e.message)}
   else if(!failed){failed=true;notify(e.message)}
  }finally{polling=false}
 }
-actions.confirmLeave=async()=>{await request('leave');clearRoom()};
+actions.confirmLeave=async()=>{
+ try{await request('leave')}catch(e){if(!expired(e))throw e}
+ clearRoom();
+};
 actions.close=()=>$('modal').close();
 actions.sound=()=>{sound=!sound;try{sessionStorage.setItem('gnh.show04.sound',String(sound))}catch{}bar();window.GNHSequence?.soundChanged();if(sound&&view!=='countdown')tone()};
 actions.help=()=>{previous=view;go('rules')};
@@ -143,24 +200,48 @@ async function init(){
  $('dust').innerHTML=Array.from({length:34},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*105}%;width:${1+Math.random()*2}px;aspect-ratio:1;--t:${5+Math.random()*8}s;--d:-${Math.random()*12}s"></i>`).join('');
  $('preview').hidden=true;
  try{sound=sessionStorage.getItem('gnh.show04.sound')!=='false'}catch{}
- let saved
- try{saved=JSON.parse(sessionStorage.getItem('gnh.show04.session'))}catch{}
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(tabKey))}catch{}
  const params=new URLSearchParams(location.search);
  if(params.has('room')||params.get('mode')==='join'){
-   flow='join';code=params.get('room')||'';go('join');return
+  const target=params.get('room');
+  const same=[saved,resumeSeat()].find(s=>validSeat(s)&&s.code===target);
+  if(same)return restore(same);
+  flow='join';code=target||'';go('join');return;
  }
- if(!saved?.code||!saved?.token){go('start');return}
+ if(validSeat(saved))return restore(saved);
+ go('start');
+}
+let pendingSeat,restoring=false,retryTimer;
+async function restore(saved){
+ if(restoring||!validSeat(saved))return;
+ restoring=true;pendingSeat=saved;
+ clearTimeout(retryTimer);
  code=saved.code;token=saved.token;
  try{
-   const r=await request('poll')
-   if(r.gone){clearRoom();return}
-   accept(r);
-   if(isHost()&&access()&&!await access().acquire()){clearRoom();return}
-   go(room.startAt?'countdown':'room')
+  const r=await request('poll');
+  if(r.gone){clearRoom();return}
+  if(r.room.players[0]?.id===r.id&&access()&&!await access().acquire()){
+   pendingSeat=null;token=code='';go('start');notify('Не удалось вернуть роль ведущего. Попробуй ещё раз.');return;
+  }
+  accept(r);pendingSeat=null;failures=0;retryAt=0;
+  try{history.replaceState(null,'',location.pathname)}catch{}
+  go(room.startAt?'countdown':'room');
  }catch(e){
-   if(e.message.startsWith('Комната не найдена')){clearRoom();return}
-   $('main').innerHTML='<section class="panel"><h1>Нет связи с комнатой</h1><button class="primary" data-act="retry">Повторить</button><a class="sub" target="_top" href="/games">В каталог</a></section>'
- }
+  if(expired(e)){pendingSeat=null;clearRoom();return}
+  $('main').innerHTML='<section class="panel stack"><h1>Возвращаемся в игру</h1><p role="status">Проверяем связь с комнатой '+esc(code)+'</p><button class="primary" data-act="retry">Повторить</button><a class="sub" target="_top" href="/games">В каталог</a></section>';
+  retryTimer=setTimeout(()=>restore(pendingSeat),Math.min(8000,1000*2**Math.min(3,failures++)));
+ }finally{restoring=false}
 }
-actions.retry=()=>location.reload();
+actions.resume=()=>restore(resumeSeat());
+actions.retry=()=>restore(pendingSeat);
+function reconnect(){
+ if(document.hidden)return;
+ retryAt=0;
+ if(pendingSeat)void restore(pendingSeat);
+ else if(room)void sync();
+}
+window.addEventListener('online',reconnect);
+window.addEventListener('pageshow',reconnect);
+document.addEventListener('visibilitychange',reconnect);
 setInterval(sync,650);setInterval(tick,55);init();

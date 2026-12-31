@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const P=require('./engine.js');
-function open(folder){
+function open(folder, initial){
  const file=folder&&path.join(folder,'progress-v1.json');
- let state={version:1,history:{},accounts:{}};
+ let state=initial||{version:1,history:{},accounts:{}};
  const read=p=>{
    const data=JSON.parse(fs.readFileSync(p,'utf8'));
    if(data?.version!==1||!data.history||!data.accounts)throw Error('Неизвестный формат прогресса.');
@@ -37,6 +37,7 @@ function open(folder){
   state=next
  }
  return {
+  entry:key=>({history:state.history[key],account:state.accounts[key]}),
   read:key=>structuredClone(state.history[key]),
   write(players){
    const history={...state.history};

@@ -17,6 +17,7 @@ import adminRouter from './routes/admin.js'
 import sledRoomsRouter from './routes/sledRooms.js'
 import mafiaShadowsRouter from './routes/mafiaShadows.js'
 import doublesRouter from './routes/doubles.js'
+import { showRouter } from './routes/show.js'
 import infectedRouter from './routes/infected.js'
 import vTemeRouter from './v-teme/routes.js'
 import bunkerRouter from './bunker/routes.js'
@@ -194,6 +195,7 @@ app.use('/api/admin', adminRouter)
 app.use('/api/sled', sledRoomsRouter)
 app.use('/api/games/mafia-shadows', mafiaShadowsRouter)
 app.use('/api/games/doubles', doublesRouter)
+app.use('/api/games/ne-po-pravilam', showRouter())
 app.use('/api/games/infected', infectedRouter)
 app.use('/api/games/v-teme', vTemeRouter)
 app.use('/api/games/bunker', bunkerRouter)

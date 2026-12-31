@@ -263,6 +263,48 @@ html[data-theme] .app .evening-host .nym .panel > p:not(.intro) {
   color: #53454b;
 }
 
+/* Keep the account avatar and panel text styles out of the player badges. */
+html[data-theme] .app .evening-host .nym .roster .avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  color: #fff4e5;
+  background: #5b394b;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+html[data-theme] .app .evening-host .nym .roster .empty .avatar {
+  color: #69505e;
+  font-size: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+    #e6d9cd;
+}
+
+.evening-host .nym .roster li > :last-child {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .evening-host .nym [data-screen="lobby"] .roster li {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 6px;
+  }
+}
+
 html[data-theme] .app .evening-host .nym .panel .button:not(.primary):not(.wine),
 html[data-theme] .app .evening-host .nym .nym-menu-actions .button:not(.primary):not(.wine) {
   color: #322630;

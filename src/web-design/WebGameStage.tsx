@@ -243,11 +243,13 @@ export function WebGameStage({ children }: { children: ReactNode }) {
               ))}
             </div>
           )}
-          {phase && (
+          {phase ? (
             <div className="ws-phase">
-              <Phase size={19} />
+              <Phase aria-hidden size={19} />
               {phase}
             </div>
+          ) : (
+            <div className="ws-phase ws-phase--brand">GameNight Host</div>
           )}
           {children}
         </div>

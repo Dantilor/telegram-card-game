@@ -25,7 +25,7 @@
     box-shadow: none;
     padding: 14px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   }
-  .gnh-design .webStage[data-scene="night"] .ws-phase { top: 26px; }
+  .gnh-design .webStage[data-scene="night"] .ws-phase { top: 14px; }
   html[data-theme] .app.app--web .webStage[data-scene="night"] .mafia-page__top .mafia-page__nav-btn {
     width: 44px !important;
     min-width: 44px !important;

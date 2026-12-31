@@ -80,13 +80,39 @@
   width: 100%;
   perspective: 920px;
 }
-.gnh .featureBook img {
+.gnh .comicCover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  color: #ffe39d;
+  background:
+    linear-gradient(90deg, #0003 4%, #fff2 5%, transparent 8%),
+    linear-gradient(145deg, #533486, #201735);
+  box-shadow: inset 0 0 0 2px #efce8a;
+}
+.gnh .comicCover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gnh .comicCover img[hidden] {
+  display: none;
+}
+.gnh .featureBook .comicCover {
   position: absolute;
   height: 71%;
   top: 15%;
   left: 44%;
   translate: -50%;
   box-shadow:
+    inset 0 0 0 2px #efce8a,
     0 2px 0 1px #e5c4a0,
     0 5px 1px 2px #1e0f2c,
     0 12px 19px #03000baa;
@@ -94,17 +120,17 @@
   transform-origin: 50% 95%;
   transition: transform 0.4s;
 }
-.gnh .featureBook img:nth-child(1) {
+.gnh .featureBook .comicCover:nth-child(1) {
   transform: translateX(-44%) rotate(-14deg) scale(0.91);
 }
-.gnh .featureBook img:nth-child(2) {
+.gnh .featureBook .comicCover:nth-child(2) {
   transform: translateX(44%) rotate(16deg) scale(0.91);
 }
-.gnh .featureBook img:nth-child(3) {
+.gnh .featureBook .comicCover:nth-child(3) {
   transform: rotate(3deg) scale(1.09);
   animation: rise 0.37s ease-out;
 }
-.gnh .featureBook:hover img:last-child {
+.gnh .featureBook:hover .comicCover:last-child {
   transform: translateY(-3%) rotate(-2deg) scale(1.13);
 }
 .gnh .roomControls {
@@ -146,9 +172,9 @@
   margin-bottom: 12px;
   transition: transform 0.27s;
 }
-.gnh .binding img {
+.gnh .binding .comicCover {
   width: 100%;
-  height: auto;
+  align-self: flex-end;
   border-radius: 3px 11px 11px 3px;
   box-shadow:
     0 2px #f7e6cc,
@@ -156,10 +182,11 @@
     0 6px var(--ink),
     0 12px 14px #2b155432;
 }
-.gnh .binding:after {
+.gnh .binding .comicCover:after {
   content: "";
   height: 88%;
   position: absolute;
+  bottom: 0;
   left: 2%;
   width: 3%;
   box-shadow:
@@ -302,7 +329,7 @@
   .gnh .shelfBooks {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .gnh .featureBook img {
+  .gnh .featureBook .comicCover {
     height: 61%;
     top: 21%;
   }
@@ -318,7 +345,7 @@
   .gnh .bookIntro {
     padding-left: 8%;
   }
-  .gnh .featureBook img {
+  .gnh .featureBook .comicCover {
     height: 52%;
     top: 27%;
   }
@@ -360,13 +387,12 @@
   .gnh .featureBook {
     height: clamp(255px, 33vw, 320px);
   }
-  .gnh .featureBook img {
+  .gnh .featureBook .comicCover {
     top: 50%;
     left: 47%;
     translate: -50% -50%;
     height: min(22vw, 72%);
     width: auto;
-    object-fit: contain;
   }
   .gnh .bookIntro h1 {
     font-size: clamp(1.7rem, 4.2vw, 2.7rem);
@@ -391,7 +417,7 @@
   }
   .gnh .bookIntro {
     text-align: center;
-    padding: 0 2% 25px;
+    padding: 12px 2% 25px;
     width: 100%;
   }
   .gnh .bookIntro h1 {
@@ -413,7 +439,7 @@
   .gnh .featureBook {
     height: clamp(195px, 56vw, 270px);
   }
-  .gnh .featureBook img {
+  .gnh .featureBook .comicCover {
     height: 74%;
     top: 14%;
     left: 50%;

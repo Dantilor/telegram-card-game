@@ -27,7 +27,6 @@ html[data-theme] .app.app--web .gnh-design :is(.ws-copy,.releaseInfo,.bookIntro,
 }
 .gnh-design .shelfBooks { align-items: start; row-gap: 26px; }
 .gnh-design .binding { width: 100%; align-items: stretch; margin-bottom: 8px; }
-.gnh-design .binding img { display: block; width: 100%; height: 100%; object-fit: contain; background: #231b32; }
 .gnh-design .web-premium-experience { min-height: 0; }
 .gnh-design .web-premium-experience .gnh-experience { font-family: var(--gn-body) !important; }
 .gnh-design .nightPanel .gnh-plan {

@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
+import { Check, SkipForward } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { isWebShell } from '../config/shell'
 import { useActivityStateContext } from '../games/activity/ActivityStateContext'
 import { saveActivityState, getInitialActivityState } from '../games/activity/state'
 import { getCurrentTeam, getCurrentTeamSlotIndex } from '../games/activity/types'
@@ -256,14 +258,14 @@ function TeamInRoundScreen({
           className="game-page__cta"
           onClick={handleGuessed}
         >
-          ✅ Угадали
+          {isWebShell() ? <Check size={20} aria-hidden /> : '✅'} Угадали
         </button>
         <button
           type="button"
           className="game-page__btn game-page__btn--secondary"
           onClick={handleSkip}
         >
-          ⏭️ Пропуск
+          {isWebShell() ? <SkipForward size={20} aria-hidden /> : '⏭️'} Пропуск
         </button>
       </div>
 

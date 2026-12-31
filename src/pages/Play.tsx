@@ -1,7 +1,7 @@
 import { isWebShell } from "../config/shell"
 import { BadgeCheck } from "lucide-react"
 import { ReplayGlyph, ActionGlyph } from "../web-design/ActionGlyph"
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
 import { getDeckFull } from '../data/decks'
 import { getDeckFromIndex, isDeckAdult } from '../data/decksIndex'
@@ -112,6 +112,7 @@ export default function Play() {
   const [displayIndex, setDisplayIndex] = useState(0)
   const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle')
   const animationPhaseRef = useRef<TransitionPhase>('idle')
+  const cardRef = useRef<HTMLDivElement>(null)
   const [localState, setLocalState] = (import.meta.env.MODE === 'web' ? useWebCardState : useLocalState)<UserState>('tcg_state', defaultUserState)
   const { isPremium, loading: premiumLoading } = usePremium()
   useHoldGameSessionLease('cards', state.status === 'ready')
@@ -263,18 +264,11 @@ export default function Play() {
       setPremiumOverlayOpen(true)
       return
     }
-    const last = state.index >= state.cards.length - 1
-    if (last) {
-      setTransitionPhase('leaving')
-      animationPhaseRef.current = 'leaving'
-    } else {
-      setTransitionPhase('leaving')
-      animationPhaseRef.current = 'leaving'
-    }
+    setTransitionPhase('leaving')
+    animationPhaseRef.current = 'leaving'
   }
 
-  const handleCardAnimationEnd = (e: React.AnimationEvent<HTMLDivElement>) => {
-    const name = e.animationName
+  const finishCardAnimation = useCallback((name: string) => {
     const phase = animationPhaseRef.current
 
     if (name === ANIMATION_NAME_LEAVE && phase === 'leaving') {
@@ -306,7 +300,28 @@ export default function Play() {
       setTransitionPhase('idle')
       animationPhaseRef.current = 'idle'
     }
-  }
+  }, [state, setLocalState])
+
+  // Reduced motion can remove a flip before its first frame. In that case
+  // neither animationend nor animationcancel is guaranteed to fire.
+  useEffect(() => {
+    if (!isWebShell() || (transitionPhase !== 'leaving' && transitionPhase !== 'entering')) return
+    const name = transitionPhase === 'leaving' ? ANIMATION_NAME_LEAVE : ANIMATION_NAME_ENTER
+    const flip = cardRef.current?.getAnimations?.().find(
+      animation => 'animationName' in animation && animation.animationName === name
+    )
+    if (!flip) {
+      finishCardAnimation(name)
+      return
+    }
+    let active = true
+    const complete = () => {
+      if (active) finishCardAnimation(name)
+    }
+    // The animation's promise rejects on cancellation, including before start.
+    void flip.finished.then(complete, complete)
+    return () => { active = false }
+  }, [transitionPhase, finishCardAnimation])
 
   const handleBackClick = () => {
     if (state.status !== 'ready' || transitionPhase !== 'idle') return
@@ -534,8 +549,9 @@ export default function Play() {
 
       <div className="play-card-wrap">
         <div
+          ref={cardRef}
           className={`play-card ${cardPhaseClass}`}
-          onAnimationEnd={handleCardAnimationEnd}
+          onAnimationEnd={isWebShell() ? undefined : event => finishCardAnimation(event.animationName)}
         >
           <div className="play-card__inner">
             {cardPrompt && <p className="play-card__prompt">{cardPrompt}</p>}

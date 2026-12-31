@@ -341,7 +341,7 @@ function MafiaRoles() {
             className="mafia-page__cta mafia-roles__next-btn"
             onClick={handleNext}
           >
-            {isLast ? 'Начать раунд' : 'Передать следующему →'}
+            {isLast ? 'Начать раунд' : web ? 'Передать следующему' : 'Передать следующему →'}
           </button>
         )}
       </div>

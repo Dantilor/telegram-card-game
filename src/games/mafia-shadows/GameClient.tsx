@@ -537,7 +537,7 @@ function Room({ session, state, refresh, sound, setSound, audio, leave }: {
   else if (state.room.phase === 'discussion') content = <Discussion state={state} act={act} />
   else if (state.room.phase === 'vote') content = <Vote state={state} act={act} selected={selected} setSelected={setSelected} />
   else content = <Finished state={state} act={act} />
-  return <main className={`room phase-${state.room.phase}`} aria-busy={busy}><div className="room-bg" /><div className="room-inner"><Header state={state} sound={sound} setSound={setSound} leave={leave} /><div className="content">{content}</div></div>{busy && <div className="lock"><i /></div>}</main>
+  return <main className={`room phase-${state.room.phase}`} aria-busy={busy}><div className="room-bg" /><div className="room-inner"><Header state={state} sound={sound} setSound={setSound} leave={leave} /><div className="ms-content">{content}</div></div>{busy && <div className="lock"><i /></div>}</main>
 }
 
 export function GameClient() {

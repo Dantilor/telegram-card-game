@@ -206,11 +206,13 @@ body:has(.webStage)
   color: #6027bb;
 }
 .ws-board {
+  --nav-side: 6.6rem;
+  --board-side: 30px;
   overflow-wrap: anywhere;
   position: relative;
   background: var(--sheet);
   border-radius: 28px;
-  padding: 26px 30px 30px;
+  padding: 26px var(--board-side) 30px;
   box-shadow:
     0 3px 0 #d9ccea,
     0 13px 36px #4331700c;
@@ -218,13 +220,17 @@ body:has(.webStage)
 }
 .ws-phase {
   position: absolute;
-  top: 35px;
+  top: 26px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  max-width: calc(100% - 2 * (var(--board-side) + var(--nav-side) + 8px));
   gap: 7px;
-  white-space: nowrap;
+  line-height: 1.2;
   pointer-events: none;
   font-weight: 840;
   letter-spacing: -0.02em;
@@ -232,6 +238,12 @@ body:has(.webStage)
 }
 .ws-phase svg {
   color: var(--violet);
+  flex: none;
+}
+.ws-phase--brand {
+  font: 740 14px/1.2 var(--display);
+  letter-spacing: -0.04em;
+  color: #3e285c;
 }
 .webStage
   .ws-board
@@ -967,7 +979,7 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
 .webStage .quiz-question__timer--clutch .quiz-question__timer-bar {
   background: #ffaf98;
 }
-.webStage [class$="__timer-text"] {
+.app.app--web .webStage .ws-board [class$="__timer-text"] {
   position: static;
   transform: none;
   font-size: 15px;
@@ -1131,11 +1143,15 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   margin-top: 5px;
 }
 .webStage .quiz-result__scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   background: transparent;
   padding: 0;
   border: 0;
 }
 .webStage .quiz-result__player {
+  margin: 0;
   border-radius: 14px;
   padding: 11px 16px;
   color: #0c5b43;
@@ -1405,6 +1421,9 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   height: auto;
   min-height: 0;
 }
+.webStage .mafia-night-step__label {
+  margin-bottom: 10px;
+}
 .webStage .mafia-night-step__card {
   min-height: 300px;
   height: auto;
@@ -1454,7 +1473,16 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   color: var(--ink);
 }
 .webStage
-  :is(.alias-play__phase, .activity-play__turn-ready, .alias-play__turn-ready) {
+  :is(
+    .alias-play__phase,
+    .game-page__phase,
+    .activity-play--results,
+    .alias-play--results,
+    .pt__phase-head,
+    .pt__body,
+    .activity-play__turn-ready,
+    .alias-play__turn-ready
+  ) {
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -1462,12 +1490,17 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   height: auto;
   min-height: 0;
 }
+.webStage :is(.activity-play__score-bar, .activity-play__footer,
+  .activity-play__results-header, .alias-play__results-header,
+  .alias-play__full-round-scores, .pt__track-wrap, .pt__turn-label) {
+  margin-block: 0;
+}
 .webStage :is(.alias-play__word-card, .activity-play__card) {
   min-height: clamp(170px, 29vh, 320px);
 }
-.webStage :is(.alias-play__word, .activity-play__word) {
-  font: 750 clamp(24px, 3.8vw, 42px) / 1.25 var(--display);
-  letter-spacing: -0.04em;
+.app.app--web .webStage .ws-board :is(.alias-play__word, .activity-play__word) {
+  font-size: clamp(24px, 3.8vw, 34px);
+  line-height: 1.25;
 }
 .webStage
   :is(
@@ -1476,7 +1509,6 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     .truth-dare-card__type,
     .ft__card-question,
     .pt__phrase-hint,
-    .pt__phrase-round,
     .play-card__prompt,
     .wiw-situation__badge
   ) {
@@ -1655,6 +1687,13 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   font-size: 12px;
   color: #6536b0;
 }
+.webStage[data-stage="card"][data-scene="play"] .ws-frame {
+  max-width: 720px;
+}
+/* Keep the question and its nav in the same column as the stage title. */
+.app.app--web .webStage .ws-board > .play-page {
+  max-width: none !important;
+}
 .webStage .play-card-wrap {
   min-height: 0;
   overflow: visible;
@@ -1672,8 +1711,9 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
 .webStage .play-card__text {
   font-size: clamp(21px, 2.1vw, 27px);
 }
-.webStage .play-page__actions {
+.webStage .ws-board .play-page__actions {
   margin-top: 10px;
+  gap: 12px;
 }
 .webStage .play-page__state--finish {
   height: auto;
@@ -1689,6 +1729,12 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   border: 1px solid #e8d1a5;
   border-radius: 18px;
   box-shadow: 0 3px #e6d8bc;
+}
+.webStage .rt-page__deck-desc {
+  margin-bottom: 6px;
+}
+.webStage .rt-page__deck-meta {
+  margin-bottom: 12px;
 }
 .webStage .rt-page__deck-cta {
   background: #255f51;
@@ -1758,10 +1804,11 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     padding: 24px 15px 40px;
   }
   .ws-board {
-    padding: 20px;
+    --board-side: 20px;
+    padding: 20px var(--board-side);
   }
   .ws-phase {
-    top: 29px;
+    top: 20px;
     font-size: 14px;
   }
   .ws-frame {
@@ -1789,11 +1836,12 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     display: none;
   }
   .ws-board {
+    --board-side: 16px;
     border-radius: 22px;
-    padding: 16px;
+    padding: 16px var(--board-side);
   }
   .ws-phase {
-    top: 26px;
+    top: 16px;
     font-size: 14px;
   }
   .webStage
@@ -1836,13 +1884,18 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     font-size: 16px;
   }
 }
-@media (max-width: 560px) {
-  .webStage .home-btn {
-    padding: 0 12px;
-    min-width: 44px;
-    min-height: 44px;
+@media (max-width: 760px) {
+  .webStage .ws-board {
+    --nav-side: 44px;
   }
-  .webStage .home-btn span {
+  /* The legacy game shells set a 6.6rem minimum even for icon-only buttons. */
+  #root .webStage .ws-board .home-btn[class*="__nav-btn"] {
+    width: var(--nav-side) !important;
+    min-width: var(--nav-side) !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+  }
+  #root .webStage .ws-board .home-btn[class*="__nav-btn"] .ui-icon-with-text {
     font-size: 0;
     gap: 0;
   }
@@ -1850,8 +1903,9 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     width: 19px;
     height: 19px;
   }
-  .ws-phase {
-    top: 28px;
+}
+@media (max-width: 560px) {
+  .ws-phase:not(.ws-phase--brand) {
     font-size: 15px;
   }
   .webStage
@@ -1934,7 +1988,7 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
     padding-inline: 7px;
   }
   .ws-board {
-    padding-inline: 12px;
+    --board-side: 12px;
   }
   .webStage :is(.game-page__chip, .alias-page__chip, .mafia-page__chip) {
     padding: 7px 5px;
@@ -2054,20 +2108,6 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   border-color: #514665;
   box-shadow: none;
 }
-.webStage .ws-board:has(.ft, .pt, .wiw-game) :is(.game-page__top) {
-  position: relative;
-}
-.webStage .ws-board:has(.ft, .pt, .wiw-game) .game-page__top:after {
-  content: "GameNight Host";
-  font: 740 14px/1.2 var(--display);
-  letter-spacing: -0.04em;
-  color: #3e285c;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  pointer-events: none;
-}
 .webStage .wiw-game:not(.wiw-game--celebrate) .games-page-header__title {
   display: none;
 }
@@ -2097,8 +2137,11 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
 .webStage .ft__category-card:focus-visible {
   outline: 2px solid #7d48c8;
 }
+.webStage .ft > .ft {
+  gap: 16px;
+}
 .webStage .ft__intro {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 .webStage .ft__category-title {
   font-size: 16px;
@@ -2115,6 +2158,34 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
 }
 .webStage .pt__setup-scroll {
   gap: 20px;
+}
+.webStage .pt__vote-head {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.webStage .pt__vote-head > *,
+.webStage .pt__reveal-head,
+.webStage .pt__reveal-text,
+.webStage .pt__majority-badge {
+  margin: 0;
+}
+.webStage .pt__reveal-list {
+  gap: 12px;
+}
+.webStage .pt__reveal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.webStage .pt__reveal-stats {
+  align-items: center;
+  font-size: 14px;
+}
+.webStage .pt__reveal-stats strong {
+  margin-left: auto;
+  color: var(--violet);
+  font-size: 17px;
 }
 .webStage :is(.sabotage-role__pass, .sabotage-role__reveal) {
   display: grid;
@@ -2381,6 +2452,7 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
 .webStage .play-page__state-actions {
   display: grid;
   gap: 12px;
+  margin-top: 16px;
 }
 .webStage
   :is(
@@ -2437,9 +2509,6 @@ body:has(.webStage) > [role="dialog"] .adult-confirm__policy,
   }
   .webStage .mafia-night-step__card {
     padding: 20px 14px;
-  }
-  .webStage .mafia-night-step__label {
-    margin-bottom: 10px;
   }
   .webStage .ws-board .quiz-final__row {
     grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) auto;

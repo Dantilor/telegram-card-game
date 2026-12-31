@@ -119,6 +119,23 @@ html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .gnh-ga
 }
 
 /* Scenario counter «01 / 06» + prev/next icons beside it */
+@media (max-width: 359px) {
+  .app.app--web .bunker-host .shelf .between {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .app.app--web .bunker-host .shelf .row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    justify-items: start;
+  }
+  .app.app--web .bunker-host .shelf .row .icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf #count,
 html[data-gnh-shell='web'] #root .app.app--web .gnh-inside .bunker-shell .bunker-host .shelf small#count {
   display: inline-block !important;

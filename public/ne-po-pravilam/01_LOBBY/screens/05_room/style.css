@@ -1,0 +1,79 @@
+.lobby h1{font-size:clamp(38px,4.1vw,56px);margin:7px 0 18px}
+.inviteBar,.roomTools,.roomTools>div,.roomTools span,.role,.status,.rank{display:flex;align-items:center;justify-content:center;gap:10px}
+.inviteBar{gap:18px;flex-wrap:wrap}
+.roomcode{gap:12px;color:var(--gold)}
+.roomcode span{font-size:14px;color:#cad7ec}
+.roomcode strong{font:700 29px Oswald;letter-spacing:.14em}
+.roomTools{justify-content:space-between;margin:24px 0 12px;font-size:16px}
+.roomTools span{font-size:13px}
+.players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.size1{grid-template-columns:minmax(0,230px);justify-content:center}
+.size2{grid-template-columns:repeat(2,minmax(0,230px));justify-content:center}
+.size3{grid-template-columns:repeat(3,minmax(0,230px));justify-content:center}
+.player{display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;padding:18px 8px;isolation:isolate;border:1px solid #769ceb61;background:linear-gradient(180deg,#112a56ed,#080e29f5);border-radius:23px}
+.player:before{content:"";position:absolute;inset:5px;border:1px solid #91c6ff15;border-radius:18px;pointer-events:none}
+.player.self{border-color:#f6cb73;box-shadow:0 0 30px #fac15317,inset 0 1px 14px #f4c17116}
+.player.self:before{border-color:#ffc46038}
+.role{font-size:10px;letter-spacing:.09em;text-transform:uppercase;gap:5px;height:19px;color:#bbcff2;font-weight:700}
+.player:first-child .role{color:var(--gold)}
+.portrait{width:min(112px,10vw);aspect-ratio:1;border-radius:50%;margin:16px 0 10px;position:relative;padding:4px;background:linear-gradient(40deg,#3b5994,#d6f7ff,#4277cf);box-shadow:0 0 24px #488fff44}
+.self .portrait{background:var(--metal);box-shadow:0 0 27px #f6a8424f}
+.portrait .mask{box-shadow:0 0 0 2px #050c27}
+.player h3{font-size:20px;letter-spacing:-.03em;max-width:100%;overflow-wrap:anywhere;line-height:1.28}
+.rank{margin:4px 0 12px;min-height:22px}
+.status{margin-top:auto;gap:4px;line-height:1.15;background:#b9c9eb10;font-size:13px;padding:6px 12px;border-radius:32px;color:#b1bfdb;font-weight:700}
+.status.yes{background:#22e1af14;color:var(--green)}
+.manage{width:34px;height:34px;position:absolute;right:5px;top:6px;color:#d9e3f7;border-radius:50%;font-size:12px}
+.launch{width:min(100%,345px);margin:26px auto 0}
+.launch p{margin:14px 0 8px}
+.players:not(:is(.size1,.size2,.size3,.size4)) .portrait{width:70px;margin:9px 0}
+.players:not(:is(.size1,.size2,.size3,.size4)) .player{padding-block:12px}
+@media(min-width:751px) and (max-height:790px){.portrait{width:88px;margin-block:10px}.roomTools{margin:12px 0}.lobby h1{font-size:40px;margin-bottom:8px}.launch{margin-top:20px}.player{padding-block:14px}}
+@media(max-width:980px){.role{padding-right:16px;font-size:9px}.players{gap:10px}.manage{right:1px}.badge{font-size:13px}}
+@media(max-width:750px){
+ .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player{padding:13px 7px;border-radius:18px}
+ .portrait{width:76px;margin:10px 0}
+ .player h3{font-size:17px}.rank{margin:4px 0 9px}
+ .rank .badge{font-size:12px;gap:4px}
+ .roomTools{margin:13px 0 10px;font-size:14px;flex-wrap:wrap}
+ .roomTools>div{gap:6px}.roomTools span{font-size:11px}
+ .inviteBar{gap:5px 12px}.roomcode span{display:none}.roomcode{gap:6px}.roomcode strong{font-size:23px}
+ .inviteBar .small,.roomTools .small{font-size:12px;padding:0 11px}
+ .lobby h1{margin-bottom:13px}.launch{margin-top:21px}
+ .manage{top:5px;right:3px}.role{font-size:9px;letter-spacing:.02em;gap:3px}
+ .role svg{width:13px}.status{font-size:12px}
+}
+@media(max-width:365px){.role{font-size:8px}.manage{right:0;top:5px}.role svg{display:none}}
+
+@media(max-width:750px){.players.size1{grid-template-columns:minmax(0,230px)}.players.size3 .player:last-child{grid-column:1/-1;width:calc((100% - 10px)/2);justify-self:center}}
+.rank .badge{padding:5px 9px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:9px;background:linear-gradient(140deg,#ffffff0b,#04091b80);max-width:100%;text-align:center;box-shadow:inset 0 0 9px #ffffff08}.rank .badge.legendary,.rank .badge.epic{box-shadow:0 0 13px color-mix(in srgb,currentColor 17%,transparent)}
+
+/* Keep the launch controls close to the roster on phones. */
+@media(max-width:750px){
+ body[data-view=room] main{padding-block:6px 20px}
+ .lobby h1{font-size:clamp(29px,8vw,38px);margin:2px 0 10px}
+ .lobby .player{padding-block:9px}
+ .lobby .portrait{width:clamp(48px,8svh,70px);margin:6px 0}
+ .lobby .rank:empty{display:none}
+ .lobby .player h3{margin-bottom:7px;font-size:16px}
+ .lobby .launch{margin-top:15px}
+ .lobby .launch p{margin:9px 0 0}
+ .lobby .manage{width:38px;height:38px;top:0}
+ .lobby .roomcode{min-height:40px}
+ .lobby .role{padding-inline:0 24px}
+ .lobby .status{padding-block:5px}
+ .lobby .players:not(:is(.size1,.size2,.size3,.size4)) .portrait{width:46px;margin:6px 0}
+}
+@media(max-width:750px) and (max-height:660px){
+ .lobby .players{gap:7px}
+ .lobby .player{padding-block:6px}
+ .lobby .portrait{width:44px;margin:3px 0}
+ .lobby .player h3{font-size:15px;margin-bottom:5px}
+ .lobby .roomTools{margin:4px 0 7px}
+ .lobby .launch{margin-top:12px}
+ .lobby .eyebrow{display:none}
+ .lobby .status{padding:3px 8px}
+ .lobby .inviteBar{gap:3px 8px}
+ .lobby .inviteBar .small{padding-inline:7px;gap:4px}
+}

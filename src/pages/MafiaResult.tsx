@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { getTg } from '../utils/telegram'
 import { useMafiaGame } from '../games/mafia/MafiaGameContext'
 import { ROLE_LABELS } from '../games/mafia/types'
@@ -12,6 +12,7 @@ import './MafiaResult.css'
 function MafiaResult() {
   const navigate = useNavigate()
   const { state, dispatch } = useMafiaGame()
+  if (!state.winner) return <Navigate to="/mafia" replace />
   const isPeacefulWin = state.winner === 'peaceful'
 
   const persistRoster = () => {

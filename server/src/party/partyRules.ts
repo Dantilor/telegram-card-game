@@ -81,6 +81,11 @@ export function infectedCycleOutcome(activeCount: number, honestCount: number) {
   return { success: activeCount > 0 && sabotaged === 0, sabotaged }
 }
 
+// The infected_rooms constraint accepts A-Z and 2-9. Keep new codes keypad-friendly.
+export function infectedRoomCode(randomInt: (max: number) => number): string {
+  return Array.from({ length: 6 }, () => String(2 + randomInt(8))).join('')
+}
+
 export function numericRoomCode(randomInt: (max: number) => number): string {
   return String(100000 + randomInt(900000))
 }

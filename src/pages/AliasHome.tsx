@@ -154,97 +154,99 @@ function AliasHome() {
 
   return (
     <div className="alias-page alias-home" onPointerDown={handleTapOutside}>
-      <div className="alias-page__top">
-        <HomeButton
-          className="alias-page__nav-btn"
-          onBeforeNavigate={() => {
-            if (dirty) {
-              setShowExitConfirm('home')
-              return true
-            }
-            return false
-          }}
+      <div className="game-setup-scroll">
+        <div className="alias-page__top">
+          <HomeButton
+            className="alias-page__nav-btn"
+            onBeforeNavigate={() => {
+              if (dirty) {
+                setShowExitConfirm('home')
+                return true
+              }
+              return false
+            }}
+          />
+          <BackButton onClick={handleBackClick} className="alias-page__nav-btn alias-page__back" />
+        </div>
+
+        <GamesPageHeader
+          title="Ассоциации"
+          tagline="Никаких однокоренных слов. Только логика."
         />
-        <BackButton onClick={handleBackClick} className="alias-page__nav-btn alias-page__back" />
+
+        <div className="alias-home__how alias-page__panel alias-page__panel--glow-b">
+          <h3 className="alias-home__how-title">Как играть</h3>
+          <ul className="alias-home__how-list">
+            <li>Выберите категории и введите имена участников (команды по 2+ человека)</li>
+            <li>Игрок объясняет слова жестами или описанием, без однокоренных слов</li>
+            <li>За каждый верный ответ — балл. Побеждает команда с большим счётом</li>
+          </ul>
+        </div>
+
+        <section className="alias-home__section alias-page__section">
+          <h2 className="alias-page__section-title">Количество команд</h2>
+          <div className="alias-page__chip-row">
+            {TEAM_COUNT_OPTIONS.map((count) => (
+              <button
+                key={count}
+                type="button"
+                className={`alias-page__chip ${teamCount === count ? 'is-active' : ''}`}
+                onClick={() => handleTeamCount(count)}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="alias-home__section alias-page__section">
+          <h2 className="alias-page__section-title">Таймер раунда</h2>
+          <div className="alias-page__chip-row">
+            {TIMER_OPTIONS.map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                className={`alias-page__chip alias-page__chip--wide ${state.timerSeconds === sec ? 'is-active' : ''}`}
+                onClick={() => handleTimer(sec)}
+              >
+                {sec} сек
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="alias-home__section alias-page__section">
+          <h2 className="alias-page__section-title">
+            Категории <span className="alias-home__section-hint">(выберите одну или несколько)</span>
+          </h2>
+          {state.categoryIds.length === 0 && (
+            <p className="alias-home__category-hint" role="status">Выберите минимум одну категорию</p>
+          )}
+          <div className="alias-home__categories">
+            {ALIAS_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`alias-home__category-card alias-page__panel alias-page__panel--glow-a ${state.categoryIds.includes(cat.id) ? 'is-active' : ''}`}
+                onClick={() => handleCategoryClick(cat.id, cat.paid, cat.adult)}
+              >
+                <span className="alias-home__category-emoji" aria-hidden>{cat.emoji}</span>
+                <span className="alias-home__category-title">{cat.title}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="alias-home__section alias-home__section--teams">
+          {/* Не вешать key на TeamsSetupBlock от teamCount/timer/categories — иначе remount сбрасывает подсветки и локальный state. */}
+          <TeamsSetupBlock
+            teamCount={teamCount}
+            teams={teams}
+            dispatch={dispatch}
+            teamHint={validationHint !== 'Выберите минимум одну категорию' ? validationHint : null}
+          />
+        </section>
       </div>
-
-      <GamesPageHeader
-        title="Ассоциации"
-        tagline="Никаких однокоренных слов. Только логика."
-      />
-
-      <div className="alias-home__how alias-page__panel alias-page__panel--glow-b">
-        <h3 className="alias-home__how-title">Как играть</h3>
-        <ul className="alias-home__how-list">
-          <li>Выберите категории и введите имена участников (команды по 2+ человека)</li>
-          <li>Игрок объясняет слова жестами или описанием, без однокоренных слов</li>
-          <li>За каждый верный ответ — балл. Побеждает команда с большим счётом</li>
-        </ul>
-      </div>
-
-      <section className="alias-home__section alias-page__section">
-        <h2 className="alias-page__section-title">Количество команд</h2>
-        <div className="alias-page__chip-row">
-          {TEAM_COUNT_OPTIONS.map((count) => (
-            <button
-              key={count}
-              type="button"
-              className={`alias-page__chip ${teamCount === count ? 'is-active' : ''}`}
-              onClick={() => handleTeamCount(count)}
-            >
-              {count}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="alias-home__section alias-page__section">
-        <h2 className="alias-page__section-title">Таймер раунда</h2>
-        <div className="alias-page__chip-row">
-          {TIMER_OPTIONS.map((sec) => (
-            <button
-              key={sec}
-              type="button"
-              className={`alias-page__chip alias-page__chip--wide ${state.timerSeconds === sec ? 'is-active' : ''}`}
-              onClick={() => handleTimer(sec)}
-            >
-              {sec} сек
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="alias-home__section alias-page__section">
-        <h2 className="alias-page__section-title">
-          Категории <span className="alias-home__section-hint">(выберите одну или несколько)</span>
-        </h2>
-        {state.categoryIds.length === 0 && (
-          <p className="alias-home__category-hint" role="status">Выберите минимум одну категорию</p>
-        )}
-        <div className="alias-home__categories">
-          {ALIAS_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={`alias-home__category-card alias-page__panel alias-page__panel--glow-a ${state.categoryIds.includes(cat.id) ? 'is-active' : ''}`}
-              onClick={() => handleCategoryClick(cat.id, cat.paid, cat.adult)}
-            >
-              <span className="alias-home__category-emoji" aria-hidden>{cat.emoji}</span>
-              <span className="alias-home__category-title">{cat.title}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="alias-home__section alias-home__section--teams">
-        {/* Не вешать key на TeamsSetupBlock от teamCount/timer/categories — иначе remount сбрасывает подсветки и локальный state. */}
-        <TeamsSetupBlock
-          teamCount={teamCount}
-          teams={teams}
-          dispatch={dispatch}
-          teamHint={validationHint !== 'Выберите минимум одну категорию' ? validationHint : null}
-        />
-      </section>
 
       <div className="alias-home__actions">
         <button

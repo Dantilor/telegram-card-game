@@ -34,16 +34,21 @@ export function loadActivityState(): ActivityState {
     if (!raw) return getInitialActivityState()
     const parsed = JSON.parse(raw) as Partial<ActivityState>
     const initial = getInitialActivityState()
-    return {
-      ...initial,
-      ...parsed,
-      teams: Array.isArray(parsed.teams)
-        ? parsed.teams.map((t, i) => ({
-            name: t?.name ?? initial.teams[i]?.name ?? '',
-            players: Array.isArray(t?.players) ? t.players : [],
-          }))
-        : initial.teams,
+    const state = { ...initial, ...parsed }
+    if (!Array.isArray(state.teams) || !Array.isArray(state.categoryIds) ||
+        !Array.isArray(state.teamScores) || !Array.isArray(state.teamGuessed) ||
+        !Array.isArray(state.activeTeamSlots) || !Array.isArray(state.usedWords) ||
+        !['setup', 'turn_ready', 'in_round', 'round_results', 'game_over'].includes(state.phase)) return initial
+    state.teams = initial.teams.map((fallback, i) => {
+      const team = state.teams[i]
+      if (!team || typeof team.name !== 'string' || !Array.isArray(team.players)) return fallback
+      return { name: team.name, players: team.players.filter(name => typeof name === 'string') }
+    })
+    if (state.phase !== 'setup' && (state.activeTeamSlots[state.currentTeamIndex] === undefined ||
+        (state.phase === 'in_round' && (!state.currentWord || !state.roundEndsAt)))) {
+      return { ...initial, teams: state.teams, categoryIds: state.categoryIds }
     }
+    return state
   } catch {
     return getInitialActivityState()
   }

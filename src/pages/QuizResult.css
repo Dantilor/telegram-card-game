@@ -186,3 +186,21 @@
   min-height: 2.75rem;
   font-size: 0.92rem;
 }
+
+.quiz-result__scroll {
+  overflow-wrap: anywhere;
+}
+
+[data-theme="neon-light"] .quiz-result__player--correct :is(.quiz-result__points, .quiz-result__status) {
+  color: #116447;
+}
+
+[data-theme="neon-light"] .quiz-result__player--wrong :is(.quiz-result__points, .quiz-result__status) {
+  color: #a02240;
+}
+
+@media (max-height: 680px) {
+  .quiz-result__header { display: flex; align-items: center; justify-content: space-between; }
+  .quiz-result__player { padding: .3rem .4rem; }
+  .quiz-result__scroll > .game-page__panel { padding-block: .45rem; }
+}

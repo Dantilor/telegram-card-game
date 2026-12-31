@@ -1,67 +1,44 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useCustomDecks } from '../hooks/useCustomDecks'
+import { useBack } from '../hooks/useBack'
 import { haptic } from '../utils/telegram'
 import HomeButton from '../components/HomeButton'
+import BackButton from '../components/BackButton'
+import '../styles/GamePageShell.css'
 import './MyDecks.css'
 
-function MyDecks() {
-  const navigate = useNavigate()
+export default function MyDecks() {
   const { decks } = useCustomDecks()
-
-  const handleBack = () => {
-    haptic('light')
-    if (window.history.length > 1) navigate(-1)
-    else navigate('/decks')
-  }
+  const back = useBack('/decks')
 
   return (
-    <div className="my-decks-page">
-      <div className="my-decks-page__top">
-        <HomeButton />
-        <button type="button" className="btn btn--ghost home-btn my-decks-page__back" onClick={handleBack}>
-          ← Назад
-        </button>
+    <div className="game-page my-decks-page game-page--enter">
+      <div className="game-page__top">
+        <HomeButton className="game-page__nav-btn" />
+        <BackButton onClick={back} className="game-page__nav-btn game-page__back" />
       </div>
       <h1 className="my-decks-page__title">Мои колоды</h1>
-      <Link
-        to="/decks/custom/new"
-        className="btn btn--primary my-decks-page__create"
-        onClick={() => haptic('light')}
-      >
-        ➕ Создать колоду
+      <p className="my-decks-page__note">Колоды хранятся на этом устройстве. Для игры нужен Premium.</p>
+      <Link to="/decks/custom/new" className="game-page__cta my-decks-page__create" onClick={() => haptic('light')}>
+        Создать колоду
       </Link>
-      {decks.length === 0 ? (
-        <div className="my-decks-page__empty card">
-          <p className="my-decks-page__empty-text">Создай свою первую колоду 💜</p>
-          <Link
-            to="/decks/custom/new"
-            className="btn btn--ghost"
-            onClick={() => haptic('light')}
-          >
-            Создать колоду
-          </Link>
-        </div>
-      ) : (
-        <ul className="my-decks-list">
-          {decks.map((deck) => (
-            <li key={deck.id} className="my-decks-item card">
-              <Link to={`/play/${deck.id}`} className="my-decks-item__link">
-                <span className="my-decks-item__title">{deck.title}</span>
-                <span className="my-decks-item__count font-mono">{deck.questions.length}</span>
-              </Link>
-              <Link
-                to={`/decks/custom/${deck.id}/edit`}
-                className="btn btn--ghost my-decks-item__edit"
-                onClick={() => haptic('light')}
-              >
-                Редактировать
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="my-decks-list">
+        {decks.map(deck => (
+          <li key={deck.id} className="my-decks-item game-page__panel game-page__panel--glow-a">
+            <Link to={`/play/${deck.id}`} className="my-decks-item__link">
+              <strong>{deck.title}</strong>
+              <span>Вопросов · {deck.questions.length}</span>
+            </Link>
+            <Link
+              to={`/decks/custom/${deck.id}/edit`}
+              className="game-page__btn game-page__btn--secondary"
+              onClick={() => haptic('light')}
+            >
+              Редактировать
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
-
-export default MyDecks

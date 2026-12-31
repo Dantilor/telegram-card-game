@@ -13,6 +13,8 @@ export type SabotageState = {
   phase: SabotagePhase
   roleViewIndex: number
   task: string
+  recentTasks: string[]
+  suspectId: string | null
   taskDurationSeconds: number
   votes: Record<string, string>
   voteCollectIndex: number

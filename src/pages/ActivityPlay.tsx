@@ -148,6 +148,9 @@ function TeamTurnReadyScreen({
       </header>
 
       <div className="activity-play__turn-info game-page__panel game-page__panel--glow-a">
+        {team?.players.length ? (
+          <p className="activity-play__turn-timer">Ведущий — {team.players[(state.roundNumber - 1) % team.players.length]}</p>
+        ) : null}
         <p className="activity-play__turn-timer">Время раунда: {state.timerSeconds} сек</p>
         <p className="activity-play__turn-hint">
           За это время нужно угадать как можно больше слов с указанным форматом

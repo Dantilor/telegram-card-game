@@ -1,0 +1,9 @@
+.settings{gap:26px}.settings h1{font-size:clamp(32px,4vw,42px)}
+.segments{display:flex;gap:6px}
+.segments button{background:#040b23b0;border:1px solid var(--line);border-radius:14px;height:50px;flex:1}
+.segments button[aria-pressed=true]{color:var(--gold);background:#49362687;border-color:#ffc566}
+.lock{justify-content:space-between;font-size:14px}
+.lock i{display:flex;background:#364568;width:48px;padding:4px;border-radius:20px}
+.lock i:after{content:"";border-radius:100%;width:20px;height:20px;background:#fff;transition:transform .2s}
+.lock[aria-checked=true] i{background:#d79736}
+.lock[aria-checked=true] i:after{transform:translateX(20px)}

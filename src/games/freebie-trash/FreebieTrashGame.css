@@ -128,13 +128,17 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 0.85rem;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 0.25rem 0 max(0.75rem, var(--safe-bottom));
+  margin-inline: -1rem;
+  padding: 0.5rem 1rem 0.75rem;
 }
+
+/* Auto margins centre short cards without putting long text above the scroll origin. */
+.ft__play-area > :first-child { margin-top: auto; }
+.ft__play-area > :last-child { margin-bottom: auto; }
 
 .ft__card {
   flex: 0 0 auto;
@@ -235,6 +239,13 @@
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--game-shell-readable-muted);
+}
+
+@media (max-height: 660px) {
+  .ft__card-head { margin-bottom: 0.2rem; }
+  .ft__card { min-height: 8rem; padding: 0.9rem; gap: 0.75rem; }
+  .ft__card-text { font-size: 1rem; line-height: 1.4; }
+  .ft__play-area { gap: 0.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

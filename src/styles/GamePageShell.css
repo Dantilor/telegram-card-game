@@ -856,6 +856,31 @@ html:has(.game-page) #root {
   }
 }
 
+/* Only the form scrolls. Its last field stays above the action and the home indicator. */
+.game-setup-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overflow-x: hidden;
+  margin-inline: -1rem;
+  padding: 0 1rem 0.75rem;
+  scroll-padding-block: 0.75rem;
+  overscroll-behavior-y: contain;
+}
+
+.game-page:has(.game-setup-scroll),
+.alias-page.alias-home {
+  min-height: 0;
+  padding-bottom: max(0.85rem, var(--safe-bottom, 0px));
+}
+
+.game-setup-scroll + :is(.game-page__actions, .alias-home__actions) {
+  position: static;
+  flex: none;
+  padding-bottom: 0;
+  background: none;
+}
+
 .game-page__actions {
   position: sticky;
   bottom: 0;
@@ -865,4 +890,93 @@ html:has(.game-page) #root {
   padding-top: 0.75rem;
   padding-bottom: max(0.5rem, var(--safe-bottom));
   background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--app-page-bg-color, #050816) 88%, transparent) 28%);
+}
+
+/* Keep the score list and the controls in separate rows on short screens. */
+.game-results-scroll {
+  overflow-wrap: anywhere;
+  padding-top: 0.35rem;
+}
+
+.game-results-scroll + div {
+  flex: none;
+  padding-top: 0.65rem;
+  padding-bottom: 0;
+}
+
+.game-results-scroll :is(.quiz-mini-summary__row, .quiz-final__row) {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr 1fr auto;
+  align-items: center;
+  column-gap: 0.4rem;
+  row-gap: 0.15rem;
+}
+
+.game-results-scroll :is(.quiz-mini-summary__name, .quiz-final__name) {
+  grid-column: 2 / 4;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.game-results-scroll :is(.quiz-mini-summary__rank, .quiz-final__rank) {
+  grid-row: 1 / 3;
+}
+
+.game-results-scroll :is(.quiz-mini-summary__score, .quiz-final__score) {
+  grid-area: 1 / 4 / 3 / 5;
+}
+
+.game-results-scroll :is(.quiz-mini-summary__correct, .quiz-final__correct) {
+  color: var(--game-shell-readable-accent);
+}
+
+:is(.quiz-question__turn-name, .truth-dare-turn__name, .truth-dare-card__text,
+  .alias-play__turn-title, .activity-play__team-name, .sabotage-role__pass-name,
+  .sabotage-vote__targets button, .sabotage-result__saboteur-name) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-height: 480px) {
+  .game-page:has(.game-setup-scroll) .game-setup-scroll {
+    flex: none;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+@media (max-height: 680px) {
+  .game-results-scroll :is(.activity-result__header, .quiz-final__header) {
+    margin: 0 0 .65rem;
+  }
+  .game-results-scroll :is(.quiz-final__winner, .activity-result__winner) {
+    padding: .5rem;
+    gap: .1rem;
+  }
+  .game-results-scroll :is(.quiz-final__row, .activity-result__score-row) {
+    padding: .5rem .65rem;
+  }
+  .game-results-scroll :is(.quiz-final__title, .activity-result__title, .game-page__screen-title) {
+    font-size: 1.15rem;
+    margin-bottom: .5rem;
+  }
+  .game-results-scroll :is(.truth-dare-result__titles, .truth-dare-result__table) {
+    padding: .6rem .8rem;
+    margin-bottom: .65rem;
+  }
+  .game-results-scroll .truth-dare-result__award {
+    grid-template-columns: 1.25rem 1fr minmax(0, .8fr);
+    gap: .35rem;
+    font-size: .85rem;
+    margin-bottom: .35rem;
+  }
+  .game-results-scroll .truth-dare-result__award-name {
+    grid-column: 3;
+    text-align: right;
+  }
+  .game-results-scroll .truth-dare-result__row {
+    padding: .35rem 0;
+    gap: .15rem .55rem;
+  }
+  .game-results-scroll .truth-dare-result__stat { font-size: .78rem; }
 }

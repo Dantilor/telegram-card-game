@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense, useState, type ReactNode } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { waitForTelegramStartParam } from './lib/telegram'
 import { resolveTelegramStartRedirectPath } from './lib/telegramStartRedirect'
 import { useAppHeight } from './hooks/useAppHeight'
@@ -41,39 +41,14 @@ const MafiaShadowsLayout = lazy(() => import('./pages/MafiaShadowsLayout'))
 const DoublesLayout = lazy(() => import('./pages/DoublesLayout'))
 const InfectedLayout = lazy(() => import('./pages/InfectedLayout'))
 const BunkerLayout = lazy(() => import('./pages/BunkerLayout'))
+const ShowLayout = lazy(() => import('./pages/ShowLayout'))
 const VTemeLayout = lazy(() => import('./pages/VTemeLayout'))
 const EveningUnderTheTreeLayout = lazy(() => import('./pages/EveningUnderTheTreeLayout'))
 const YearReviewLayout = lazy(() => import('./pages/YearReviewLayout'))
 const NewYearMysteryLayout = lazy(() => import('./pages/NewYearMysteryLayout'))
 const LastSnowflakeLayout = lazy(() => import('./pages/LastSnowflakeLayout'))
 const CustomDeckEditor = lazy(() => import('./pages/CustomDeckEditor'))
-const AliasHome = lazy(() => import('./pages/AliasHome'))
-const AliasPlay = lazy(() => import('./pages/AliasPlay'))
-const AliasResult = lazy(() => import('./pages/AliasResult'))
-const ActivityHome = lazy(() => import('./pages/ActivityHome'))
-const ActivityPlay = lazy(() => import('./pages/ActivityPlay'))
-const ActivityResult = lazy(() => import('./pages/ActivityResult'))
-const MafiaSetup = lazy(() => import('./pages/MafiaSetup'))
-const MafiaRoles = lazy(() => import('./pages/MafiaRoles'))
-const MafiaNight = lazy(() => import('./pages/MafiaNight'))
-const MafiaDay = lazy(() => import('./pages/MafiaDay'))
-const MafiaVoting = lazy(() => import('./pages/MafiaVoting'))
-const MafiaResult = lazy(() => import('./pages/MafiaResult'))
-const SabotageSetup = lazy(() => import('./pages/SabotageSetup'))
-const SabotageRole = lazy(() => import('./pages/SabotageRole'))
-const SabotageTask = lazy(() => import('./pages/SabotageTask'))
-const SabotageVote = lazy(() => import('./pages/SabotageVote'))
-const SabotageResult = lazy(() => import('./pages/SabotageResult'))
-const QuizHome = lazy(() => import('./pages/QuizHome'))
-const QuizQuestion = lazy(() => import('./pages/QuizQuestion'))
-const QuizResult = lazy(() => import('./pages/QuizResult'))
-const QuizMiniSummary = lazy(() => import('./pages/QuizMiniSummary'))
-const QuizFinal = lazy(() => import('./pages/QuizFinal'))
-const TruthDareSetup = lazy(() => import('./pages/TruthDareSetup'))
-const TruthDareTurn = lazy(() => import('./pages/TruthDareTurn'))
-const TruthDareCard = lazy(() => import('./pages/TruthDareCard'))
-const TruthDareVote = lazy(() => import('./pages/TruthDareVote'))
-const TruthDareResult = lazy(() => import('./pages/TruthDareResult'))
+const MyDecks = lazy(() => import('./pages/MyDecks'))
 const Profile = lazy(() => import('./pages/Profile'))
 const PremiumPage = lazy(() => import('./pages/PremiumPage'))
 const LegalDocumentPage = lazy(() => import('./pages/LegalDocumentPage'))
@@ -125,18 +100,19 @@ function BunkerStartRedirect() {
 }
 
 /** Mini App invite t.me/bot/app?startapp=vt_CODE */
-function VTemeStartRedirect() {
+function PartyStartRedirect() {
   const navigate = useNavigate()
   useEffect(() => {
     let cancelled = false
     void (async () => {
       const param = await waitForTelegramStartParam(4000)
-      const match = /^vt_(\d{6})$/i.exec(String(param || '').trim())
+      const match = /^(vt|show)_(\d{6})$/i.exec(String(param || '').trim())
       if (cancelled || !match) return
       const hashPath = (window.location.hash || '').split('?')[0].replace(/\/$/, '')
       const path = window.location.pathname.replace(/\/$/, '')
-      if (hashPath === '#/v-teme' || path === '/v-teme') return
-      navigate(`/v-teme?room=${match[1]}`, { replace: true })
+      const game = match[1].toLowerCase() === 'show' ? '/ne-po-pravilam' : '/v-teme'
+      if (hashPath === '#' + game || path === game) return
+      navigate(`${game}?room=${match[2]}`, { replace: true })
     })()
     return () => {
       cancelled = true
@@ -203,7 +179,7 @@ function App() {
       <div className={`app${isReady ? ' is-ready' : ''}`}>
         <TelegramLinkStartRedirect />
         <BunkerStartRedirect />
-        <VTemeStartRedirect />
+        <PartyStartRedirect />
         <PlayErrorBoundary>
         <Suspense
           fallback={
@@ -228,48 +204,15 @@ function App() {
         <Route path="/decks" element={<Decks />} />
         <Route path="/mode/:modeId" element={<ModePage />} />
         <Route path="/favorites" element={<Favorites />} />
-        <Route path="/decks/custom" element={<Favorites />} />
+        <Route path="/decks/custom" element={<MyDecks />} />
         <Route path="/decks/custom/new" element={<CustomDeckEditor />} />
         <Route path="/decks/custom/:id/edit" element={<CustomDeckEditor />} />
-        <Route path="/alias" element={<AliasLayout />}>
-          <Route index element={<AliasHome />} />
-          <Route path="play" element={<AliasPlay />} />
-          <Route path="result" element={<AliasResult />} />
-        </Route>
-        <Route path="/activity" element={<ActivityLayout />}>
-          <Route index element={<ActivityHome />} />
-          <Route path="play" element={<ActivityPlay />} />
-          <Route path="result" element={<ActivityResult />} />
-        </Route>
-        <Route path="/mafia" element={<MafiaLayout />}>
-          <Route index element={<MafiaSetup />} />
-          <Route path="roles" element={<MafiaRoles />} />
-          <Route path="night" element={<MafiaNight />} />
-          <Route path="day" element={<MafiaDay />} />
-          <Route path="voting" element={<MafiaVoting />} />
-          <Route path="result" element={<MafiaResult />} />
-        </Route>
-        <Route path="/sabotage" element={<SabotageLayout />}>
-          <Route index element={<SabotageSetup />} />
-          <Route path="role" element={<SabotageRole />} />
-          <Route path="task" element={<SabotageTask />} />
-          <Route path="vote" element={<SabotageVote />} />
-          <Route path="result" element={<SabotageResult />} />
-        </Route>
-        <Route path="/quiz" element={<QuizLayout />}>
-          <Route index element={<QuizHome />} />
-          <Route path="play" element={<QuizQuestion />} />
-          <Route path="result" element={<QuizResult />} />
-          <Route path="mini-summary" element={<QuizMiniSummary />} />
-          <Route path="final" element={<QuizFinal />} />
-        </Route>
-        <Route path="/truth-dare" element={<TruthDareLayout />}>
-          <Route index element={<TruthDareSetup />} />
-          <Route path="turn" element={<TruthDareTurn />} />
-          <Route path="card" element={<TruthDareCard />} />
-          <Route path="vote" element={<TruthDareVote />} />
-          <Route path="result" element={<TruthDareResult />} />
-        </Route>
+        <Route path="/alias/*" element={<AliasLayout />} />
+        <Route path="/activity/*" element={<ActivityLayout />} />
+        <Route path="/mafia/*" element={<MafiaLayout />} />
+        <Route path="/sabotage/*" element={<SabotageLayout />} />
+        <Route path="/quiz/*" element={<QuizLayout />} />
+        <Route path="/truth-dare/*" element={<TruthDareLayout />} />
         <Route path="/who-is-who" element={<WhoIsWhoLayout />} />
         <Route path="/phrase-translator" element={<PhraseTranslator />} />
         <Route path="/freebie-trash" element={<FreebieTrashLayout />} />
@@ -280,6 +223,7 @@ function App() {
         <Route path="/doubles" element={<DoublesLayout />} />
         <Route path="/infected" element={<InfectedLayout />} />
         <Route path="/bunker" element={<BunkerLayout />} />
+        <Route path="/ne-po-pravilam" element={<ShowLayout />} />
         <Route path="/v-teme" element={<VTemeLayout />} />
         <Route path="/evening-under-the-tree" element={<EveningUnderTheTreeLayout />} />
         <Route path="/year-review/*" element={<YearReviewLayout />} />
@@ -302,6 +246,7 @@ function App() {
         <Route path="/legal/privacy" element={<LegalDocumentPage documentId="privacy" />} />
         <Route path="/legal/terms" element={<LegalDocumentPage documentId="agreement" />} />
         <Route path="/legal/premium" element={<LegalDocumentPage documentId="offer" />} />
+        <Route path="*" element={<Navigate to="/games" replace />} />
         </Routes>
         </Suspense>
         </PlayErrorBoundary>

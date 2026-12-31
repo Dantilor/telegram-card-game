@@ -1,4 +1,5 @@
-import type { Question, Multiplier } from './types'
+import { standings } from '../standings'
+import type { Question, Multiplier, Player } from './types'
 
 const BASE_POINTS: Record<number, number> = {
   1: 10,
@@ -45,4 +46,8 @@ export function getFiftyFiftyIndices(correctIndex: number): number[] {
 export function getRandomBooster(): 'fiftyFifty' | 'pause' | 'insurance' {
   const arr: Array<'fiftyFifty' | 'pause' | 'insurance'> = ['fiftyFifty', 'pause', 'insurance']
   return arr[Math.floor(Math.random() * arr.length)]!
+}
+
+export function quizStandings(players: Player[]) {
+  return standings(players, (a, b) => b.correctCount - a.correctCount || b.score - a.score)
 }

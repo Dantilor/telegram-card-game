@@ -102,3 +102,5 @@
   flex-direction: column;
   gap: 0.55rem;
 }
+
+.sabotage-result__vote { text-align: center; line-height: 1.45; overflow-wrap: anywhere; }

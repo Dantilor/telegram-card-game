@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { quizStandings } from '../games/quiz/gameEngine'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
 import { haptic } from '../utils/telegram'
 import { hapticSelection } from '../utils/haptics'
@@ -13,16 +14,13 @@ function QuizMiniSummary() {
   const { state, dispatch } = useQuizGame()
   const [showExitConfirm, setShowExitConfirm] = useState(false)
 
-  const sorted = [...state.players].sort((a, b) => {
-    if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount
-    return b.score - a.score
-  })
-  const leader = sorted[0]
+  const board = quizStandings(state.players)
+  const leaders = board.filter(p => p.rank === 1).map(p => p.entry.name)
+  const leader = board[0]?.entry
 
   const handleContinue = () => {
     hapticSelection()
     dispatch({ type: 'CONTINUE_5' })
-    navigate('/quiz/play')
   }
 
   const handleBack = () => {
@@ -49,22 +47,24 @@ function QuizMiniSummary() {
         <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
       </div>
 
-      <h1 className="quiz-mini-summary__title">Мини-итог</h1>
-      <p className="quiz-mini-summary__subtitle">После {state.questionsAnswered} вопросов</p>
-      {leader && (
-        <p className="quiz-mini-summary__leader-label">В лидерах: {leader.name}</p>
-      )}
+      <div className="game-setup-scroll game-results-scroll">
+        <h1 className="quiz-mini-summary__title">Мини-итог</h1>
+        <p className="quiz-mini-summary__subtitle">После {state.questionsAnswered} вопросов</p>
+        {leader && (
+          <p className="quiz-mini-summary__leader-label">{leaders.length > 1 ? 'Лидируют' : 'Лидер'} — {leaders.join(', ')}</p>
+        )}
 
-      <div className="quiz-mini-summary__leaderboard game-page__panel game-page__panel--glow-a">
-        {sorted.map((p, i) => (
-          <div key={p.id} className={`quiz-mini-summary__row ${i === 0 ? 'quiz-mini-summary__row--leader' : ''}`}>
-            <span className="quiz-mini-summary__rank">{i + 1}</span>
-            <span className="quiz-mini-summary__name">{p.name}</span>
-            <span className="quiz-mini-summary__correct">{p.correctCount} верно</span>
-            <span className="quiz-mini-summary__wrong">{p.wrongCount} неверно</span>
-            <span className="quiz-mini-summary__score">{p.score}</span>
-          </div>
-        ))}
+        <div className="quiz-mini-summary__leaderboard game-page__panel game-page__panel--glow-a">
+          {board.map(({ entry: p, rank }) => (
+            <div key={p.id} className={`quiz-mini-summary__row ${rank === 1 ? 'quiz-mini-summary__row--leader' : ''}`}>
+              <span className="quiz-mini-summary__rank">{rank}</span>
+              <span className="quiz-mini-summary__name">{p.name}</span>
+              <span className="quiz-mini-summary__correct">{p.correctCount} верно</span>
+              <span className="quiz-mini-summary__wrong">{p.wrongCount} неверно</span>
+              <span className="quiz-mini-summary__score">{p.score}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="quiz-mini-summary__actions">

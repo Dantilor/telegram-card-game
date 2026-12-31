@@ -115,7 +115,7 @@ function Input({ className = "", ...props }: InputHTMLAttributes<HTMLInputElemen
   return <input className={className} {...props} />;
 }
 function Switch({ checked, onCheckedChange }: { checked: boolean; onCheckedChange: (value: boolean) => void }) {
-  return <button type="button" role="switch" aria-checked={checked} data-checked={checked ? "" : undefined} className="dv-switch" onClick={() => onCheckedChange(!checked)} />;
+  return <button type="button" role="switch" aria-label="Звук игры" aria-checked={checked} data-checked={checked ? "" : undefined} className="dv-switch" onClick={() => onCheckedChange(!checked)} />;
 }
 function Progress({ value }: { value: number }) {
   const width = `${Math.max(0, Math.min(100, value))}%`;

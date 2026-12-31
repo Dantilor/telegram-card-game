@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { trackEvent } from '../lib/analytics'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
 import { TAGS, TAG_LABELS, TAG_EMOJIS } from '../games/quiz/types'
-import { getQuestionsByTags } from '../games/quiz/data/questions'
+import { QUIZ_QUESTIONS } from '../games/quiz/data/questions'
 import { haptic } from '../utils/telegram'
 import { hapticSelection } from '../utils/haptics'
 import HomeButton from '../components/HomeButton'
@@ -85,15 +86,15 @@ function QuizHome() {
       : 'Выберите минимум одну категорию и укажите участников'
 
   const handleStart = () => {
-    const pool = getQuestionsByTags(tags, questionCount)
+    if (!canStart) return
+    const pool = QUIZ_QUESTIONS.filter(question => question.tags.some(tag => tags.includes(tag)))
     if (pool.length < questionCount) {
       setTagError(`По выбранным темам только ${pool.length} вопросов. Выберите другие категории или меньше вопросов.`)
       return
     }
-    if (!canStart) return
-
     haptic('medium')
     startRequestedRef.current = true
+    trackEvent('start_game', { gameId: 'quiz' })
 
     const playerNames = visibleNames.map((n, i) => n.trim() || `Игрок ${i + 1}`)
     dispatch({ type: 'START_ROOM', tags, totalQuestions: questionCount, timePerQuestionSec: timePerQuestion })
@@ -137,132 +138,134 @@ function QuizHome() {
 
   return (
     <div className="game-page quiz-home game-page--enter" onPointerDown={handleTapOutside}>
-      <div className="game-page__top">
-        <HomeButton
-          className="game-page__nav-btn"
-          onBeforeNavigate={() => {
-            if (hasData) {
-              setShowExitConfirm('home')
-              return true
-            }
-            dispatch({ type: 'RESET' })
-            return false
-          }}
+      <div className="game-setup-scroll">
+        <div className="game-page__top">
+          <HomeButton
+            className="game-page__nav-btn"
+            onBeforeNavigate={() => {
+              if (hasData) {
+                setShowExitConfirm('home')
+                return true
+              }
+              dispatch({ type: 'RESET' })
+              return false
+            }}
+          />
+          <BackButton onClick={handleBackClick} className="game-page__nav-btn game-page__back" />
+        </div>
+
+        <GamesPageHeader
+          title="Битва умов"
+          tagline="Один вопрос на всех. Кто ответит верно?"
         />
-        <BackButton onClick={handleBackClick} className="game-page__nav-btn game-page__back" />
-      </div>
 
-      <GamesPageHeader
-        title="Битва умов"
-        tagline="Ставка сделана. Ответишь правильно?"
-      />
-
-      <div className="quiz-home__how game-page__panel game-page__panel--glow-b">
-        <h3 className="quiz-home__how-title">Как играть?</h3>
-        <ul className="quiz-home__how-list">
-          <li>Отвечай на вопросы выбранной темы.</li>
-          <li>За верный ответ — баллы.</li>
-          <li>Побеждает тот, кто набрал больше.</li>
-        </ul>
-      </div>
-
-      <section className="quiz-home__section game-page__section">
-        <h2 className="game-page__section-title">Количество участников</h2>
-        <div className="game-page__chip-row">
-          {PARTICIPANT_COUNT_OPTIONS.map((count) => (
-            <button
-              key={count}
-              type="button"
-              className={`game-page__chip ${participantCount === count ? 'is-active' : ''}`}
-              onClick={() => handleParticipantCount(count)}
-            >
-              {count}
-            </button>
-          ))}
+        <div className="quiz-home__how game-page__panel game-page__panel--glow-b">
+          <h3 className="quiz-home__how-title">Как играть?</h3>
+          <ul className="quiz-home__how-list">
+            <li>Отвечайте по очереди и передавайте телефон.</li>
+            <li>Верный ответ даёт очко. Ошибка или пропуск отнимает одно.</li>
+            <li>При равном счёте победу можно разделить.</li>
+          </ul>
         </div>
-      </section>
 
-      <section className="quiz-home__section game-page__section">
-        <h2 className="game-page__section-title">Количество вопросов</h2>
-        <div className="game-page__chip-row">
-          {QUESTION_COUNTS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`game-page__chip ${questionCount === n ? 'is-active' : ''}`}
-              onClick={() => { hapticSelection(); setQuestionCount(n) }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="quiz-home__section game-page__section">
+          <h2 className="game-page__section-title">Количество участников</h2>
+          <div className="game-page__chip-row">
+            {PARTICIPANT_COUNT_OPTIONS.map((count) => (
+              <button
+                key={count}
+                type="button"
+                className={`game-page__chip ${participantCount === count ? 'is-active' : ''}`}
+                onClick={() => handleParticipantCount(count)}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <section className="quiz-home__section game-page__section">
-        <h2 className="game-page__section-title">Время на задание</h2>
-        <div className="game-page__chip-row">
-          {TIME_PER_QUESTION_OPTIONS.map((sec) => (
-            <button
-              key={sec}
-              type="button"
-              className={`game-page__chip game-page__chip--wide ${timePerQuestion === sec ? 'is-active' : ''}`}
-              onClick={() => { hapticSelection(); setTimePerQuestion(sec) }}
-            >
-              {sec} сек
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="quiz-home__section game-page__section">
+          <h2 className="game-page__section-title">Количество вопросов</h2>
+          <div className="game-page__chip-row">
+            {QUESTION_COUNTS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`game-page__chip ${questionCount === n ? 'is-active' : ''}`}
+                onClick={() => { hapticSelection(); setQuestionCount(n) }}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <section className="quiz-home__section game-page__section">
-        <h2 className="game-page__section-title">
-          Категории <span className="quiz-home__section-hint">(выберите одну или несколько)</span>
-        </h2>
-        {tags.length === 0 && (
-          <p className="quiz-home__category-hint" role="status">Выберите минимум одну категорию</p>
+        <section className="quiz-home__section game-page__section">
+          <h2 className="game-page__section-title">Время на задание</h2>
+          <div className="game-page__chip-row">
+            {TIME_PER_QUESTION_OPTIONS.map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                className={`game-page__chip game-page__chip--wide ${timePerQuestion === sec ? 'is-active' : ''}`}
+                onClick={() => { hapticSelection(); setTimePerQuestion(sec) }}
+              >
+                {sec} сек
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="quiz-home__section game-page__section">
+          <h2 className="game-page__section-title">
+            Категории <span className="quiz-home__section-hint">(выберите одну или несколько)</span>
+          </h2>
+          {tags.length === 0 && (
+            <p className="quiz-home__category-hint" role="status">Выберите минимум одну категорию</p>
+          )}
+          <div className="quiz-home__categories">
+            {TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`quiz-home__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
+                onClick={() => toggleTag(tag)}
+              >
+                <span className="quiz-home__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
+                <span className="quiz-home__category-title game-page__category-title">{TAG_LABELS[tag]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="quiz-home__section quiz-home__section--participants game-page__section">
+          <h2 className="game-page__section-title">Введите имена участников</h2>
+          <div className="quiz-home__participants-list">
+            {Array.from({ length: participantCount }, (_, i) => (
+              <input
+                key={i}
+                type="text"
+                className="game-page__input"
+                placeholder={`Игрок ${i + 1}`}
+                value={names[i] ?? ''}
+                onChange={(e) => handleName(i, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+                }}
+                inputMode="text"
+                enterKeyHint="done"
+                autoCorrect="off"
+                autoCapitalize="words"
+                maxLength={32}
+              />
+            ))}
+          </div>
+        </section>
+
+        {tagError && (
+          <p className="quiz-home__error">{tagError}</p>
         )}
-        <div className="quiz-home__categories">
-          {TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              className={`quiz-home__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
-              onClick={() => toggleTag(tag)}
-            >
-              <span className="quiz-home__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
-              <span className="quiz-home__category-title game-page__category-title">{TAG_LABELS[tag]}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="quiz-home__section quiz-home__section--participants game-page__section">
-        <h2 className="game-page__section-title">Введите имена участников</h2>
-        <div className="quiz-home__participants-list">
-          {Array.from({ length: participantCount }, (_, i) => (
-            <input
-              key={i}
-              type="text"
-              className="game-page__input"
-              placeholder={`Игрок ${i + 1}`}
-              value={names[i] ?? ''}
-              onChange={(e) => handleName(i, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-              }}
-              inputMode="text"
-              enterKeyHint="done"
-              autoCorrect="off"
-              autoCapitalize="words"
-              maxLength={32}
-            />
-          ))}
-        </div>
-      </section>
-
-      {tagError && (
-        <p className="quiz-home__error">{tagError}</p>
-      )}
+      </div>
 
       <div className="game-page__actions">
         {validationHint != null && (

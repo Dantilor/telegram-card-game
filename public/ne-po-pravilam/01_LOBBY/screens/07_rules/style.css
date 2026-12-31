@@ -1,0 +1,5 @@
+.rules{width:min(590px,100%)}.rules h1{font-size:38px}
+.points{display:grid;gap:19px;margin:26px 0;text-align:left}
+.points>div{display:flex;align-items:flex-start;gap:16px}
+.points h3{font-size:17px;margin-bottom:3px}.points p{font-size:15px}
+.points svg{margin-top:3px;color:var(--gold)}

@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import { useSabotageGame } from '../games/sabotage/SabotageGameContext'
 import { ROLE_LABELS } from '../games/sabotage/types'
 import { useBack } from '../hooks/useBack'
@@ -10,17 +9,8 @@ import BackButton from '../components/BackButton'
 import './SabotageRole.css'
 
 function SabotageRole() {
-  const navigate = useNavigate()
   const { state, dispatch } = useSabotageGame()
   const [phase, setPhase] = useState<'pass' | 'role'>('pass')
-  const prevPhaseRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (!state.players.length) {
-      navigate('/sabotage')
-    }
-  }, [state.players.length, navigate])
-
   const player = state.players[state.roleViewIndex]
   const isLast = state.roleViewIndex >= state.players.length - 1
 
@@ -40,24 +30,9 @@ function SabotageRole() {
     trackEvent('start_game', { gameId: 'sabotage' })
   }, [])
 
-  useEffect(() => {
-    const prev = prevPhaseRef.current
-    prevPhaseRef.current = state.phase
-    if (prev != null && prev !== 'task' && state.phase === 'task') {
-      navigate('/sabotage/task')
-    }
-  }, [state.phase, navigate])
-
   const handleBack = useBack('/sabotage')
 
-  if (!state.players.length) {
-    return null
-  }
-
-  if (!player) {
-    navigate('/sabotage')
-    return null
-  }
+  if (!player) return null
 
   const isSaboteur = player.role === 'saboteur'
 

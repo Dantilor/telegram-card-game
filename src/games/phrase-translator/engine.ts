@@ -1,3 +1,4 @@
+import { standings } from '../standings'
 import { pickAutoAnswer } from './phrases'
 import type {
   PhraseCard,
@@ -91,7 +92,7 @@ export function skipAnswer(
   const expectedId = getCurrentAnswerPlayerId(round, players)
   if (!expectedId || expectedId !== playerId) return null
 
-  const answer = createAnswer(playerId, pickAutoAnswer(), true)
+  const answer = createAnswer(playerId, pickAutoAnswer(round.answers.map(a => a.text)), true)
   const answers = [...round.answers, answer]
   const answerTurnIndex = round.answerTurnIndex + 1
   return { ...round, answers, answerTurnIndex }
@@ -208,37 +209,25 @@ export function incrementAutoAnswerCount(
   return { ...current, [playerId]: (current[playerId] ?? 0) + 1 }
 }
 
-export function getLeaderboard(players: TranslatorPlayer[]): TranslatorPlayer[] {
-  return [...players].sort((a, b) => b.score - a.score)
-}
-
-export type FinalStats = {
-  winner: TranslatorPlayer | null
-  ranking: TranslatorPlayer[]
-  mostVoted: TranslatorPlayer | null
-  mostAutoAnswers: TranslatorPlayer | null
-}
-
 export function computeFinalStats(
   players: TranslatorPlayer[],
   totalVotesReceived: Record<string, number>,
   autoAnswerCounts: Record<string, number>
-): FinalStats {
-  const ranking = getLeaderboard(players)
-  const winner = ranking[0] ?? null
+) {
+  function nomination(counts: Record<string, number>) {
+    const best = Math.max(0, ...players.map(p => counts[p.id] ?? 0))
+    if (!best) return null
+    const names = players.filter(p => counts[p.id] === best).map(p => p.name)
+    return { names: names.join(', '), count: best }
+  }
 
-  const byVotes = [...players].sort(
-    (a, b) => (totalVotesReceived[b.id] ?? 0) - (totalVotesReceived[a.id] ?? 0)
-  )
-  const mostVoted = byVotes[0] && (totalVotesReceived[byVotes[0].id] ?? 0) > 0 ? byVotes[0] : null
-
-  const byAuto = [...players].sort(
-    (a, b) => (autoAnswerCounts[b.id] ?? 0) - (autoAnswerCounts[a.id] ?? 0)
-  )
-  const mostAutoAnswers =
-    byAuto[0] && (autoAnswerCounts[byAuto[0].id] ?? 0) > 0 ? byAuto[0] : null
-
-  return { winner, ranking, mostVoted, mostAutoAnswers }
+  const ranking = standings(players, (a, b) => b.score - a.score)
+  const winners = ranking.filter(row => row.rank === 1 && row.entry.score > 0).map(row => row.entry.name)
+  return {
+    winners, ranking,
+    mostVoted: nomination(totalVotesReceived),
+    mostAutoAnswers: nomination(autoAnswerCounts),
+  }
 }
 
 export { POINTS_PER_VOTE, MAJORITY_BONUS }

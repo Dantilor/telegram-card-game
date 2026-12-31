@@ -14,7 +14,10 @@ function loadCss(href: string): Promise<void> {
     link.href = href
     link.dataset.gnhEvening = href
     link.onload = () => resolve()
-    link.onerror = () => reject(new Error(`css_failed:${href}`))
+    link.onerror = () => {
+      link.remove()
+      reject(new Error('Не удалось загрузить оформление игры.'))
+    }
     document.head.appendChild(link)
   })
 }
@@ -38,7 +41,10 @@ function loadScript(src: string): Promise<void> {
       script.dataset.gnhEveningReady = '1'
       resolve()
     }
-    script.onerror = () => reject(new Error(`script_failed:${src}`))
+    script.onerror = () => {
+      script.remove()
+      reject(new Error('Не удалось загрузить игру.'))
+    }
     document.body.appendChild(script)
   })
 }
@@ -50,7 +56,10 @@ async function loadBundle(key: string, css: string[], scripts: string[]): Promis
     for (const href of css) await loadCss(href)
     for (const src of scripts) await loadScript(src)
     return { cssHrefs: css, scriptSrcs: scripts }
-  })()
+  })().catch((error) => {
+    loaded.delete(key)
+    throw error
+  })
   loaded.set(key, promise)
   return promise
 }
@@ -65,7 +74,7 @@ export function loadYearReviewAssets() {
 }
 
 export function loadNewYearMysteryAssets() {
-  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css?v=bg-arch-2`], [
+  return loadBundle('new-year-mystery', [`${BASE}/gnh-new-year-mystery/style.css?v=local-fonts-3`], [
     `${BASE}/gnh-new-year-mystery/app.js?v=bg-arch-2`,
   ])
 }

@@ -69,6 +69,7 @@
 
 .alias-play__timer-wrap {
   position: relative;
+  flex-shrink: 0;
   height: 2.65rem;
   margin: 0.25rem 0 0.85rem;
   border-radius: 999px;
@@ -83,6 +84,9 @@
   border-radius: inherit;
   background: linear-gradient(90deg, var(--games-play-glow), color-mix(in srgb, var(--games-sparkle, var(--games-play-glow)) 80%, white));
   transition: width 0.25s linear;
+}
+@media (max-height: 660px) {
+  .alias-play__timer-wrap { height: 2rem; }
 }
 
 .alias-play__timer-bar--pulse {

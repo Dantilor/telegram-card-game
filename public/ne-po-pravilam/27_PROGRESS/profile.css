@@ -1,0 +1,34 @@
+.landingActions .myStats{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffda8b;font-size:15px;min-height:36px;padding:4px 12px;justify-self:center;text-shadow:0 2px 6px #000}
+.landingActions .myStats:hover{color:#fff7d9}
+.casting button.gold{font-size:13px;font-weight:700}
+dialog:has(.career){background:radial-gradient(ellipse 75% 290px at 0 0,#223266,transparent),linear-gradient(160deg,#0a1435,#020619 83%);border-color:#e4b97485;scrollbar-width:thin}
+.career{text-align:left;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.career header{margin:0 24px 18px 0}
+.career h2,.career h3{margin:4px 0;font-family:Oswald,sans-serif;text-transform:uppercase;line-height:1.15}
+.career h2{font-size:clamp(24px,7vw,34px)}
+.career h3{font-size:19px;margin:22px 0 10px}
+.careerNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;text-align:center;margin:15px 0 20px}
+.careerNumbers>div+div{border-left:1px solid #ffdfa933}
+.careerNumbers strong{display:block;color:#ffda8b;font:700 29px/1.2 Oswald,sans-serif;margin-bottom:4px}
+.careerNumbers span,.career small{color:#cad5f2;font-size:12px}
+.careerHall{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:10px 14px;border:1px solid #ecbd6c96;border-radius:17px;background:radial-gradient(circle at 8% 50%,#be732940,transparent 37%),linear-gradient(110deg,#301b23,#151229 75%,#392433)}
+.careerHall .titleMedal{width:55px;height:55px;flex-shrink:0}
+.careerHall strong,.career small{display:block}
+.careerHall strong{font:700 20px/1.4 Oswald,sans-serif;text-transform:uppercase;color:#ffe1a3}
+.careerHall svg{margin-left:auto;color:var(--gold)}
+.careerAwards{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.careerAwards small{width:100%}
+.career details,.careerRows{background:#121d405c;border-radius:14px;border:1px solid #94b5ff36;padding:0 13px;margin:7px 0}
+.career summary,.career details>div,.careerRows>div{display:flex;align-items:center;gap:9px;justify-content:space-between;padding:9px 0;font-size:13px}
+.career summary{list-style:none;cursor:pointer;font-weight:700;padding:13px 0}
+.career summary::-webkit-details-marker{display:none}
+.career summary:before{content:'›';color:var(--gold);font-size:18px;line-height:1}
+.career details[open] summary:before{transform:rotate(90deg)}
+.career summary span{flex:1}
+.career summary strong{white-space:nowrap;color:var(--gold)}
+.career summary strong svg{vertical-align:middle}
+.career b{color:#ffe0a6;white-space:nowrap}
+.careerRows>div+div,.career details>div{border-top:1px solid #a6baff1c}
+.career details small{padding-bottom:8px;color:#82deff}
+.career p,.career .careerNote{text-align:center;margin:18px 0 4px;color:#b9c9eb;line-height:1.5}
+@media(max-width:375px){.career summary{gap:6px;font-size:12px}.careerNumbers span{font-size:11px}}

@@ -1,4 +1,5 @@
-import { createContext, useContext, useReducer, useEffect, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useReducer, type ReactNode } from 'react'
+import { useGameAutosave } from '../../hooks/useGameAutosave'
 import type { ActivityState } from './types'
 import { activityReducer, type ActivityAction } from './reducer'
 import { loadActivityState, saveActivityState } from './state'
@@ -10,32 +11,9 @@ type ActivityContextValue = {
 
 const ActivityStateContext = createContext<ActivityContextValue | null>(null)
 
-const DEBOUNCE_MS = 300
-
 export function ActivityProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(activityReducer, null, loadActivityState)
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastSavedRef = useRef<string>(JSON.stringify(state))
-
-  useEffect(() => {
-    const currentJson = JSON.stringify(state)
-    if (currentJson === lastSavedRef.current) return
-
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current)
-    }
-
-    saveTimeoutRef.current = setTimeout(() => {
-      saveActivityState(state)
-      lastSavedRef.current = currentJson
-    }, DEBOUNCE_MS)
-
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current)
-      }
-    }
-  }, [state])
+  useGameAutosave(state, saveActivityState)
 
   return (
     <ActivityStateContext.Provider value={{ state, dispatch }}>

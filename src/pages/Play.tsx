@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
-import { getDeckFull } from '../data/decks'
+import { CUSTOM_DECK_PREFIX, getDeckFull } from '../data/decks'
 import { getDeckFromIndex, isDeckAdult } from '../data/decksIndex'
 import { canOpenDeck } from '../lib/access'
 import { getDeckQuestions } from '../lib/deckQuestions'
@@ -99,6 +99,10 @@ export default function Play() {
       nav('/favorites')
       return
     }
+    if (deckId.startsWith(CUSTOM_DECK_PREFIX)) {
+      nav('/decks/custom', { replace: true })
+      return
+    }
     const entry = getDeckFromIndex(deckId)
     nav(`/mode/${entry?.modeId ?? 'party'}`)
   }
@@ -148,7 +152,9 @@ export default function Play() {
 
         if (!deck || rawCards.length === 0) {
           if (!cancelled) {
-            if (deckEntry && !canOpenDeck(deckEntry, isPremium)) {
+            if (deckId.startsWith(CUSTOM_DECK_PREFIX) && !isPremium && getDeckFull(deckId)?.isPremium) {
+              if (!premiumLoading) setState({ status: 'paywall' })
+            } else if (deckEntry && !canOpenDeck(deckEntry, isPremium)) {
               setState({ status: 'paywall' })
             } else if (getDeckFromIndex(deckId)) {
               setState({ status: 'stub' })

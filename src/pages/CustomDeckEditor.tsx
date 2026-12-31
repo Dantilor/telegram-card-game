@@ -21,6 +21,7 @@ function CustomDeckEditor() {
   const [description, setDescription] = useState('')
   const [questions, setQuestions] = useState<string[]>([])
   const [newQuestion, setNewQuestion] = useState('')
+  const [saveError, setSaveError] = useState(false)
 
   useEffect(() => {
     if (existingDeck) {
@@ -30,7 +31,7 @@ function CustomDeckEditor() {
     }
   }, [existingDeck])
 
-  const handleBack = useBack('/favorites')
+  const handleBack = useBack('/decks/custom')
 
   const addQuestion = () => {
     haptic('light')
@@ -48,22 +49,16 @@ function CustomDeckEditor() {
   const handleSave = () => {
     haptic('light')
     const t = title.trim()
-    if (!t) return
-    if (isNew) {
-      addDeck({
-        title: t,
-        description: description.trim() || undefined,
-        questions,
-      })
-      navigate('/favorites')
-    } else if (editId) {
-      updateDeck(editId, {
-        title: t,
-        description: description.trim() || undefined,
-        questions,
-      })
-      navigate('/favorites')
+    if (!t || !questions.length) return
+    const deck = { title: t, description: description.trim() || undefined, questions }
+    try {
+      if (isNew) addDeck(deck)
+      else if (editId) updateDeck(editId, deck)
+    } catch {
+      setSaveError(true)
+      return
     }
+    navigate('/decks/custom', { replace: true })
   }
 
   return (
@@ -130,6 +125,7 @@ function CustomDeckEditor() {
             <p className="custom-editor-page__empty">Добавьте хотя бы один вопрос</p>
           )}
         </div>
+        {saveError && <p role="alert">Не удалось сохранить колоду на устройстве. Проверь свободное место и попробуй ещё раз.</p>}
         <div className="custom-editor-page__actions">
           <button
             type="button"
@@ -139,7 +135,7 @@ function CustomDeckEditor() {
           >
             Сохранить
           </button>
-          <Link to="/favorites" className="custom-editor-page__cancel" onClick={() => haptic('light')}>
+          <Link to="/decks/custom" replace className="custom-editor-page__cancel" onClick={() => haptic('light')}>
             Отмена
           </Link>
         </div>

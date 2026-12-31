@@ -194,6 +194,17 @@ export const GAMES: Game[] = [
     catalogBadge: 'new',
     catalogKey: 'online',
   },
+  {
+    id: 'ne-po-pravilam',
+    title: 'Не по правилам',
+    emoji: '🎭',
+    icon: 'users',
+    description: 'Игра-шоу • Блеф\n3–8\u00a0игроков',
+    status: 'ready',
+    image: `${String(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}ne-po-pravilam/cover.webp`,
+    catalogBadge: 'new',
+    catalogKey: 'online',
+  },
 ]
 
 export function getGameById(gameId: string): Game | undefined {

@@ -24,6 +24,7 @@ type Props = {
 export default function EveningGameHost({ title, load, mount, backTo = '/evening-under-the-tree' }: Props) {
   const navigate = useNavigate()
   const mountRef = useRef<HTMLDivElement | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
 
@@ -80,7 +81,7 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
         mountRef.current.className = 'evening-host__game-root'
       }
     }
-  }, [load, mount])
+  }, [load, mount, attempt])
 
   return (
     <div className="evening-host game-page game-page--enter" data-evening-game={title}>
@@ -96,6 +97,10 @@ export default function EveningGameHost({ title, load, mount, backTo = '/evening
       {status === 'error' ? (
         <p className="evening-host__status evening-host__status--error" role="alert">
           {error || 'Ошибка загрузки'}
+          <br />
+          <button type="button" className="btn btn--ghost" onClick={() => setAttempt(n => n + 1)}>
+            Повторить
+          </button>
         </p>
       ) : null}
       {/*

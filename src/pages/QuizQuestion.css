@@ -80,6 +80,7 @@
 
 .quiz-question__timer {
   position: relative;
+  flex-shrink: 0;
   height: 2.65rem;
   margin: 0.25rem 0 0.85rem;
   border-radius: 999px;
@@ -129,7 +130,6 @@
   align-items: center;
   justify-content: center;
   min-height: 6rem;
-  max-height: min(36vh, 12rem);
   margin-bottom: 0.75rem;
   padding: 1.15rem 1.1rem;
   text-align: center;
@@ -161,15 +161,18 @@
 }
 
 .quiz-question__answers {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   margin-bottom: 0;
   padding-bottom: 0.35rem;
+}
+
+@media (max-height: 720px) {
+  .quiz-question__turn-banner { padding: .5rem; gap: .1rem; margin-bottom: .45rem; }
+  .quiz-question__score-bar { margin-bottom: .25rem; }
+  .quiz-question__timer { height: 2rem; margin-bottom: .5rem; }
+  .quiz-question__card { min-height: 4.5rem; padding: .75rem; margin-bottom: .55rem; }
 }
 
 .quiz-question__answer {
@@ -181,9 +184,9 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.quiz-question__answer:focus,
 .quiz-question__answer:focus-visible {
-  outline: none;
+  outline: 2px solid var(--game-shell-readable-accent);
+  outline-offset: -3px;
 }
 
 .quiz-question__answer:active:not(:disabled) {
@@ -248,4 +251,37 @@
   .quiz-question__timer-bar--pulse {
     animation: none;
   }
+}
+
+.quiz-question__handoff {
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+  margin: auto 0;
+  padding: 1rem 0;
+}
+
+.quiz-question__answers--short {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.quiz-question__answers--short .quiz-question__answer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-inline: 0.6rem;
+  text-align: center;
+  justify-content: center;
+}
+
+@media (max-height: 650px) {
+  .quiz-question .game-page__top { margin-bottom: 0.45rem; }
+  .quiz-question__turn-banner { flex-direction: row; flex-wrap: wrap; gap: .45rem; }
+  .quiz-question__turn-name { font-size: 1rem; }
+  .quiz-question__score-item { padding-block: .15rem; }
+  .quiz-question__timer { height: 1.65rem; }
+  .quiz-question__card { padding: .6rem; min-height: 0; }
+  .quiz-question__text { font-size: 1rem; line-height: 1.3; }
+  .quiz-question__answer { padding-block: .4rem; }
 }

@@ -5,6 +5,7 @@ import {
   infectedCycleOutcome,
   infectedWaitingFor,
   numericRoomCode,
+  infectedRoomCode,
   mafiaWinner,
   maniacTieWinner,
   missingNightActors,
@@ -99,4 +100,12 @@ test('erased guess list hides the answer among the witness and decoys', () => {
   assert.equal(options.includes('Мила Карева'), true)
   assert.equal(options.includes('Ника Вега'), true)
   assert.equal(options.length, 4)
+})
+
+test('infected room codes fit both the numeric keypad and migration 010', () => {
+  assert.equal(infectedRoomCode(() => 0), '222222')
+  assert.equal(infectedRoomCode(max => max - 1), '999999')
+  for (let i = 0; i < 100; i++) {
+    assert.match(infectedRoomCode(max => Math.floor(Math.random() * max)), /^[2-9]{6}$/)
+  }
 })

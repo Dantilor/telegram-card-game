@@ -1,3 +1,4 @@
+import { points, standings } from '../games/standings'
 import { useNavigate } from 'react-router-dom'
 import { useActivityStateContext } from '../games/activity/ActivityStateContext'
 import { saveActivityState, getInitialActivityState } from '../games/activity/state'
@@ -16,10 +17,10 @@ function ActivityResult() {
       score: state.teamScores[slotIdx] ?? 0,
       guessed: state.teamGuessed[slotIdx] ?? 0,
     }))
-    .sort((a, b) => b.score - a.score)
 
-  const winner = teamsWithScores[0]
-  const hasWinner = teamsWithScores.length > 0 && teamsWithScores[0]!.score > 0
+  const board = standings(teamsWithScores, (a, b) => b.score - a.score)
+  const leaders = board.filter(t => t.rank === 1).map(t => t.entry.name)
+  const winner = board[0]?.entry
 
   const handlePlayAgain = () => {
     hapticSelection()
@@ -48,35 +49,37 @@ function ActivityResult() {
         <HomeButton className="game-page__nav-btn" onBeforeNavigate={handleHomeClick} />
       </div>
 
-      <header className="activity-result__header">
-        <h1 className="activity-result__title">Игра окончена!</h1>
-        {hasWinner && (
-          <div className="activity-result__winner">
-            <span className="activity-result__winner-label">Победитель</span>
-            <span className="activity-result__winner-name">{winner?.name}</span>
-            <span className="activity-result__winner-score">{winner?.score} очков</span>
-          </div>
-        )}
-      </header>
-
-      <section className="activity-result__scores">
-        <h2 className="activity-result__scores-title">Результаты</h2>
-        <div className="activity-result__scores-list">
-          {teamsWithScores.map((team, index) => (
-            <div
-              key={index}
-              className={`activity-result__score-row game-page__panel game-page__panel--glow-a ${index === 0 ? 'activity-result__score-row--winner' : ''}`}
-            >
-              <div className="activity-result__score-position">{index + 1}</div>
-              <div className="activity-result__score-info">
-                <span className="activity-result__score-name">{team.name}</span>
-                <span className="activity-result__score-guessed">Угадано: {team.guessed}</span>
-              </div>
-              <div className="activity-result__score-value">{team.score}</div>
+      <div className="game-setup-scroll game-results-scroll">
+        <header className="activity-result__header">
+          <h1 className="activity-result__title">Итоги раунда {state.roundNumber}</h1>
+          {winner && (
+            <div className="activity-result__winner">
+              <span className="activity-result__winner-label">{leaders.length > 1 ? 'Ничья' : 'Победитель'}</span>
+              <span className="activity-result__winner-name">{leaders.join(', ')}</span>
+              <span className="activity-result__winner-score">{points(winner.score)}</span>
             </div>
-          ))}
-        </div>
-      </section>
+          )}
+        </header>
+
+        <section className="activity-result__scores">
+          <h2 className="activity-result__scores-title">Результаты</h2>
+          <div className="activity-result__scores-list">
+            {board.map(({ entry: team, rank }, index) => (
+              <div
+                key={index}
+                className={`activity-result__score-row game-page__panel game-page__panel--glow-a ${rank === 1 ? 'activity-result__score-row--winner' : ''}`}
+              >
+                <div className="activity-result__score-position">{rank}</div>
+                <div className="activity-result__score-info">
+                  <span className="activity-result__score-name">{team.name}</span>
+                  <span className="activity-result__score-guessed">Угадано: {team.guessed}</span>
+                </div>
+                <div className="activity-result__score-value">{team.score}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
 
       <div className="activity-result__actions">
         <button
@@ -84,7 +87,7 @@ function ActivityResult() {
           className="game-page__cta"
           onClick={handlePlayAgain}
         >
-          Играть ещё
+          Следующий раунд
         </button>
         <button
           type="button"

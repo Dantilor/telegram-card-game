@@ -1,24 +1,15 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTruthDare } from '../games/truth-dare/TruthDareContext'
-import { useBack } from '../hooks/useBack'
 import { hapticSelection } from '../utils/haptics'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import './TruthDareVote.css'
 
 function TruthDareVote() {
-  const navigate = useNavigate()
   const { state, dispatch } = useTruthDare()
 
   const currentPlayer = state.players[state.currentPlayerIndex]
   const voters = state.players.filter((p) => p.id !== currentPlayer?.id)
   const currentVoter = voters.find((p) => !state.vote.votes[p.id])
-
-  useEffect(() => {
-    if (state.phase === 'choice') navigate('/truth-dare/turn')
-    if (state.phase === 'result') navigate('/truth-dare/result')
-  }, [state.phase, navigate])
 
   const handleVote = (vote: 'ok' | 'notCounted') => {
     if (!currentVoter) return
@@ -31,7 +22,7 @@ function TruthDareVote() {
     dispatch({ type: 'FINISH_VOTE' })
   }
 
-  const handleBack = useBack('/truth-dare/card')
+  const handleBack = () => dispatch({ type: 'REVIEW_CARD' })
 
   if (state.phase !== 'vote') return null
 
@@ -39,12 +30,12 @@ function TruthDareVote() {
     <div className="game-page truth-dare-vote">
       <div className="game-page__top">
         <HomeButton className="game-page__nav-btn" />
-        <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+        {!Object.keys(state.vote.votes).length && <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />}
       </div>
 
       <h2 className="game-page__screen-title">Голосование</h2>
       <p className="game-page__screen-subtitle">
-        {currentPlayer?.name} выполнил задание.
+        Задание игрока {currentPlayer?.name}
       </p>
       <p className="game-page__screen-subtitle">
         {currentVoter ? `${currentVoter.name}, засчитываем или нет?` : 'Все проголосовали.'}

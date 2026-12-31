@@ -5,6 +5,7 @@ import cors from 'cors'
 import compression from 'compression'
 import authRouter from './routes/auth.js'
 import premiumRouter from './routes/premium.js'
+import { showRouter } from './routes/show.js'
 import meRouter from './routes/me.js'
 import plansRouter from './routes/plans.js'
 import yookassaRouter from './routes/yookassa.js'
@@ -121,6 +122,7 @@ app.use('/api', publicStatsRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/sled', sledRoomsRouter)
 app.use('/api/games/mafia-shadows', mafiaShadowsRouter)
+app.use('/api/games/ne-po-pravilam', showRouter())
 app.use('/api/games/doubles', doublesRouter)
 app.use('/api/games/infected', infectedRouter)
 app.use(

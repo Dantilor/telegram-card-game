@@ -16,10 +16,12 @@ function pickItem(
   usedWords: string[]
 ): { word: string; taskType: TaskType; usedWords: string[] } {
   const allItems = getAllItems(categoryIds)
-  const available = allItems.filter((item) => !usedWords.includes(item))
+  const used = new Set(usedWords)
+  const available = allItems.filter(item => !used.has(item))
 
   if (available.length === 0) {
-    const item = allItems[Math.floor(Math.random() * allItems.length)] ?? ''
+    const fresh = allItems.filter(item => item !== usedWords[usedWords.length - 1])
+    const item = fresh[Math.floor(Math.random() * fresh.length)] ?? allItems[0] ?? ''
     const { word, taskType } = parseActivityItem(item)
     return { word, taskType, usedWords: [item] }
   }
@@ -47,6 +49,10 @@ export type ActivityAction =
   | { type: 'RESET_ALL' }
 
 export function activityReducer(state: ActivityState, action: ActivityAction): ActivityState {
+  if (state.phase === 'in_round' && ['GUESSED', 'SKIPPED', 'NEXT_WORD'].includes(action.type) &&
+      (state.roundEndsAt == null || Date.now() >= state.roundEndsAt)) {
+    return activityReducer(state, { type: 'END_ROUND' })
+  }
   switch (action.type) {
     case 'SET_CATEGORY_IDS':
       return { ...state, categoryIds: action.categoryIds }
@@ -98,7 +104,7 @@ export function activityReducer(state: ActivityState, action: ActivityAction): A
           activeSlots.push(i)
         }
       }
-      if (activeSlots.length < 2 || state.categoryIds.length === 0) return state
+      if (activeSlots.length < 2 || activeSlots.length !== state.teamCount || !getAllItems(state.categoryIds).length) return state
 
       return {
         ...state,
@@ -162,7 +168,7 @@ export function activityReducer(state: ActivityState, action: ActivityAction): A
     }
 
     case 'END_ROUND': {
-      if (state.roundEndFired) return state
+      if (state.phase !== 'in_round' || state.roundEndFired) return state
       return {
         ...state,
         phase: 'round_results',
@@ -172,6 +178,7 @@ export function activityReducer(state: ActivityState, action: ActivityAction): A
     }
 
     case 'PASS_TURN': {
+      if (state.phase !== 'round_results') return state
       const nextTeamIndex = state.currentTeamIndex + 1
       const isLastTeam = nextTeamIndex >= state.activeTeamSlots.length
       
@@ -207,6 +214,7 @@ export function activityReducer(state: ActivityState, action: ActivityAction): A
     }
 
     case 'NEXT_WORD': {
+      if (state.phase !== 'in_round') return state
       const { word, taskType, usedWords } = pickItem(state.categoryIds, state.usedWords)
       return {
         ...state,

@@ -98,6 +98,8 @@ export default function FreebieTrashGame() {
 
   const playedCount = playedInCategory(categoryProgress, categoryCards.length)
 
+  const cardNumber = playedCount + (currentCard && !selectedChoice ? 1 : 0)
+
   const persistProgress = useCallback((map: CategoryProgressMap) => {
     setProgressMap(map)
     saveCategoryProgressMap(map)
@@ -117,13 +119,12 @@ export default function FreebieTrashGame() {
 
     if (progress.completed) {
       progress = resetCategoryProgress(selectedCategory.id, categoryCards.length)
-      persistProgress({ ...progressMap, [selectedCategory.id]: progress })
     }
 
     const drawn = drawNextCard(categoryCards, progress)
     if (!drawn) return
 
-    persistProgress({ ...progressMap, [selectedCategory.id]: drawn.progress })
+    persistProgress({ ...progressMap, [selectedCategory.id]: progress })
     setCurrentCard(drawn.card)
     setSelectedChoice(null)
     setCategoryComplete(false)
@@ -132,6 +133,10 @@ export default function FreebieTrashGame() {
 
   const handleChoice = (choice: 'take' | 'skip') => {
     hapticSelection()
+    if (!currentCard || selectedChoice) return
+    const drawn = drawNextCard(categoryCards, categoryProgress)
+    if (!drawn || drawn.card.id !== currentCard.id) return
+    persistProgress({ ...progressMap, [selectedCategory.id]: drawn.progress })
     setSelectedChoice(choice)
   }
 
@@ -151,10 +156,9 @@ export default function FreebieTrashGame() {
     const drawn = drawNextCard(categoryCards, progress)
     if (!drawn) return
 
-    persistProgress({ ...progressMap, [selectedCategory.id]: drawn.progress })
     setCurrentCard(drawn.card)
     setSelectedChoice(null)
-    setCategoryComplete(drawn.progress.completed)
+    setCategoryComplete(false)
   }
 
   const handleBack = () => {
@@ -181,50 +185,52 @@ export default function FreebieTrashGame() {
 
       {screen === 'categories' && (
         <div className="ft">
-          <GamesPageHeader
-            title="Фигня но бесплатно"
-            tagline="Берёшь странный подарок судьбы — или нет?"
-          />
+          <div className="game-setup-scroll">
+            <GamesPageHeader
+              title="Фигня но бесплатно"
+              tagline="Берёшь странный подарок судьбы — или нет?"
+            />
 
-          <div className="ft__intro game-page__panel game-page__panel--glow-b">
-            <h3 className="ft__intro-title">Как играть</h3>
-            <p className="ft__intro-text">
-              Тебе предлагают странную, смешную или очень сомнительную вещь бесплатно.
-              Решай: забираешь или отказываешься. А потом объясняй компании, почему ты
-              вообще принял такое решение.
-            </p>
-          </div>
-
-          <section className="game-page__section">
-            <h2 className="game-page__section-title">Категории</h2>
-            <div className="ft__categories">
-              {FREEBIE_CATEGORIES.map((category) => {
-                const totalCards = getFreebieCardCount(category.id)
-                const progress = getCategoryProgress(progressMap, category.id, totalCards)
-                const played = playedInCategory(progress, totalCards)
-                const isSelected = category.id === selectedCategoryId
-
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    className={`ft__category-card game-page__panel game-page__panel--glow-a game-page__category-card${isSelected ? ' is-active' : ''}`}
-                    onClick={() => handleSelectCategory(category)}
-                    aria-pressed={isSelected}
-                  >
-                    <span className="ft__category-emoji" aria-hidden>{category.emoji}</span>
-                    <span className="ft__category-body">
-                      <span className="ft__category-title game-page__category-title">{category.title}</span>
-                      <span className="ft__category-sub">{category.subtitle}</span>
-                      <span className="ft__category-meta">
-                        {categoryStatusLabel(played, totalCards, progress.completed)}
-                      </span>
-                    </span>
-                  </button>
-                )
-              })}
+            <div className="ft__intro game-page__panel game-page__panel--glow-b">
+              <h3 className="ft__intro-title">Как играть</h3>
+              <p className="ft__intro-text">
+                Тебе предлагают странную, смешную или очень сомнительную вещь бесплатно.
+                Решай: забираешь или отказываешься. А потом объясняй компании, почему ты
+                вообще принял такое решение.
+              </p>
             </div>
-          </section>
+
+            <section className="game-page__section">
+              <h2 className="game-page__section-title">Категории</h2>
+              <div className="ft__categories">
+                {FREEBIE_CATEGORIES.map((category) => {
+                  const totalCards = getFreebieCardCount(category.id)
+                  const progress = getCategoryProgress(progressMap, category.id, totalCards)
+                  const played = playedInCategory(progress, totalCards)
+                  const isSelected = category.id === selectedCategoryId
+
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      className={`ft__category-card game-page__panel game-page__panel--glow-a game-page__category-card${isSelected ? ' is-active' : ''}`}
+                      onClick={() => handleSelectCategory(category)}
+                      aria-pressed={isSelected}
+                    >
+                      <span className="ft__category-emoji" aria-hidden>{category.emoji}</span>
+                      <span className="ft__category-body">
+                        <span className="ft__category-title game-page__category-title">{category.title}</span>
+                        <span className="ft__category-sub">{category.subtitle}</span>
+                        <span className="ft__category-meta">
+                          {categoryStatusLabel(played, totalCards, progress.completed)}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          </div>
 
           <div className="game-page__actions">
             <button
@@ -249,12 +255,12 @@ export default function FreebieTrashGame() {
             <p className="ft__card-category">{selectedCategory.title}</p>
             {currentCard && !categoryComplete && (
               <p className="game-page__progress ft__card-progress">
-                Карточка {playedCount} из {categoryCards.length}
+                Карточка {cardNumber} из {categoryCards.length}
               </p>
             )}
           </div>
 
-          <div className="ft__play-area">
+          <div key={currentCard?.id} className="ft__play-area">
             {categoryComplete && (
               <div className="ft__complete-banner game-page__panel game-page__panel--glow-a" role="status">
                 <p className="ft__complete-title">Категория пройдена!</p>
@@ -280,46 +286,46 @@ export default function FreebieTrashGame() {
                 <p className="ft__reaction-text">{reactionText}</p>
               </div>
             )}
+          </div>
 
-            <div className="ft__actions">
-              {currentCard && !selectedChoice && (
-                <div className="ft__actions-row">
-                  <button
-                    type="button"
-                    className="game-page__cta"
-                    onClick={() => handleChoice('take')}
-                  >
-                    Беру
-                  </button>
-                  <button
-                    type="button"
-                    className="game-page__btn game-page__btn--secondary"
-                    onClick={() => handleChoice('skip')}
-                  >
-                    Не надо
-                  </button>
-                </div>
-              )}
-
-              {currentCard && selectedChoice && (
-                <button type="button" className="game-page__cta" onClick={handleNextCard}>
-                  Следующая карточка
-                </button>
-              )}
-
-              {categoryComplete && (
+          <div className="ft__actions">
+            {currentCard && !selectedChoice && (
+              <div className="ft__actions-row">
                 <button
                   type="button"
                   className="game-page__cta"
-                  onClick={() => {
-                    setScreen('categories')
-                    setCategoryComplete(false)
-                  }}
+                  onClick={() => handleChoice('take')}
                 >
-                  К категориям
+                  Беру
                 </button>
-              )}
-            </div>
+                <button
+                  type="button"
+                  className="game-page__btn game-page__btn--secondary"
+                  onClick={() => handleChoice('skip')}
+                >
+                  Не надо
+                </button>
+              </div>
+            )}
+
+            {currentCard && selectedChoice && (
+              <button type="button" className="game-page__cta" onClick={handleNextCard}>
+                {categoryProgress.completed ? 'Завершить категорию' : 'Следующая карточка'}
+              </button>
+            )}
+
+            {categoryComplete && (
+              <button
+                type="button"
+                className="game-page__cta"
+                onClick={() => {
+                  setScreen('categories')
+                  setCategoryComplete(false)
+                }}
+              >
+                К категориям
+              </button>
+            )}
           </div>
         </div>
       )}

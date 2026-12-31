@@ -297,6 +297,11 @@ export const AUTO_ANSWERS = [
   'Я понял, но объяснить не могу.',
   'Тут нужен специалист, а не я.',
   'Это было слишком глубоко для моего мозга.',
+  'Я бы объяснил, но мы ещё не настолько близки.',
+  'Для расшифровки нужен наш общий чат.',
+  'Давайте сделаем вид, что я ответил гениально.',
+  'Тут даже у субтитров сдали нервы.',
+  'В оригинале была многозначительная пауза.',
   'Я хотел ответить смешно, но жизнь опередила.',
 ] as const
 
@@ -313,6 +318,7 @@ export function preparePhrasesForGame(count: RoundCountOption): PhraseCard[] {
   return shuffle(PHRASE_CARDS).slice(0, count)
 }
 
-export function pickAutoAnswer(): string {
-  return AUTO_ANSWERS[Math.floor(Math.random() * AUTO_ANSWERS.length)]
+export function pickAutoAnswer(used: string[] = []): string {
+  const available = AUTO_ANSWERS.filter(text => !used.includes(text))
+  return available[Math.floor(Math.random() * available.length)] ?? AUTO_ANSWERS[0]
 }

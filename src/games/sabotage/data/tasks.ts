@@ -123,6 +123,8 @@ export const SABOTAGE_TASKS: string[] = [
 
 export const SABOTEUR_HINT = 'Мешай аккуратно: сомневайся, отвлекай, усложняй'
 
-export function pickRandomTask(): string {
-  return SABOTAGE_TASKS[Math.floor(Math.random() * SABOTAGE_TASKS.length)] ?? SABOTAGE_TASKS[0]!
+export function pickRandomTask(recent: string[] = []): string {
+  const used = new Set(recent)
+  const fresh = SABOTAGE_TASKS.filter(t => !used.has(t))
+  return fresh[Math.floor(Math.random() * fresh.length)] ?? recent[0] ?? SABOTAGE_TASKS[0]!
 }

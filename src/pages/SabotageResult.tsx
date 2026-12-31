@@ -14,6 +14,7 @@ function SabotageResult() {
   const { state, dispatch } = useSabotageGame()
   const [showReveal, setShowReveal] = useState(false)
 
+  const suspect = state.players.find(p => p.id === state.suspectId)
   const isTeamWin = state.winner === 'team'
   const saboteur = state.players.find((p) => p.id === state.saboteurId)
 
@@ -28,7 +29,6 @@ function SabotageResult() {
   const handlePlayAgain = () => {
     hapticSelection()
     dispatch({ type: 'START_NEXT_ROUND' })
-    navigate('/sabotage/role')
   }
 
   const handleBackToGames = () => {
@@ -55,6 +55,7 @@ function SabotageResult() {
             <h1 className={`sabotage-result__title ${isTeamWin ? 'sabotage-result__title--team' : 'sabotage-result__title--saboteur'}`}>
               {isTeamWin ? 'Команда победила!' : 'Саботёр победил!'}
             </h1>
+            <p className="sabotage-result__vote game-page__hint">{suspect ? "Больше всего голосов за игрока " + suspect.name : "Голоса разделились. Саботёра не раскрыли."}</p>
             {saboteur && (
               <div className="sabotage-result__saboteur">
                 <p className="sabotage-result__saboteur-label">Саботёр:</p>

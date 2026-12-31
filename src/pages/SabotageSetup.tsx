@@ -60,76 +60,78 @@ function SabotageSetup() {
 
   return (
     <div className="game-page sabotage-setup game-page--enter">
-      <div className="game-page__top">
-        <HomeButton className="game-page__nav-btn" />
-        <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+      <div className="game-setup-scroll">
+        <div className="game-page__top">
+          <HomeButton className="game-page__nav-btn" />
+          <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+        </div>
+
+        <GamesPageHeader
+          title="Саботаж"
+          tagline="Один знает больше. Остальные — подозревают."
+        />
+
+        <div className="sabotage-setup__how game-page__panel game-page__panel--glow-b">
+          <h3 className="sabotage-setup__how-title">Как играть</h3>
+          <ul className="sabotage-setup__how-list">
+            <li>Всем выдаётся одно задание</li>
+            <li>Один игрок — Саботёр (узнаёт об этом тайно)</li>
+            <li>Саботёр аккуратно мешает, остальные пытаются его вычислить</li>
+            <li>После таймера — голосование, затем раскрытие</li>
+          </ul>
+        </div>
+
+        <section className="sabotage-setup__section game-page__section">
+          <h2 className="game-page__section-title">Количество участников</h2>
+          <div className="game-page__chip-row">
+            {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`game-page__chip ${count === n ? 'is-active' : ''}`}
+                onClick={() => updateCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="sabotage-setup__section game-page__section">
+          <h2 className="game-page__section-title">Время на задание</h2>
+          <div className="game-page__chip-row">
+            {TIMER_OPTIONS.map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                className={`game-page__chip game-page__chip--wide ${taskDuration === sec ? 'is-active' : ''}`}
+                onClick={() => {
+                  hapticSelection()
+                  setTaskDuration(sec)
+                }}
+              >
+                {formatTimer(sec)}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="sabotage-setup__section game-page__section">
+          <h2 className="game-page__section-title">Введите имена участников</h2>
+          <div className="sabotage-setup__names">
+            {names.slice(0, count).map((name, i) => (
+              <input
+                key={i}
+                type="text"
+                className="game-page__input"
+                placeholder={`Игрок ${i + 1}`}
+                value={name}
+                onChange={(e) => updateName(i, e.target.value)}
+              />
+            ))}
+          </div>
+        </section>
       </div>
-
-      <GamesPageHeader
-        title="Саботаж"
-        tagline="Один знает больше. Остальные — подозревают."
-      />
-
-      <div className="sabotage-setup__how game-page__panel game-page__panel--glow-b">
-        <h3 className="sabotage-setup__how-title">Как играть</h3>
-        <ul className="sabotage-setup__how-list">
-          <li>Всем выдаётся одно задание</li>
-          <li>Один игрок — Саботёр (узнаёт об этом тайно)</li>
-          <li>Саботёр аккуратно мешает, остальные пытаются его вычислить</li>
-          <li>После таймера — голосование, затем раскрытие</li>
-        </ul>
-      </div>
-
-      <section className="sabotage-setup__section game-page__section">
-        <h2 className="game-page__section-title">Количество участников</h2>
-        <div className="game-page__chip-row">
-          {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`game-page__chip ${count === n ? 'is-active' : ''}`}
-              onClick={() => updateCount(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="sabotage-setup__section game-page__section">
-        <h2 className="game-page__section-title">Время на задание</h2>
-        <div className="game-page__chip-row">
-          {TIMER_OPTIONS.map((sec) => (
-            <button
-              key={sec}
-              type="button"
-              className={`game-page__chip game-page__chip--wide ${taskDuration === sec ? 'is-active' : ''}`}
-              onClick={() => {
-                hapticSelection()
-                setTaskDuration(sec)
-              }}
-            >
-              {formatTimer(sec)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="sabotage-setup__section game-page__section">
-        <h2 className="game-page__section-title">Введите имена участников</h2>
-        <div className="sabotage-setup__names">
-          {names.slice(0, count).map((name, i) => (
-            <input
-              key={i}
-              type="text"
-              className="game-page__input"
-              placeholder={`Игрок ${i + 1}`}
-              value={name}
-              onChange={(e) => updateName(i, e.target.value)}
-            />
-          ))}
-        </div>
-      </section>
 
       <div className="game-page__actions">
         <button

@@ -224,7 +224,7 @@ html:has(.games-page) #root {
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(0.7rem, 2.8vw, 0.9rem);
   list-style: none;
   margin: 0;
@@ -342,6 +342,11 @@ html:has(.games-page) #root {
   object-position: center center;
 }
 
+/* The artwork is a wide stage with the mask centred at 70% of its width. */
+.games-page [data-game-id="ne-po-pravilam"] .games-grid__card-image-wrap .smart-image__img {
+  object-position: 96% center;
+}
+
 .games-grid__card-image-wrap::after {
   content: "";
   position: absolute;
@@ -373,6 +378,8 @@ html:has(.games-page) #root {
 }
 
 .games-grid__title {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   margin: 0 0 0.2rem;
   font-size: clamp(0.92rem, 2.6vw, 1rem);
   font-weight: 700;
@@ -386,11 +393,18 @@ html:has(.games-page) #root {
 }
 
 .games-grid__desc {
+  white-space: pre-line;
+  text-wrap: balance;
   margin: 0;
   font-size: clamp(0.72rem, 2vw, 0.78rem);
   color: var(--games-desc, var(--games-muted));
   line-height: 1.35;
   font-weight: 600;
+}
+
+.games-grid__card[data-game-id="ne-po-pravilam"] .games-grid__title {
+  font-size: clamp(.81rem, 3.55vw, .98rem);
+  letter-spacing: -.02em;
 }
 
 .games-page .games-grid__desc,
@@ -425,7 +439,7 @@ html:has(.games-page) #root {
 }
 
 .games-card-badge--new {
-  background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
+  background: linear-gradient(135deg, #008850 0%, #007442 100%);
   color: #fff;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.2),
@@ -623,6 +637,16 @@ html:has(.games-page) #root {
   --games-card-border: var(--games-card-border-b);
 }
 
+@media (max-width: 350px) {
+  .games-grid__title {
+    font-size: .83rem;
+    letter-spacing: -.015em;
+  }
+  .games-card-badge {
+    padding-inline: .42rem;
+  }
+}
+
 @media (max-width: 380px) {
   .games-grid {
     gap: 0.6rem;
@@ -658,7 +682,7 @@ html:has(.games-page) #root {
   right: 0.5rem;
 }
 .games-card-badge--online {
-  background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+  background: linear-gradient(135deg, #126ac6 0%, #155abc 100%);
   color: #fff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(30, 136, 229, 0.42);
 }

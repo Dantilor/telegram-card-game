@@ -1227,51 +1227,26 @@ export const ALL_CARDS: Card[] = [
   ...INTIM_CARDS,
 ]
 
-function shuffle<T>(arr: T[]): T[] {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!]
-  }
-  return out
-}
-
 export function pickCard(
   type: CardType,
   level: CardLevel,
   tags: string[],
   usedIds: string[]
 ): Card | null {
-  let pool = ALL_CARDS.filter(
-    (c) =>
-      c.type === type &&
-      c.level === level &&
-      !usedIds.includes(c.id) &&
-      (tags.length === 0 || c.tags.some((t) => tags.includes(t)))
-  )
-  if (pool.length === 0) {
-    pool = ALL_CARDS.filter(
-      (c) =>
-        c.type === type &&
-        c.level === level &&
-        !usedIds.includes(c.id)
-    )
+  const deck = ALL_CARDS.filter(c => c.type === type && c.tags.some(tag => tags.includes(tag)))
+  if (!deck.length) return null
+  const used = new Set(usedIds)
+  const fresh = deck.filter(c => !used.has(c.id))
+  // On exhaustion recycle the oldest card of this deck only.
+  if (!fresh.length) {
+    const byId = new Map(deck.map(c => [c.id, c]))
+    for (const id of usedIds) {
+      const card = byId.get(id)
+      if (card) return card
+    }
+    return null
   }
-  if (pool.length === 0) {
-    const fallback = ALL_CARDS.filter((c) => c.type === type && !usedIds.includes(c.id))
-    if (fallback.length === 0) return null
-    const byLevel = fallback.sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))
-    return byLevel[0] ?? null
-  }
-  const shuffled = shuffle(pool)
-  return shuffled[0] ?? null
-}
-
-export function pickShameCard(
-  type: CardType,
-  level: CardLevel,
-  tags: string[],
-  usedIds: string[]
-): Card | null {
-  return pickCard(type, level, tags, usedIds)
+  const nearest = Math.min(...fresh.map(c => Math.abs(c.level - level)))
+  const pool = fresh.filter(c => Math.abs(c.level - level) === nearest)
+  return pool[Math.floor(Math.random() * pool.length)] ?? null
 }

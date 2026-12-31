@@ -20,6 +20,17 @@ export type AliasAction =
   | { type: 'END_ROUND' }
   | { type: 'PASS_TURN' }
 
+function advanceWord(state: AliasState) {
+  if (state.bagIdx + 1 < state.bag.length) return { bag: state.bag, bagIdx: state.bagIdx + 1 }
+  const bag = shuffleFisherYates(state.bag)
+  if (bag.length > 1 && bag[0] === state.bag[state.bagIdx]) {
+    const first = bag[0]!
+    bag[0] = bag[1]!
+    bag[1] = first
+  }
+  return { bag, bagIdx: 0 }
+}
+
 export function aliasReducer(state: AliasState, action: AliasAction): AliasState {
   switch (action.type) {
     case 'SET_TEAM_COUNT': {
@@ -90,7 +101,7 @@ export function aliasReducer(state: AliasState, action: AliasAction): AliasState
       const n = state.teamCount
       for (let i = 0; i < n; i++) {
         const t = state.teams[i]
-        if (!t || t.name.trim() === '' || t.players.length === 0) return state
+        if (!t || t.name.trim() === '' || t.players.length < 2) return state
       }
       const words = getWordsByCategoryIds(state.categoryIds)
       if (words.length === 0) return state
@@ -138,55 +149,30 @@ export function aliasReducer(state: AliasState, action: AliasAction): AliasState
       }
     }
 
-    case 'GUESSED': {
-      if (state.phase !== 'in_round') return state
-      const slotIdx = state.activeTeamSlots[state.currentTeamIndex]
-      if (slotIdx === undefined) return state
-      const teamScores = [...state.teamScores]
-      teamScores[slotIdx] = (teamScores[slotIdx] ?? 0) + 1
-      let nextBagIdx = state.bagIdx + 1
-      let bag = state.bag
-      if (nextBagIdx >= state.bag.length && state.categoryIds.length > 0) {
-        const words = getWordsByCategoryIds(state.categoryIds)
-        if (words.length > 0) {
-          bag = shuffleFisherYates(words)
-          nextBagIdx = 0
-        }
-      }
-      return {
-        ...state,
-        guessed: state.guessed + 1,
-        teamScores,
-        bag,
-        bagIdx: nextBagIdx,
-      }
-    }
-
+    case 'GUESSED':
     case 'SKIPPED': {
       if (state.phase !== 'in_round') return state
-      let nextBagIdx = state.bagIdx + 1
-      let bag = state.bag
-      if (nextBagIdx >= state.bag.length && state.categoryIds.length > 0) {
-        const words = getWordsByCategoryIds(state.categoryIds)
-        if (words.length > 0) {
-          bag = shuffleFisherYates(words)
-          nextBagIdx = 0
-        }
+      if (state.roundEndsAt == null || Date.now() >= state.roundEndsAt) {
+        return aliasReducer(state, { type: 'END_ROUND' })
       }
-      return {
-        ...state,
-        skipped: state.skipped + 1,
-        bag,
-        bagIdx: nextBagIdx,
-      }
+      const slot = state.activeTeamSlots[state.currentTeamIndex]
+      if (slot === undefined) return state
+      const next = advanceWord(state)
+      if (action.type === 'SKIPPED') return { ...state, ...next, skipped: state.skipped + 1 }
+      const teamScores = [...state.teamScores]
+      teamScores[slot] = (teamScores[slot] ?? 0) + 1
+      return { ...state, ...next, teamScores, guessed: state.guessed + 1 }
     }
 
     case 'END_ROUND': {
       if (state.phase !== 'in_round' || state.roundEndFired) return state
+      const slot = state.activeTeamSlots[state.currentTeamIndex]
+      const teams = state.teams.map((team, i) => i === slot && team.players.length
+        ? { ...team, activePlayerIndex: (team.activePlayerIndex + 1) % team.players.length } : team)
+      // The visible word is already known, but a timeout is not a skip.
       return {
-        ...state,
-        phase: 'round_results',
-        roundEndFired: true,
+        ...state, ...advanceWord(state), teams,
+        phase: 'round_results', roundEndFired: true, roundEndsAt: null,
       }
     }
 

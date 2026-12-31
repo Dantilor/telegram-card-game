@@ -30,6 +30,7 @@ export const FREE_GAMES = [
   'infected',
   // Каталог открыт для входа по коду; комнату создаёт только Premium-ведущий.
   'bunker',
+  'ne-po-pravilam', // Guests enter by code. The server checks Premium on create.
   'v-teme',
   // Сезонный хаб и «Итоги года» — полностью бесплатны.
   'evening-under-the-tree',

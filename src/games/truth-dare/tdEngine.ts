@@ -49,6 +49,7 @@ export function applyRefusal(player: TDPlayer): TDPlayer {
   return {
     ...player,
     shame: player.shame + 1,
+    refusalsSinceChallenge: player.refusalsSinceChallenge + 1,
     streakCompleted: 0,
     currentLevel: clampLevel(player.currentLevel + 1),
   }

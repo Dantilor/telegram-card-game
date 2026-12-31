@@ -25,10 +25,10 @@ const GRID_EXCLUDED_GAME_IDS = new Set([
 ])
 
 /**
- * Pin pack right under Cards hero: bunker/v-teme first, then other online
- * titles and the requested NEW pair — same grid card size as Bunker.
+ * Keep online games together immediately below the Cards hero.
  */
 const PINNED_GRID_GAME_IDS = [
+  'ne-po-pravilam',
   'bunker',
   'v-teme',
   'sled',
@@ -56,6 +56,7 @@ const READY_GAME_ROUTES: Record<string, string> = {
   infected: '/infected',
   'evening-under-the-tree': '/evening-under-the-tree',
   bunker: '/bunker',
+  'ne-po-pravilam': '/ne-po-pravilam',
   'v-teme': '/v-teme',
 }
 
@@ -98,7 +99,7 @@ function Games() {
               src={game.image!}
               alt=""
               className="games-grid__card-img"
-              priority={i < 6}
+              priority={i < 2}
               aspectRatio=""
               objectFit="cover"
             />
@@ -120,7 +121,9 @@ function Games() {
         )}
         <div className="games-grid__card-body">
           <h2 className="games-grid__title">{game.title}</h2>
-          <p className="games-grid__desc">{formatGameTags(game.description)}</p>
+          <p className="games-grid__desc">
+            {game.id === 'ne-po-pravilam' ? game.description : formatGameTags(game.description)}
+          </p>
         </div>
       </>
     )
@@ -132,7 +135,7 @@ function Games() {
           to={route}
           className={cardClass}
           data-game-id={game.id}
-          style={{ animationDelay: `${i * 0.05}s` }}
+          style={{ animationDelay: `${Math.min(i, 4) * 0.035}s` }}
           onClick={() => {
             hapticSelection()
             if (game.id === 'card') requestFullscreenOnUserGesture()
@@ -149,7 +152,7 @@ function Games() {
         type="button"
         className={cardClass}
         data-game-id={game.id}
-        style={{ animationDelay: `${i * 0.05}s` }}
+        style={{ animationDelay: `${Math.min(i, 4) * 0.035}s` }}
         onClick={() => {
           hapticSelection()
           navigate(`/game/${game.id}`)

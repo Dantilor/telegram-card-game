@@ -1,4 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Prata&family=Alegreya:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@font-face {
+  font-family: "Noto Display";
+  src: url("../catalog/fonts/noto-display-regular.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Display";
+  src: url("../catalog/fonts/noto-display-italic.woff") format("woff");
+  font-style: italic;
+  font-display: swap;
+}
 
 /* Winter archive */
 .nym-page { margin: 0; min-height: 100vh; min-height: 100dvh; background: #191724; color: #fff3e4 }
@@ -17,9 +27,9 @@ body.nym-miniapp { padding: var(--nym-safe-top, env(safe-area-inset-top,0px)) en
   --line: #cfc0b6;
   --wine: #85364b;
   --gold: #f5cf98;
-  --serif: "Prata", Georgia, "Times New Roman", serif;
+  --serif: "Noto Display", Georgia, "Times New Roman", serif;
   --sans: "Manrope", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-  --accent-body: "Alegreya", Georgia, "Times New Roman", serif;
+  --accent-body: "Noto Display", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
   color: #fff3e4;
   font: 16px/1.55 var(--sans);

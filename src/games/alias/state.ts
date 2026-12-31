@@ -67,7 +67,7 @@ export function loadAliasState(): AliasState {
         : initial.categoryIds
     const mode = parsed.mode === 'solo' || parsed.mode === 'team' ? parsed.mode : initial.mode
     const teams = parseTeams(parsed.teams)
-    return {
+    const state: AliasState = {
       categoryIds,
       timerSeconds: parsed.timerSeconds === 30 || parsed.timerSeconds === 45 || parsed.timerSeconds === 60
         ? parsed.timerSeconds
@@ -100,6 +100,11 @@ export function loadAliasState(): AliasState {
       skipped: typeof parsed.skipped === 'number' ? parsed.skipped : 0,
       roundEndFired: parsed.roundEndFired === true,
     }
+    if (state.phase !== 'setup' && (state.activeTeamSlots[state.currentTeamIndex] === undefined ||
+        !state.bag[state.bagIdx] || (state.phase === 'in_round' && !state.roundEndsAt))) {
+      return { ...initial, teams, categoryIds, teamCount: state.teamCount, timerSeconds: state.timerSeconds }
+    }
+    return state
   } catch {
     return getInitialAliasState()
   }

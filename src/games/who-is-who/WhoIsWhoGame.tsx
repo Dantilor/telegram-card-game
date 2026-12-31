@@ -325,16 +325,18 @@ function GamePage({
 }) {
   return (
     <div className={`game-page wiw-game game-page--enter${className ? ` ${className}` : ""}`}>
-      <div className="game-page__top">
-        <HomeButton className="game-page__nav-btn" onBeforeNavigate={onBeforeHomeNavigate} />
-        {!backDisabled && onBack && (
-          <BackButton onClick={onBack} className="game-page__nav-btn game-page__back" />
-        )}
+      <div className="game-setup-scroll">
+        <div className="game-page__top">
+          <HomeButton className="game-page__nav-btn" onBeforeNavigate={onBeforeHomeNavigate} />
+          {!backDisabled && onBack && (
+            <BackButton onClick={onBack} className="game-page__nav-btn game-page__back" />
+          )}
+        </div>
+
+        <GamesPageHeader title={title} tagline={tagline ?? ""} />
+
+        {children}
       </div>
-
-      <GamesPageHeader title={title} tagline={tagline ?? ""} />
-
-      {children}
 
       {actions && <div className="game-page__actions">{actions}</div>}
     </div>

@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { GameState, Player, Multiplier, RoundAnswers } from './types'
-import { getQuestionsByTags, shuffleQuestions } from './data/questions'
+import { getQuestionsByTags } from './data/questions'
 import { calculatePoints, getFiftyFiftyIndices, getRandomBooster } from './gameEngine'
 
 type QuizAction =
@@ -16,6 +16,7 @@ type QuizAction =
   | { type: 'USE_FIFTY_FIFTY' }
   | { type: 'USE_PAUSE' }
   | { type: 'USE_INSURANCE' }
+  | { type: 'READY'; playerId: string }
   | { type: 'ANSWER'; playerId: string; answerIndex: number; timeMs: number }
   | { type: 'TIMER_TICK'; leftSec: number; playerId: string }
   | { type: 'TIMER_TIMEOUT'; playerId: string }
@@ -70,7 +71,14 @@ function isActiveTurnPlayer(state: GameState, playerId: string): boolean {
   return state.players[state.currentPlayerIndex]?.id === playerId
 }
 
-function quizReducer(state: GameState, action: QuizAction): GameState {
+export function quizReducer(state: GameState, action: QuizAction): GameState {
+  if (action.type === 'ANSWER' || action.type === 'TIMER_TIMEOUT') {
+    if (state.phase !== 'question' || !state.questionStartTime) return state
+    const deadline = state.questionStartTime + (state.timer.totalSec + (state.uiFlags.pauseBonusSeconds ?? 0)) * 1000
+    if (action.type === 'ANSWER' && Date.now() >= deadline) {
+      return quizReducer(state, { type: 'TIMER_TIMEOUT', playerId: action.playerId })
+    }
+  }
   switch (action.type) {
     case 'START_SOLO': {
       const questions = getQuestionsByTags(action.tags, action.totalQuestions)
@@ -78,15 +86,14 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
         return state
       }
       const timeSec = action.timePerQuestionSec ?? DEFAULT_TIME_SEC
-      const q = shuffleQuestions(questions).slice(0, action.totalQuestions)
       const player = createPlayer('solo-1', 'Игрок')
       return {
         mode: 'solo',
         selectedTags: action.tags,
         players: [player],
-        currentPlayerIndex: 0,
-        questionQueue: q,
+        questionQueue: questions,
         currentQuestionIndex: 0,
+        currentPlayerIndex: 0,
         timer: createTimer(timeSec),
         currentMultiplier: null,
         round: {},
@@ -113,13 +120,13 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
       const pool = getQuestionsByTags(state.selectedTags, state.totalQuestions)
       if (pool.length < state.totalQuestions) return state
       const timeSec = state.timePerQuestionSec ?? DEFAULT_TIME_SEC
-      const q = shuffleQuestions(pool).slice(0, state.totalQuestions)
       const players = action.names.map((name, i) => createPlayer(`p-${i}-${Date.now()}`, name))
       return {
         ...state,
         players,
-        questionQueue: q,
+        questionQueue: pool,
         currentQuestionIndex: 0,
+        currentPlayerIndex: 0,
         timer: createTimer(timeSec),
         currentMultiplier: null,
         round: {},
@@ -183,6 +190,9 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
         ),
       }
     }
+    case 'READY':
+      if (state.phase !== 'question' || state.questionStartTime || !isActiveTurnPlayer(state, action.playerId)) return state
+      return { ...state, questionStartTime: Date.now() }
     case 'ANSWER': {
       // In room mode, record answer. Move to next player or result.
       if (state.mode === 'room') {
@@ -240,7 +250,7 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
           currentPlayerIndex: allAnswered ? state.currentPlayerIndex : nextIdx,
           currentMultiplier: allAnswered ? state.currentMultiplier : 1,
           uiFlags: allAnswered ? state.uiFlags : createDefaultUiFlags(),
-          questionStartTime: allAnswered ? state.questionStartTime : Date.now(),
+          questionStartTime: allAnswered ? state.questionStartTime : 0,
         }
       }
       // Solo branch
@@ -310,7 +320,7 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
         {
           ...currentPlayer,
           score: currentPlayer.score - lost,
-          wrongCount: currentPlayer.wrongCount + 1,
+          wrongCount: currentPlayer.wrongCount + (state.mode === 'solo' ? 1 : 0),
         },
         false
       )
@@ -350,10 +360,11 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
         currentPlayerIndex: allAnswered ? state.currentPlayerIndex : nextIdx,
         currentMultiplier: allAnswered ? state.currentMultiplier : 1,
         uiFlags: allAnswered ? state.uiFlags : createDefaultUiFlags(),
-        questionStartTime: allAnswered ? state.questionStartTime : Date.now(),
+        questionStartTime: allAnswered ? state.questionStartTime : 0,
       }
     }
     case 'NEXT_QUESTION': {
+      if (state.phase !== 'result') return state
       const nextIdx = state.currentQuestionIndex + 1
       const questionsAnswered = state.questionsAnswered + 1
       if (nextIdx >= state.questionQueue.length) {
@@ -387,13 +398,13 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
         nextQuestionBonusMultiplier: 1,
       }))
       const pool = getQuestionsByTags(state.selectedTags, state.totalQuestions)
-      const q = shuffleQuestions(pool).slice(0, state.totalQuestions)
-      if (q.length < state.totalQuestions) return state
+      if (pool.length < state.totalQuestions) return state
       return {
         ...state,
         players,
-        questionQueue: q,
+        questionQueue: pool,
         currentQuestionIndex: 0,
+        currentPlayerIndex: 0,
         currentMultiplier: null,
         round: {},
         uiFlags: { fiftyFiftyHiddenIndices: [], pauseBonusSeconds: 0 },
@@ -404,6 +415,7 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
       }
     }
     case 'CONTINUE_5': {
+      if (state.phase !== 'mini_summary') return state
       const nextIdx = state.currentQuestionIndex + 1
       if (nextIdx >= state.questionQueue.length) {
         return { ...state, phase: 'final' }
@@ -443,7 +455,7 @@ function quizReducer(state: GameState, action: QuizAction): GameState {
   }
 }
 
-const initialState: GameState = {
+export const initialState: GameState = {
   mode: 'solo',
   selectedTags: [],
   players: [],

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import {
   loadCustomDecks,
   saveCustomDecks,
@@ -16,9 +16,12 @@ export function useCustomDecks(): {
 } {
   const [data, setData] = useState<CustomDecksStorage>(loadCustomDecks)
 
-  useEffect(() => {
-    saveCustomDecks(data)
-  }, [data])
+  // The editor unmounts immediately after Save. Commit before the route changes.
+  const commit = useCallback((decks: CustomDeck[]) => {
+    const next = { decks }
+    saveCustomDecks(next)
+    setData(next)
+  }, [])
 
   const addDeck = useCallback((deck: Omit<CustomDeck, 'id' | 'createdAt'>): CustomDeck => {
     const newDeck: CustomDeck = {
@@ -27,22 +30,22 @@ export function useCustomDecks(): {
       createdAt: new Date().toISOString(),
       questions: deck.questions ?? [],
     }
-    setData((prev) => ({ decks: [...prev.decks, newDeck] }))
+    commit([...loadCustomDecks().decks, newDeck])
     return newDeck
-  }, [])
+  }, [commit])
 
   const updateDeck = useCallback(
     (id: string, updates: Partial<Pick<CustomDeck, 'title' | 'description' | 'questions'>>) => {
-      setData((prev) => ({
-        decks: prev.decks.map((d) => (d.id === id ? { ...d, ...updates } : d)),
-      }))
+      const { decks } = loadCustomDecks()
+      if (!decks.some(d => d.id === id)) throw new Error('Колода не найдена')
+      commit(decks.map(d => d.id === id ? { ...d, ...updates } : d))
     },
-    []
+    [commit]
   )
 
   const removeDeck = useCallback((id: string) => {
-    setData((prev) => ({ decks: prev.decks.filter((d) => d.id !== id) }))
-  }, [])
+    commit(loadCustomDecks().decks.filter(d => d.id !== id))
+  }, [commit])
 
   const getDeck = useCallback(
     (id: string) => data.decks.find((d) => d.id === id),

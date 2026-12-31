@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTruthDare } from '../games/truth-dare/TruthDareContext'
 import { TAGS, TAG_LABELS, TAG_EMOJIS } from '../games/truth-dare/types'
 import { loadSettings, saveSettings } from '../games/truth-dare/settings'
+import { trackEvent } from '../lib/analytics'
 import { useBack } from '../hooks/useBack'
 import { haptic } from '../utils/telegram'
 import { hapticSelection } from '../utils/haptics'
@@ -56,7 +57,7 @@ function TruthDareSetup() {
 
   const toggleTag = (tag: string) => {
     hapticSelection()
-    if (tag === '18plus' || tag === 'intim') {
+    if (tag === 'hard' || tag === '18plus' || tag === 'intim') {
       if (tags.includes(tag)) {
         setTags((prev) => prev.filter((t) => t !== tag))
         return
@@ -84,7 +85,8 @@ function TruthDareSetup() {
 
   const handleStart = () => {
     const filled = names.slice(0, count).map((n, i) => n.trim() || `Игрок ${i + 1}`)
-    if (filled.length < MIN_PLAYERS) return
+    if (filled.length < MIN_PLAYERS || !tags.length) return
+    trackEvent('start_game', { gameId: 'truth-dare' })
     haptic('medium')
     saveSettings({ lastPlayers: filled, lastTags: tags, lastSteps: steps })
     dispatch({
@@ -100,107 +102,110 @@ function TruthDareSetup() {
 
   return (
     <div className="game-page truth-dare-setup game-page--enter">
-      <div className="game-page__top">
-        <HomeButton className="game-page__nav-btn" />
-        <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+      <div className="game-setup-scroll">
+        <div className="game-page__top">
+          <HomeButton className="game-page__nav-btn" />
+          <BackButton onClick={handleBack} className="game-page__nav-btn game-page__back" />
+        </div>
+
+        <GamesPageHeader
+          title="Правда или действие"
+          tagline="Сначала выбор. Потом последствия."
+        />
+
+        <div className="truth-dare-setup__how game-page__panel game-page__panel--glow-b">
+          <h3 className="truth-dare-setup__how-title">Как играть</h3>
+          <ul className="truth-dare-setup__how-list">
+            <li>Выбери правду или действие.</li>
+            <li>Выполни задание или откажись. Остальные голосуют за результат.</li>
+            <li>Три успеха подряд дают ещё одну замену карты.</li>
+          </ul>
+        </div>
+
+        <section className="truth-dare-setup__section game-page__section">
+          <h2 className="game-page__section-title">Количество участников</h2>
+          <div className="game-page__chip-row">
+            {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`game-page__chip ${count === n ? 'is-active' : ''}`}
+                onClick={() => updateCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="truth-dare-setup__section game-page__section">
+          <h2 className="game-page__section-title">Количество ходов</h2>
+          <div className="game-page__chip-row">
+            {STEP_OPTIONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`game-page__chip game-page__chip--wide ${steps === n ? 'is-active' : ''}`}
+                onClick={() => { hapticSelection(); setSteps(n) }}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="truth-dare-setup__section game-page__section">
+          <h2 className="game-page__section-title">
+            Категории <span className="truth-dare-setup__section-hint">(выберите одну или несколько)</span>
+          </h2>
+          <div className="truth-dare-setup__categories">
+            {TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`truth-dare-setup__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
+                onClick={() => toggleTag(tag)}
+              >
+                <span className="truth-dare-setup__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
+                <span className="truth-dare-setup__category-title game-page__category-title">
+                  <span className="truth-dare-setup__category-main">{TAG_LABELS[tag].main}</span>
+                  <span className="truth-dare-setup__category-sub">{TAG_LABELS[tag].sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="truth-dare-setup__section game-page__section">
+          <h2 className="game-page__section-title">Введите имена участников</h2>
+          <div className="truth-dare-setup__names">
+            {names.slice(0, count).map((name, i) => (
+              <input
+                key={i}
+                type="text"
+                className="game-page__input"
+                maxLength={24}
+                placeholder={`Игрок ${i + 1}`}
+                value={name}
+                onChange={(e) => {
+                  const next = [...names]
+                  next[i] = e.target.value
+                  setNames(next)
+                }}
+              />
+            ))}
+          </div>
+        </section>
       </div>
-
-      <GamesPageHeader
-        title="Правда или действие"
-        tagline="Сначала выбор. Потом последствия."
-      />
-
-      <div className="truth-dare-setup__how game-page__panel game-page__panel--glow-b">
-        <h3 className="truth-dare-setup__how-title">Как играть</h3>
-        <ul className="truth-dare-setup__how-list">
-          <li>Выбери правду или действие.</li>
-          <li>Ответь честно или выполни задание.</li>
-          <li>С каждым раундом игра становится смелее.</li>
-        </ul>
-      </div>
-
-      <section className="truth-dare-setup__section game-page__section">
-        <h2 className="game-page__section-title">Количество участников</h2>
-        <div className="game-page__chip-row">
-          {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`game-page__chip ${count === n ? 'is-active' : ''}`}
-              onClick={() => updateCount(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="truth-dare-setup__section game-page__section">
-        <h2 className="game-page__section-title">Количество ходов</h2>
-        <div className="game-page__chip-row">
-          {STEP_OPTIONS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`game-page__chip game-page__chip--wide ${steps === n ? 'is-active' : ''}`}
-              onClick={() => { hapticSelection(); setSteps(n) }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="truth-dare-setup__section game-page__section">
-        <h2 className="game-page__section-title">
-          Категории <span className="truth-dare-setup__section-hint">(выберите одну или несколько)</span>
-        </h2>
-        <div className="truth-dare-setup__categories">
-          {TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              className={`truth-dare-setup__category-card game-page__panel game-page__panel--glow-a game-page__category-card ${tags.includes(tag) ? 'is-active' : ''}`}
-              onClick={() => toggleTag(tag)}
-            >
-              <span className="truth-dare-setup__category-emoji" aria-hidden>{TAG_EMOJIS[tag]}</span>
-              <span className="truth-dare-setup__category-title game-page__category-title">
-                <span className="truth-dare-setup__category-main">{TAG_LABELS[tag].main}</span>
-                <span className="truth-dare-setup__category-sub">{TAG_LABELS[tag].sub}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="truth-dare-setup__section game-page__section">
-        <h2 className="game-page__section-title">Введите имена участников</h2>
-        <div className="truth-dare-setup__names">
-          {names.slice(0, count).map((name, i) => (
-            <input
-              key={i}
-              type="text"
-              className="game-page__input"
-              placeholder={`Игрок ${i + 1}`}
-              value={name}
-              onChange={(e) => {
-                const next = [...names]
-                next[i] = e.target.value
-                setNames(next)
-              }}
-            />
-          ))}
-        </div>
-      </section>
 
       <div className="game-page__actions">
         <button
           type="button"
           className={startCtaClassName}
           onClick={() => gatedStart(handleStart)}
-          disabled={!startLocked && count < MIN_PLAYERS}
+          disabled={!startLocked && (count < MIN_PLAYERS || !tags.length)}
         >
-          Начать раунд
+          {!startLocked && !tags.length ? 'Выберите категорию' : 'Начать раунд'}
         </button>
       </div>
 

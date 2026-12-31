@@ -1,42 +1,24 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTruthDare } from '../games/truth-dare/TruthDareContext'
 import { useBack } from '../hooks/useBack'
 import { hapticSelection } from '../utils/haptics'
-import { trackEvent } from '../lib/analytics'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import './TruthDareTurn.css'
 
 function TruthDareTurn() {
-  const navigate = useNavigate()
   const { state, dispatch } = useTruthDare()
 
   const player = state.players[state.currentPlayerIndex]
-  const shameActive = player && player.shame >= 3
-
-  useEffect(() => {
-    trackEvent('start_game', { gameId: 'truth-dare' })
-  }, [])
-
-  useEffect(() => {
-    if (state.phase === 'result') navigate('/truth-dare/result')
-  }, [state.phase, navigate])
+  const shameActive = player && player.refusalsSinceChallenge >= 3
 
   const handleChoice = (choice: 'truth' | 'dare') => {
     hapticSelection()
-    if (shameActive) {
-      dispatch({ type: 'SHAME_CHOICE', choice })
-    } else {
-      dispatch({ type: 'CHOICE', choice })
-    }
-    navigate('/truth-dare/card')
+    dispatch({ type: 'CHOICE', choice })
   }
 
   const handleBack = useBack('/truth-dare')
 
   if (!player) {
-    navigate('/truth-dare')
     return null
   }
 
@@ -59,44 +41,25 @@ function TruthDareTurn() {
         </div>
       </div>
 
-      {shameActive ? (
-        <div className="truth-dare-turn__shame">
-          <p className="truth-dare-turn__shame-text">Нельзя отказаться!</p>
-          <div className="truth-dare-turn__choices">
-            <button
-              type="button"
-              className="game-page__cta truth-dare-turn__choice--truth"
-              onClick={() => handleChoice('truth')}
-            >
-              Правда (уровень 4)
-            </button>
-            <button
-              type="button"
-              className="game-page__cta truth-dare-turn__choice--dare"
-              onClick={() => handleChoice('dare')}
-            >
-              Действие (уровень 3)
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="truth-dare-turn__choices">
-          <button
-            type="button"
-            className="game-page__cta truth-dare-turn__choice--truth"
-            onClick={() => handleChoice('truth')}
-          >
-            Правда
-          </button>
-          <button
-            type="button"
-            className="game-page__cta truth-dare-turn__choice--dare"
-            onClick={() => handleChoice('dare')}
-          >
-            Действие
-          </button>
-        </div>
+      {shameActive && (
+        <p className="truth-dare-turn__shame-text">Бонусный вызов после трёх отказов. Выполните без голосования или пропустите.</p>
       )}
+      <div className="truth-dare-turn__choices">
+        <button
+          type="button"
+          className="game-page__cta truth-dare-turn__choice--truth"
+          onClick={() => handleChoice('truth')}
+        >
+          Правда
+        </button>
+        <button
+          type="button"
+          className="game-page__cta truth-dare-turn__choice--dare"
+          onClick={() => handleChoice('dare')}
+        >
+          Действие
+        </button>
+      </div>
     </div>
   )
 }

@@ -1,105 +1,41 @@
-.my-decks-page {
-  padding: 1rem;
-  padding-bottom: 2rem;
-}
-
-.my-decks-page__top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.my-decks-page__back {
-  flex-shrink: 0;
-}
-
 .my-decks-page__title {
-  margin: 0 0 1rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text);
+  margin: 0 0 .5rem;
+  font: 700 clamp(1.2rem, 4vw, 1.45rem)/1.25 "Unbounded", "Manrope", sans-serif;
 }
 
-.my-decks-page__create {
+.app .my-decks-page__note {
+  color: var(--game-shell-readable-muted);
+  font-size: .9rem;
   margin-bottom: 1rem;
 }
 
-.my-decks-page__paywall {
-  padding: 1.5rem;
-}
-
-.my-decks-page__paywall-text {
-  margin: 0 0 1rem;
-  color: var(--text);
-}
-
-.my-decks-page__paywall-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.my-decks-page__paywall-muted {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.my-decks-page__empty {
-  padding: 2rem;
-  text-align: center;
-}
-
-.my-decks-page__empty-text {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
-  color: var(--muted);
+.my-decks-page__create {
+  text-decoration: none;
+  flex: none;
 }
 
 .my-decks-list {
   list-style: none;
-  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  gap: .85rem;
+  margin: 1rem 0;
 }
 
 .my-decks-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 1rem;
+  gap: .8rem;
 }
 
+.my-decks-item a { text-decoration: none; }
 .my-decks-item__link {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  color: inherit;
-  text-decoration: none;
-  min-width: 0;
+  display: grid;
+  gap: .4rem;
+  color: var(--game-shell-readable-text);
+  overflow-wrap: anywhere;
 }
 
-.my-decks-item__title {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.my-decks-item__count {
-  flex-shrink: 0;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.8rem;
-  background: var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-}
-
-.my-decks-item__edit {
-  flex-shrink: 0;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.85rem;
-}
+.my-decks-item__link strong { font-size: 1.12rem; }
+.my-decks-item__link span { font-size: .87rem; color: var(--game-shell-readable-muted); }

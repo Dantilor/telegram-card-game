@@ -4,7 +4,7 @@ import type { Pool, PoolClient } from "pg";
 import { pool } from "../db.js";
 import { verifyInitData } from "../telegram/verifyInitData.js";
 import { getUserPremiumWithDb } from "../premiumStore.js";
-import { infectedCycleOutcome, infectedWaitingFor, numericRoomCode } from "../party/partyRules.js";
+import { infectedCycleOutcome, infectedWaitingFor, infectedRoomCode } from "../party/partyRules.js";
 
 type Db = Pool | PoolClient;
 type InfectionStatus = "healthy" | "latent" | "active";
@@ -84,7 +84,7 @@ function event(kind: string, title: string, text: string, extra: Record<string, 
 }
 
 function roomCode() {
-  return numericRoomCode(max => randomInt(max));
+  return infectedRoomCode(max => randomInt(max));
 }
 
 function waitingText(names: string[]) {

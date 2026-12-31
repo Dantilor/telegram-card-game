@@ -46,7 +46,7 @@
   padding: 8px 0 0;
 }
 .infected-game .home-story h1 {
-  font-size: clamp(1.85rem, 8.4vw, 3.6rem);
+  font-size: clamp(1.85rem, 8.4vw, 3rem);
   letter-spacing: -0.045em;
   max-width: 100%;
   white-space: nowrap;

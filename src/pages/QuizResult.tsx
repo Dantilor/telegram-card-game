@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { quizStandings } from '../games/quiz/gameEngine'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
 import { haptic } from '../utils/telegram'
 import { hapticSelection } from '../utils/haptics'
@@ -15,17 +16,7 @@ function QuizResult() {
 
   const question = state.questionQueue[state.currentQuestionIndex]
 
-  useEffect(() => {
-    if (state.phase === 'mini_summary') navigate('/quiz/mini-summary')
-    else if (state.phase === 'final') navigate('/quiz/final')
-    else if (state.phase === 'question') navigate('/quiz/play')
-  }, [state.phase, navigate])
-
-  if (state.phase !== 'result') return null
-  if (!question) {
-    navigate('/quiz')
-    return null
-  }
+  if (!question) return null
 
   const handleNext = () => {
     hapticSelection()
@@ -75,7 +66,7 @@ function QuizResult() {
                   {r.isCorrect ? `+${r.pointsEarned}` : r.pointsLost > 0 ? `-${r.pointsLost}` : '0'}
                 </span>
                 <span className="quiz-result__status">
-                  {r.isCorrect ? '✓' : '✗'}
+                  {r.answerIndex === -1 ? 'Время' : r.isCorrect ? '✓' : '✗'}
                 </span>
               </div>
             )
@@ -90,9 +81,9 @@ function QuizResult() {
         <div className="quiz-result__total game-page__panel game-page__panel--glow-a">
           <h2 className="quiz-result__total-title">Текущий счёт</h2>
           <div className="quiz-result__total-list">
-            {[...state.players].sort((a, b) => b.score - a.score).map((p, i) => (
+            {quizStandings(state.players).map(({ entry: p, rank }) => (
               <div key={p.id} className="quiz-result__total-row">
-                <span className="quiz-result__total-rank">{i + 1}</span>
+                <span className="quiz-result__total-rank">{rank}</span>
                 <span className="quiz-result__total-name">{p.name}</span>
                 <span className="quiz-result__total-score">{p.score}</span>
               </div>

@@ -142,6 +142,7 @@ function Switch({ checked, onCheckedChange }: { checked: boolean; onCheckedChang
     <button
       type="button"
       role="switch"
+      aria-label="Звук игры"
       aria-checked={checked}
       data-slot="switch"
       data-state={checked ? 'checked' : 'unchecked'}

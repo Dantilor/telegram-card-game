@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useSabotageGame } from '../games/sabotage/SabotageGameContext'
 import { haptic } from '../utils/telegram'
 import { hapticImpact } from '../utils/haptics'
@@ -8,16 +7,9 @@ import BackButton from '../components/BackButton'
 import './SabotageTask.css'
 
 function SabotageTask() {
-  const navigate = useNavigate()
   const { state, dispatch } = useSabotageGame()
   const [secondsLeft, setSecondsLeft] = useState(state.taskDurationSeconds)
   const endAtRef = useRef(0)
-
-  useEffect(() => {
-    if (!state.players.length) {
-      navigate('/sabotage')
-    }
-  }, [state.players.length, navigate])
 
   useEffect(() => {
     endAtRef.current = Date.now() + state.taskDurationSeconds * 1000
@@ -26,6 +18,7 @@ function SabotageTask() {
       const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000))
       setSecondsLeft(remaining)
       if (remaining === 0) {
+        clearInterval(iv)
         hapticImpact('medium')
       }
     }, 250)
@@ -34,15 +27,14 @@ function SabotageTask() {
 
   useEffect(() => {
     if (secondsLeft === 0) {
-      const t = setTimeout(() => navigate('/sabotage/vote'), 800)
+      const t = setTimeout(() => dispatch({ type: 'START_VOTE' }), 800)
       return () => clearTimeout(t)
     }
-  }, [secondsLeft, navigate])
+  }, [secondsLeft, dispatch])
 
   const handleBack = useCallback(() => {
     dispatch({ type: 'BACK_FROM_TASK' })
-    navigate('/sabotage/role')
-  }, [dispatch, navigate])
+  }, [dispatch])
 
   if (!state.players.length) {
     return null
@@ -50,7 +42,7 @@ function SabotageTask() {
 
   const handleVote = () => {
     haptic('medium')
-    navigate('/sabotage/vote')
+    dispatch({ type: 'START_VOTE' })
   }
 
   const isLastTen = secondsLeft > 0 && secondsLeft <= 10

@@ -27,11 +27,7 @@ export function loadCustomDecks(): CustomDecksStorage {
 }
 
 export function saveCustomDecks(data: CustomDecksStorage): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-  } catch {
-    // ignore
-  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
 }
 
 export function getCustomDeck(id: string): CustomDeck | undefined {

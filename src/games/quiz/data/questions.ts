@@ -706,8 +706,12 @@ export function getQuestionsByTags(tags: string[], count: number): Question[] {
   const filtered = tags.length
     ? QUIZ_QUESTIONS.filter((q) => q.tags.some((t) => tags.includes(t)))
     : [...QUIZ_QUESTIONS]
-  const shuffled = [...filtered].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count)
+  return shuffleQuestions(filtered).slice(0, count).map(question => {
+    // Shuffle once per question, preserving the same order for every player.
+    const order = shuffleQuestions([0, 1, 2, 3])
+    const answers = order.map(index => question.answers[index]!) as Question['answers']
+    return { ...question, answers, correctIndex: order.indexOf(question.correctIndex) }
+  })
 }
 
 export function shuffleQuestions<T>(arr: T[]): T[] {

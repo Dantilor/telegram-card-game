@@ -64,6 +64,7 @@ export function mafiaReducer(state: GameState, action: MafiaAction): GameState {
       }
     }
     case 'NEXT_ROLE_VIEW':
+      if (state.phase !== 'roles') return state
       if (state.roleViewIndex >= state.players.length - 1) {
         return { ...state, phase: 'night_intro', roleViewIndex: 0 }
       }
@@ -128,8 +129,10 @@ export function mafiaReducer(state: GameState, action: MafiaAction): GameState {
     case 'SUBMIT_VOTE': {
       // Один dispatch: добавить голос и сразу перейти к следующему или к итогам — экран итогов не зависает
       if (state.phase !== 'voting_collect') return state
-      const votes = { ...state.votes, [action.voterId]: action.targetId }
       const alive = state.players.filter((p) => p.alive)
+      if (alive[state.voteCollectIndex]?.id !== action.voterId || action.targetId === action.voterId ||
+          !alive.some(p => p.id === action.targetId)) return state
+      const votes = { ...state.votes, [action.voterId]: action.targetId }
       const nextIndex = state.voteCollectIndex + 1
       if (nextIndex < alive.length) {
         return { ...state, votes, voteCollectIndex: nextIndex }

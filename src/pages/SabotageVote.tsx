@@ -13,16 +13,6 @@ function SabotageVote() {
   const { state, dispatch } = useSabotageGame()
   const [showExitConfirm, setShowExitConfirm] = useState(false)
 
-  if (!state.players.length) {
-    navigate('/sabotage')
-    return null
-  }
-
-  if (state.phase === 'result') {
-    navigate('/sabotage/result', { replace: true })
-    return null
-  }
-
   const currentVoter = state.players[state.voteCollectIndex]
   const targets = state.players.filter((p) => p.id !== currentVoter?.id)
 
@@ -51,13 +41,9 @@ function SabotageVote() {
     if (!currentVoter) return
     hapticSelection()
     dispatch({ type: 'SET_VOTE', voterId: currentVoter.id, targetId })
-    dispatch({ type: 'NEXT_VOTE_COLLECT' })
   }
 
-  if (!currentVoter || targets.length === 0) {
-    navigate('/sabotage/result', { replace: true })
-    return null
-  }
+  if (!currentVoter || !targets.length) return null
 
   return (
     <div className="game-page sabotage-vote sabotage-flow game-page--enter">

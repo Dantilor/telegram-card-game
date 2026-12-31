@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQuizGame } from '../games/quiz/QuizGameContext'
 import { hapticSelection, hapticImpact } from '../utils/haptics'
 import { haptic } from '../utils/telegram'
-import { trackEvent } from '../lib/analytics'
 import HomeButton from '../components/HomeButton'
 import BackButton from '../components/BackButton'
 import GameExitConfirmModal from '../components/GameExitConfirmModal'
@@ -33,9 +32,7 @@ function QuizQuestion() {
   const startRef = useRef(state.questionStartTime || Date.now())
   const [leftSec, setLeftSec] = useState(state.timer.leftSec)
 
-  useEffect(() => {
-    trackEvent('start_game', { gameId: 'quiz' })
-  }, [])
+  const handingOver = state.questionStartTime === 0
 
   useEffect(() => {
     startRef.current = state.questionStartTime || Date.now()
@@ -46,7 +43,7 @@ function QuizQuestion() {
   }, [turnKey, state.questionStartTime, state.timer.totalSec, state.uiFlags.pauseBonusSeconds])
 
   useEffect(() => {
-    if (state.phase !== 'question' || !question || !currentPlayer) return
+    if (handingOver || state.phase !== 'question' || !question || !currentPlayer) return
 
     const playerId = currentPlayer.id
     const totalSec = state.timer.totalSec
@@ -75,6 +72,7 @@ function QuizQuestion() {
     }
   }, [
     state.phase,
+    handingOver,
     state.currentQuestionIndex,
     state.currentPlayerIndex,
     state.timer.totalSec,
@@ -84,17 +82,13 @@ function QuizQuestion() {
     question,
   ])
 
-  useEffect(() => {
-    if (state.phase === 'result') navigate('/quiz/result')
-  }, [state.phase, navigate])
-
   const clearQuestionTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current)
     timerRef.current = null
   }
 
   const handleAnswer = (idx: number) => {
-    if (!currentPlayer) return
+    if (handingOver || !currentPlayer) return
     if (state.round[currentPlayer.id]) return
 
     clearQuestionTimer()
@@ -122,13 +116,11 @@ function QuizQuestion() {
     return true
   }
 
-  if (!question || !currentPlayer) {
-    navigate('/quiz')
-    return null
-  }
+  if (!question || !currentPlayer) return null
 
   const hasAnswered = !!state.round[currentPlayer.id]
   const canAnswer = !hasAnswered
+  const shortOptions = question.answers.every(answer => answer.length <= 22)
   const isClutch = leftSec > 0 && leftSec <= CLUTCH_SEC
   const timerProgress =
     state.timer.totalSec > 0 ? (leftSec / state.timer.totalSec) * 100 : 0
@@ -145,7 +137,7 @@ function QuizQuestion() {
         role="status"
         aria-live="polite"
       >
-        <span className="quiz-question__turn-label">Вопрос к участнику</span>
+        <span className="quiz-question__turn-label">{handingOver ? 'Передайте телефон' : 'Вопрос к участнику'}</span>
         <span className="quiz-question__turn-name">{currentPlayer.name}</span>
       </div>
 
@@ -155,31 +147,45 @@ function QuizQuestion() {
         </span>
       </div>
 
-      <div className={`quiz-question__timer ${isClutch ? 'quiz-question__timer--clutch' : ''}`}>
-        <div
-          className={`quiz-question__timer-bar ${isClutch ? 'quiz-question__timer-bar--pulse' : ''}`}
-          style={{ width: `${timerProgress}%` }}
-        />
-        <span className="quiz-question__timer-text">{leftSec} сек</span>
-      </div>
+      {handingOver ? (
+        <div className="quiz-question__handoff">
+          <p className="game-page__hint">Время пойдёт, когда откроете вопрос.</p>
+          <button type="button" className="game-page__cta" onClick={() => {
+            hapticSelection()
+            dispatch({ type: 'READY', playerId: currentPlayer.id })
+          }}>Я готов</button>
+        </div>
+      ) : (
+        <>
+          <div className={`quiz-question__timer ${isClutch ? 'quiz-question__timer--clutch' : ''}`}>
+            <div
+              className={`quiz-question__timer-bar ${isClutch ? 'quiz-question__timer-bar--pulse' : ''}`}
+              style={{ width: `${timerProgress}%` }}
+            />
+            <span className="quiz-question__timer-text">{leftSec} сек</span>
+          </div>
 
-      <div className="quiz-question__card game-page__panel game-page__panel--glow-b">
-        <p className="quiz-question__text">{question.text}</p>
-      </div>
+          <div key={turnKey} className="game-setup-scroll">
+            <div className="quiz-question__card game-page__panel game-page__panel--glow-b">
+              <p className="quiz-question__text">{question.text}</p>
+            </div>
 
-      <div key={turnKey} className="quiz-question__answers">
-        {question.answers.map((ans, idx) => (
-          <button
-            key={`${turnKey}-${idx}`}
-            type="button"
-            className="game-page__target quiz-question__answer"
-            onClick={() => handleAnswer(idx)}
-            disabled={!canAnswer}
-          >
-            {ans}
-          </button>
-        ))}
-      </div>
+            <div className={shortOptions ? "quiz-question__answers quiz-question__answers--short" : "quiz-question__answers"}>
+              {question.answers.map((ans, idx) => (
+                <button
+                  key={`${turnKey}-${idx}`}
+                  type="button"
+                  className="game-page__target quiz-question__answer"
+                  onClick={() => handleAnswer(idx)}
+                  disabled={!canAnswer}
+                >
+                  {ans}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="quiz-question__footer">
         <button

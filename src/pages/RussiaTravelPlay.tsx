@@ -66,6 +66,8 @@ export default function RussiaTravelPlay() {
 
   const playedCount = progress ? playedInDeck(progress, cards.length) : 0
 
+  const cardNumber = playedCount + (currentCard && !revealAnswer ? 1 : 0)
+
   const persistProgress = useCallback((map: DeckProgressMap) => {
     setProgressMap(map)
     saveDeckProgressMap(map)
@@ -88,14 +90,14 @@ export default function RussiaTravelPlay() {
     const drawn = drawNextCard(cards, deckProgress)
     if (!drawn) return
 
-    const nextMap = { ...map, [deck.id]: drawn.progress }
+    const nextMap = { ...map, [deck.id]: deckProgress }
     setProgressMap(nextMap)
     saveDeckProgressMap(nextMap)
     setCurrentCard(drawn.card)
     setRevealAnswer(false)
     setMythChoice(null)
     setDeckComplete(false)
-  }, [deck, cards, isPremium])
+  }, [deck, cards, isPremium, gameLocked])
 
   const resetCardState = () => {
     setRevealAnswer(false)
@@ -103,14 +105,17 @@ export default function RussiaTravelPlay() {
   }
 
   const handleShowAnswer = () => {
+    if (!deck || !progress || revealAnswer || !currentCard) return
+    const drawn = drawNextCard(cards, progress)
+    if (!drawn || drawn.card.id !== currentCard.id) return
     hapticSelection()
+    persistProgress({ ...progressMap, [deck.id]: drawn.progress })
     setRevealAnswer(true)
   }
 
   const handleMythChoice = (choice: 'truth' | 'myth') => {
-    hapticSelection()
     setMythChoice(choice)
-    setRevealAnswer(true)
+    handleShowAnswer()
   }
 
   const handleNext = () => {
@@ -128,10 +133,9 @@ export default function RussiaTravelPlay() {
     const drawn = drawNextCard(cards, deckProgress)
     if (!drawn) return
 
-    persistProgress({ ...progressMap, [deck.id]: drawn.progress })
     setCurrentCard(drawn.card)
     resetCardState()
-    setDeckComplete(drawn.progress.completed)
+    setDeckComplete(false)
   }
 
   const handleRestart = () => {
@@ -140,7 +144,7 @@ export default function RussiaTravelPlay() {
     const fresh = resetDeckProgress(deck.id, cards.length)
     const drawn = drawNextCard(cards, fresh)
     if (!drawn) return
-    persistProgress({ ...progressMap, [deck.id]: drawn.progress })
+    persistProgress({ ...progressMap, [deck.id]: fresh })
     setCurrentCard(drawn.card)
     resetCardState()
     setDeckComplete(false)
@@ -194,13 +198,13 @@ export default function RussiaTravelPlay() {
             <div className="rt-play__progress-bar">
               <span
                 className="rt-play__progress-fill"
-                style={{ width: `${Math.min(100, (playedCount / cards.length) * 100)}%` }}
+                style={{ width: `${Math.min(100, (cardNumber / cards.length) * 100)}%` }}
               />
             </div>
             <span className="rt-play__progress-flag" aria-hidden>★</span>
           </div>
           <span className="rt-play__progress-text">
-            {deckComplete ? 'Маршрут пройден' : `${playedCount}/${cards.length}`}
+            {deckComplete ? 'Маршрут пройден' : `${cardNumber}/${cards.length}`}
           </span>
         </div>
       ) : null}
@@ -314,7 +318,7 @@ export default function RussiaTravelPlay() {
 
             {(revealAnswer) && (
               <button type="button" className="game-page__cta" onClick={handleNext}>
-                Следующая
+                {progress?.completed ? 'Завершить маршрут' : 'Следующая'}
               </button>
             )}
 

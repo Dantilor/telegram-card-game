@@ -422,6 +422,7 @@
 
 .intro-copy h1 span {
   color: transparent;
+  letter-spacing: 0.035em;
   -webkit-text-stroke: 1px var(--cyan);
   filter: drop-shadow(0 0 14px rgba(82, 239, 255, 0.26));
 }
@@ -4083,7 +4084,8 @@ body { font-size: 16px; line-height: 1.5; }
 
 @media (max-width: 360px) {
   .topbar { padding-right: 9px; padding-left: 9px; }
-  .brand { gap: 7px; }
+  .brand { gap: 7px; white-space: nowrap; flex-shrink: 0; }
+  .header-join svg { display: none; }
   .brand-mark { width: 34px; height: 34px; }
   .brand strong { font-size: 15px; letter-spacing: 0.1em; }
   .header-join { padding: 0 8px; font-size: 10px; letter-spacing: 0.02em; }

@@ -455,70 +455,73 @@ export default function PhraseTranslator() {
 
       {game.phase === 'answers' && game.round && answerPlayer && (
         <>
-          <div className="pt__phase-head">
-            <div className="pt__track-wrap">
-              <span className="game-page__progress">{roundLabel}</span>
-              <div className="pt__track" aria-hidden>
-                <div className="pt__track-fill" style={{ width: `${progressPct}%` }} />
+          <div key={answerPlayer.id} className="game-setup-scroll">
+            <div className="pt__phase-head">
+              <div className="pt__track-wrap">
+                <span className="game-page__progress">{roundLabel}</span>
+                <div className="pt__track" aria-hidden>
+                  <div className="pt__track-fill" style={{ width: `${progressPct}%` }} />
+                </div>
+                <p className="pt__micro-hint">{pickHint(game.round.roundIndex)}</p>
               </div>
-              <p className="pt__micro-hint">{pickHint(game.round.roundIndex)}</p>
+              <p className="pt__turn-label">
+                Ходит: <strong>{answerPlayer.name}</strong>
+              </p>
+              <PhraseHero phrase={game.round.phrase} />
             </div>
-            <p className="pt__turn-label">
-              Ходит: <strong>{answerPlayer.name}</strong>
-            </p>
-            <PhraseHero phrase={game.round.phrase} />
-          </div>
-          <section className="pt__answer-form game-page__section">
-            <p className="pt__answer-hint">
-              Вы в одной комнате: можно написать перевод или сказать его вслух.
-            </p>
-            <div className="pt__answer-mode" role="tablist" aria-label="Способ ответа">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={answerMode === 'write'}
-                className={`pt__answer-mode-btn${answerMode === 'write' ? ' is-active' : ''}`}
-                onClick={() => {
-                  hapticSelection()
-                  setAnswerMode('write')
-                }}
-              >
-                ✍️ Написать
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={answerMode === 'speak'}
-                className={`pt__answer-mode-btn${answerMode === 'speak' ? ' is-active' : ''}`}
-                onClick={() => {
-                  hapticSelection()
-                  setAnswerInput('')
-                  setAnswerMode('speak')
-                }}
-              >
-                🎤 Сказать
-              </button>
-            </div>
+            <section className="pt__answer-form game-page__section">
+              <p className="pt__answer-hint">
+                Вы в одной комнате: можно написать перевод или сказать его вслух.
+              </p>
+              <div className="pt__answer-mode" role="tablist" aria-label="Способ ответа">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={answerMode === 'write'}
+                  className={`pt__answer-mode-btn${answerMode === 'write' ? ' is-active' : ''}`}
+                  onClick={() => {
+                    hapticSelection()
+                    setAnswerMode('write')
+                  }}
+                >
+                  ✍️ Написать
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={answerMode === 'speak'}
+                  className={`pt__answer-mode-btn${answerMode === 'speak' ? ' is-active' : ''}`}
+                  onClick={() => {
+                    hapticSelection()
+                    setAnswerInput('')
+                    setAnswerMode('speak')
+                  }}
+                >
+                  🎤 Сказать
+                </button>
+              </div>
 
-            {answerMode === 'write' ? (
-              <textarea
-                className="pt__answer-input game-page__input"
-                placeholder="Что это значит на нормальном языке?"
-                value={answerInput}
-                maxLength={280}
-                rows={4}
-                onChange={(e) => setAnswerInput(e.target.value)}
-              />
-            ) : (
-              <div className="pt__answer-speak game-page__panel game-page__panel--glow-b">
-                <span className="pt__answer-speak-icon" aria-hidden>🎤</span>
-                <p className="pt__answer-speak-title">Скажи перевод вслух</p>
-                <p className="pt__answer-speak-text">
-                  Все в комнате услышат твой вариант. Когда закончишь — нажми «Готово, сказал».
-                </p>
-              </div>
-            )}
-          </section>
+              {answerMode === 'write' ? (
+                <textarea
+                  className="pt__answer-input game-page__input"
+                  placeholder="Что это значит на нормальном языке?"
+                  value={answerInput}
+                  maxLength={280}
+                  rows={4}
+                  onChange={(e) => setAnswerInput(e.target.value)}
+                />
+              ) : (
+                <div className="pt__answer-speak game-page__panel game-page__panel--glow-b">
+                  <span className="pt__answer-speak-icon" aria-hidden>🎤</span>
+                  <p className="pt__answer-speak-title">Скажи перевод вслух</p>
+                  <p className="pt__answer-speak-text">
+                    Устный ответ обсуждают без очков. Для голосования выбери «Написать».
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+
           <div className="game-page__actions pt__answer-actions">
             <button
               type="button"
@@ -606,29 +609,22 @@ export default function PhraseTranslator() {
           <div className="pt__scroll">
             <header className="pt__final-head">
               <h1 className="pt__final-title">Перевод окончен</h1>
-              {finalStats.winner && (
-                <p className="pt__final-winner">
-                  Лучший переводчик вечера: <strong>{finalStats.winner.name}</strong>
-                </p>
-              )}
+              <p className="pt__final-winner">
+                {!finalStats.winners.length
+                  ? 'Все обсуждали переводы вслух. Выберите любимый ответ вместе!'
+                  : <>{finalStats.winners.length > 1 ? 'Ничья' : 'Лучший переводчик вечера'} — <strong>{finalStats.winners.join(', ')}</strong></>}
+              </p>
             </header>
 
             <div className="pt__nominations">
-              {finalStats.winner && (
-                <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  🏆 Мастер подтекста: <strong>{finalStats.winner.name}</strong>
-                </div>
-              )}
               {finalStats.mostVoted && (
                 <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  💬 Самый жизненный: <strong>{finalStats.mostVoted.name}</strong> (
-                  {game.totalVotesReceived[finalStats.mostVoted.id] ?? 0} голосов)
+                  💬 Больше всего голосов — <strong>{finalStats.mostVoted.names}</strong> ({finalStats.mostVoted.count})
                 </div>
               )}
               {finalStats.mostAutoAnswers && (
                 <div className="pt__nomination game-page__panel game-page__panel--glow-a">
-                  🍞 Хлебушек вечера: <strong>{finalStats.mostAutoAnswers.name}</strong> (
-                  {game.autoAnswerCounts[finalStats.mostAutoAnswers.id] ?? 0} автоответов)
+                  🍞 Больше всего автоответов — <strong>{finalStats.mostAutoAnswers.names}</strong> ({finalStats.mostAutoAnswers.count})
                 </div>
               )}
             </div>
@@ -636,12 +632,12 @@ export default function PhraseTranslator() {
             <section className="game-page__section">
               <h2 className="game-page__section-title">Итоговый рейтинг</h2>
               <ol className="pt__leaderboard">
-                {finalStats.ranking.map((p, i) => (
+                {finalStats.ranking.map(({ entry: p, rank }) => (
                   <li
                     key={p.id}
-                    className={`pt__leaderboard-item game-page__panel game-page__panel--glow-b${i === 0 ? ' pt__leaderboard-item--top' : ''}`}
+                    className={`pt__leaderboard-item game-page__panel game-page__panel--glow-b${rank === 1 ? ' pt__leaderboard-item--top' : ''}`}
                   >
-                    <span className="pt__leaderboard-rank">{i + 1}</span>
+                    <span className="pt__leaderboard-rank">{rank}</span>
                     <span className="pt__leaderboard-name">{p.name}</span>
                     <span className="pt__leaderboard-score">{p.score}</span>
                   </li>

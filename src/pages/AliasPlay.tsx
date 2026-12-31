@@ -297,7 +297,7 @@ function TeamInRoundScreen({
   )
 }
 
-/** Итоги целого раунда (все команды сделали по ходу): счёт всех команд, «Начать раунд заново» / «Выйти». */
+/** Итоги целого раунда (все команды сделали по ходу): счёт всех команд, «Следующий раунд» / «Выйти». */
 function FullRoundSummaryScreen({
   state,
   dispatch,
@@ -335,7 +335,7 @@ function FullRoundSummaryScreen({
             dispatch({ type: 'PASS_TURN' })
           }}
         >
-          Начать раунд заново
+          Следующий раунд
         </button>
         <button
           type="button"

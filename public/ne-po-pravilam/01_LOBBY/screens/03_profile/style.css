@@ -1,0 +1,138 @@
+.casting{max-width:466px;gap:18px;padding:24px 32px 32px}
+.casting h1{font-size:38px;margin-bottom:0}
+.between,.choose{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.between{margin-bottom:9px}
+.mask{display:block;width:100%;aspect-ratio:1;border-radius:inherit;background-image:url(../../assets/avatars.png);background-size:400% 200%;background-repeat:no-repeat}
+.masks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.face{position:relative;border-radius:50%;border:2px solid #49577b;aspect-ratio:1;overflow:hidden}
+.face[aria-pressed=true]{border-color:#ffe8a6;box-shadow:0 0 0 3px #a76d29,0 0 18px #fbb84066}
+.face:disabled .mask{filter:grayscale(1) brightness(.46)}
+.face svg{position:absolute}
+.choose{padding:14px;border:1px solid var(--line);border-radius:14px;width:100%;background:#00091f99}
+@media(max-width:540px){.casting{padding:22px;gap:16px}.casting h1{font-size:32px}.masks{gap:9px}}
+
+/* Зал титулов и знаки в профиле и комнате */
+:is(.badge,.titlePedestal,.titleCard).common{--rgb:163,197,245;--light:#e3efff;--shadow:#132644}
+:is(.badge,.titlePedestal,.titleCard).rare{--rgb:16,160,255;--light:#87e8ff;--shadow:#032451}
+:is(.badge,.titlePedestal,.titleCard).epic{--rgb:178,65,255;--light:#e3b2ff;--shadow:#260d4e}
+:is(.badge,.titlePedestal,.titleCard).legendary{--rgb:255,149,28;--light:#ffe292;--shadow:#431e06}
+.titleMedal{display:block;flex:none;width:100%;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat;pointer-events:none}
+.titleMedal.art0{background-image:url(../../assets/titles-a.png)}
+.titleMedal.art1{background-image:url(../../assets/titles-b.png)}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.24;color:var(--light);font-weight:700;font-size:14px;isolation:isolate;max-width:100%}
+.badge .titleMedal{width:31px}.badge>span{min-width:0;overflow-wrap:anywhere}
+.badge.legendary>span{text-shadow:0 0 11px #ffae475a}
+.rank span.badge{background:linear-gradient(112deg,rgba(var(--rgb),.16),#040817 74%);padding:4px 10px 4px 6px;border-color:rgba(var(--rgb),.58);border-radius:11px}
+#worn{display:flex;min-width:0}
+.casting .choose{padding:7px 15px;min-height:61px;text-align:left;background:linear-gradient(110deg,#0e2549,#070f26)}
+.casting .choose:has(.badge){padding-left:9px}
+.casting .choose:has(.legendary){background:linear-gradient(120deg,#3b210e,#141323 72%);border-color:#ffbf5680}
+.casting .choose:has(.epic){background:linear-gradient(120deg,#351952,#0d1327 72%);border-color:#bd78ff85}
+.casting .choose:has(.rare){border-color:#31adffa8}
+#worn .badge{font-size:16px;gap:12px}
+#worn .titleMedal{width:45px}
+#modal:has(.titleHall){width:min(1060px,96vw);max-width:96vw;max-height:94svh;padding:0;border:1px solid #c9ab7166;box-shadow:0 26px 120px #000b,inset 0 0 55px #18316f30;background:radial-gradient(ellipse at 18% 0,#172d57 0,transparent 58%),linear-gradient(166deg,#0a1634,#04081a 88%);overflow:auto;overscroll-behavior:contain}
+#modal:has(.titleHall) .close{top:23px;right:24px;min-height:38px;width:38px;color:#ffecbc;z-index:4;border:1px solid #d5bd8836}
+#modal:has(.titleHall) #modalError:empty{display:none}
+.titleHall{display:flex;flex-direction:column;padding:22px 26px 26px;gap:20px;text-align:left;min-height:0}
+.titleHead,.titleTools,.titleBase,.titleModes,.titleGoal label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.titleHead{padding-right:60px;min-height:42px}
+.titleHead h2{color:#fff3d4;font:700 clamp(29px,3.2vw,40px)/1.12 Oswald;margin:0;padding:0;letter-spacing:-.02em}
+.titleTotal{display:grid;gap:6px;min-width:156px}
+.titleTotal span{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c1cde3;font-size:13px;font-weight:700}
+.titleTotal b{color:#ffdc95;font-size:15px}
+.titleTotal i{height:5px;border-radius:20px;background:#070b1f;box-shadow:0 0 0 1px #6175a449}
+.titleTotal em{display:block;height:100%;background:var(--metal);border-radius:inherit;box-shadow:0 0 12px #f7aa3663}
+.titleDisplay{display:grid;grid-template-columns:35% minmax(0,1fr);gap:22px;height:clamp(456px,calc(93svh - 120px),618px)}
+.titleDisplay.noTitle{grid-template-columns:1fr}
+.titleSpot{min-width:0;min-height:0}
+.titlePedestal,.titleCard{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(var(--rgb),.45);color:var(--light);background:radial-gradient(ellipse 75% 62% at 50% 30%,rgba(var(--rgb),.20),transparent 90%),linear-gradient(160deg,var(--shadow),#060a1e 74%)}
+.titlePedestal{display:flex;height:100%;flex-direction:column;text-align:center;padding:clamp(18px,2.1vw,30px);justify-content:space-evenly;align-items:center;gap:14px;border-radius:22px;box-shadow:inset 0 0 48px rgba(var(--rgb),.09),0 8px 18px #0003}
+.titlePedestal:before,.titleCard:before{content:'';position:absolute;inset:5px;pointer-events:none;border:1px solid rgba(var(--rgb),.21);border-radius:17px}
+.titlePedestal:after{content:'';z-index:-1;position:absolute;inset:-1px 5% auto;height:3px;background:linear-gradient(90deg,transparent,var(--light),transparent)}
+.titleOrbit{width:min(95%,30svh,260px);max-width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;flex:none}
+.titleOrbit:before,.titleOrbit:after,.titleOrbit>i:first-child{content:'';position:absolute;pointer-events:none;border-radius:50%}
+.titleOrbit:before{inset:-40%;background:repeating-conic-gradient(from 6deg,rgba(var(--rgb),.20) 0deg,transparent 4deg,transparent 11deg);mask-image:radial-gradient(#000 8%,transparent 68%);animation:awardOrbit 64s linear infinite}
+.titleOrbit:after{inset:0;border:1px solid rgba(var(--rgb),.6);box-shadow:0 0 36px rgba(var(--rgb),.19),inset 0 0 30px rgba(var(--rgb),.18)}
+.titleOrbit>i:first-child{inset:4%;border:2px dotted rgba(var(--rgb),.54);animation:awardOrbit 44s linear reverse infinite}
+.titleOrbit .titleMedal{position:relative;width:84%;animation:awardEnter .46s cubic-bezier(.15,.83,.2,1.22) both}
+.titleOrbit span{content:'';display:block;width:14%;aspect-ratio:1;position:absolute;top:7%;right:10%;background:linear-gradient(#fff6c2,#fff,#fff1ad);clip-path:polygon(47% 40%,50% 0,55% 40%,100% 50%,55% 57%,50% 100%,45% 58%,0 50%);animation:awardPulse 3.2s ease-in-out infinite}
+.titleStory{display:grid;gap:10px;justify-items:center;max-width:100%}
+.titleRarity,.titleCard small{color:var(--light);font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.titleRarity{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.19em}
+.titleRarity:before,.titleRarity:after{content:'';display:block;width:28px;height:6px;background:currentColor;clip-path:polygon(0 45%,79% 40%,90% 0,100% 50%,90% 100%,79% 60%,0 55%)}
+.titleRarity:after{transform:scaleX(-1)}
+.titlePedestal h3{margin:0;color:#fffbef;font:700 clamp(27px,2.7vw,37px)/1.12 Oswald;text-wrap:balance;overflow-wrap:anywhere}
+.titlePedestal p{margin:0;text-wrap:balance;color:#cdd8ed;font-size:14px;line-height:1.48}
+.titlePedestal button{min-height:47px;font-size:16px;padding:10px 15px}
+.titlePedestal .sub{color:var(--light);border-color:rgba(var(--rgb),.54);background:rgba(var(--rgb),.08)}
+.titleGoal{display:grid;gap:9px;width:100%;font-size:14px}
+.titleGoal label{justify-content:flex-start}.titleGoal b{margin-left:auto}
+.titleGoal progress{width:100%;height:7px;accent-color:var(--light)}
+.titleBrowser{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.titleModes{gap:1px;background:#030a1c;padding:3px;border-radius:42px;border:1px solid #94b9fe33}
+.titleModes button{margin:0;border-radius:28px;padding:7px 22px;min-height:34px;color:#b9c9e6;font-size:14px}
+.titleModes [aria-pressed=true]{color:#1d1201;background:var(--metal);box-shadow:inset 0 1px 2px #fff6bd}
+.titleTools select{width:auto;border-radius:28px;background:#0d1b37;padding:9px 13px;font-size:14px;min-height:40px}
+.titleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:11px;overflow:auto;scrollbar-color:#556789 transparent;scrollbar-width:thin;padding:4px 7px 8px 4px;overscroll-behavior:contain}
+.titleCard{padding:12px 9px 15px;border-radius:16px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;justify-content:stretch;gap:6px;min-height:167px;text-align:center;transition:box-shadow .25s,border-color .2s,transform .28s}
+.titleCard:before{border-radius:12px;inset:4px}
+.titleCard:after{content:'';position:absolute;width:60%;height:2px;bottom:0;background:linear-gradient(90deg,transparent,var(--light),transparent);left:20%}
+.titleCard .titleMedal{width:clamp(78px,11svh,100px);transition:transform .28s}
+.titleCard b{font-size:15px;font-weight:700;line-height:1.2;color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+.titleCard small{font-size:10px;letter-spacing:.09em}
+.titleCard[aria-pressed=true],.titleCard:focus-visible{border-color:var(--light);box-shadow:0 0 0 1px var(--light),inset 0 0 26px rgba(var(--rgb),.27)}
+.titleLock,.titleState{position:absolute;right:9px;top:8px;display:grid;place-items:center;background:#030922c7;width:23px;height:23px;border-radius:50%;z-index:2}
+.titleState{background:var(--light);color:#091328;box-shadow:0 0 14px rgba(var(--rgb),.36)}
+.titleState path{stroke-width:3}
+.titleCard:has(.titleLock) .titleMedal{filter:saturate(.6);opacity:.73}
+.titleBase{padding:10px 0 0;border-top:1px solid #dbe6ff22;gap:8px;font-size:13px;color:#bbcae6}
+.titleBase button{flex:none;padding:7px 14px;border:1px solid #acbde947;border-radius:21px;color:#e3ebff;font-size:13px}
+.titleEmpty{grid-column:1/-1;text-align:center;align-self:center;padding:38px 10px}
+@keyframes awardOrbit{to{transform:rotate(360deg)}}
+@keyframes awardPulse{0%,100%{opacity:.08;transform:scale(.24)}45%{opacity:.98;transform:scale(1.02)}}
+@keyframes awardEnter{from{opacity:0;transform:translateY(7px) scale(.8)}to{opacity:1;transform:none}}
+@media(hover:hover){
+ .titleCard:hover{border-color:var(--light);box-shadow:inset 0 0 24px rgba(var(--rgb),.20)}
+ .titleCard:hover .titleMedal{transform:scale(1.08) translateY(-2px)}
+}
+@media(max-width:940px){
+ .titleDisplay{grid-template-columns:38% minmax(0,1fr);gap:15px}
+ .titleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .titlePedestal{padding:18px 14px}.titlePedestal p{font-size:13px}
+}
+@media(min-width:741px) and (max-height:760px){
+ .titleOrbit{width:min(80%,22svh)}.titlePedestal{gap:9px;padding:18px}.titlePedestal p{font-size:13px}.titlePedestal h3{font-size:27px}
+ .titleHall{padding-block:15px;gap:13px}.titleStory{gap:7px}
+}
+@media(max-width:740px){
+ #modal:has(.titleHall){max-height:96svh;border-radius:21px}
+ .titleHall{padding:13px;gap:12px}
+ .titleHead{min-height:35px;padding-right:43px;gap:6px}
+ .titleHead h2{font-size:clamp(21px,6.1vw,28px)}
+ .titleTotal{min-width:0;gap:2px}.titleTotal span{font-size:11px;gap:7px}.titleTotal b{font-size:12px}
+ #modal:has(.titleHall) .close{top:12px;right:11px;width:33px;min-height:33px}
+ .titleDisplay{display:flex;height:auto;flex-direction:column;gap:12px}
+ .titlePedestal{display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto auto;gap:11px;padding:16px;border-radius:18px;min-height:182px;text-align:left}
+ .titlePedestal:before{border-radius:14px}
+ .titleOrbit{margin:auto;width:min(100%,130px)}
+ .titleStory{gap:6px;justify-items:start}
+ .titleRarity{font-size:9px;letter-spacing:.14em}.titleRarity:before,.titleRarity:after{display:none}
+ .titlePedestal h3{font-size:clamp(21px,5.8vw,28px)}
+ .titlePedestal p{font-size:12px;line-height:1.35}
+ .titlePedestal button,.titleGoal{grid-column:1/-1;min-height:38px;font-size:14px;padding:6px 12px}
+ .titleGoal{gap:3px;padding:0 3px;min-height:33px}
+ .titleBrowser{grid-template-rows:auto minmax(160px,1fr) auto;height:clamp(275px,calc(94svh - 313px),542px);gap:7px}
+ .titleGrid{gap:8px;padding:4px}
+ .titleCard{min-height:139px;padding:10px 6px 11px;gap:5px}
+ .titleCard .titleMedal{width:71px}
+ .titleCard b{font-size:13px}.titleCard small{font-size:9px}
+ .titleLock,.titleState{height:20px;width:20px;right:7px;top:7px}
+ .titleModes button{padding:6px 14px;font-size:13px;min-height:30px}
+ .titleTools select{font-size:13px;padding:7px 8px;min-height:37px}
+ .titleBase{font-size:12px;padding-top:7px}.titleBase button{font-size:12px}
+ .rank span.badge{flex-direction:column;gap:3px;font-size:12px;padding:5px 7px}
+ .rank .badge .titleMedal{width:28px}
+}
+@media(min-width:500px) and (max-width:740px){.titleGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:365px){.titleTotal span{font-size:0}.titleTotal b{font-size:12px}.titleModes button{padding:5px 11px}}

@@ -1,0 +1,57 @@
+body[data-view="start"] #scene{background:#01041a url(../../assets/mask.png) 70% center/cover no-repeat}
+body[data-view="start"] #scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#01041796,transparent 58%),linear-gradient(0deg,#01051d80,transparent 19%)}
+body[data-view="start"] main{justify-content:flex-start;padding:24px 0 70px 6.5vw;min-height:calc(100svh - 84px)}
+.hero{display:flex;flex-direction:column;align-items:center;width:min(41vw,620px);text-align:center}
+.hero h1{width:100%;margin:0;transform:rotate(-5deg) skewX(-5deg);filter:drop-shadow(0 6px 0 #462314) drop-shadow(0 4px 2px #000b);position:relative}
+.wordmark{width:100%;height:auto;overflow:visible}
+.hero .facts{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.3vw,24px);font-size:clamp(13px,1.06vw,17px);margin:clamp(30px,5vh,56px) 0 clamp(24px,4.6vh,52px);color:#eaf1ff;font-weight:700}
+.facts span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.facts svg{color:var(--gold)}
+.facts i{width:4px;height:4px;transform:rotate(45deg);background:#ecbb6a}
+.landingActions{width:min(82%,400px);display:grid;gap:18px}
+.landingActions button{font-size:18px;min-height:60px}
+.landingActions .sub{background:linear-gradient(130deg,#142c58b0,#081533ad)}
+.sparkle{position:absolute;width:9%;height:19%;background:radial-gradient(closest-side,#fff 5%,#fffff8ee 12%,#ffb11f50 40%,transparent 100%);animation:shine 4s ease-in-out infinite;top:3%;left:77%}
+.sparkle:after{content:"";position:absolute;inset:0;background:#fff3cd;clip-path:polygon(48% 0,55% 44%,100% 50%,55% 56%,48% 100%,43% 56%,0 50%,43% 44%)}
+.sparkle:last-child{left:6%;top:46%;animation-delay:-2.3s}
+@keyframes shine{0%,55%,100%{opacity:.1;transform:scale(.3)}73%{opacity:1;transform:scale(1.15)}}
+@media(min-aspect-ratio:2/1) and (min-width:901px){
+ body[data-view="start"] #scene{background-size:auto 103%;background-position:right center}
+ body[data-view="start"] main{padding-block:26px 48px;padding-left:13vw}
+ .hero{width:min(34vw,65vh)}.hero .facts{margin:28px 0}.landingActions button{min-height:50px;padding:12px}
+}
+@media(max-aspect-ratio:3/2) and (min-width:801px){
+ body[data-view="start"] #scene{background-size:120% auto;background-position:79% center}
+ body[data-view="start"] #scene:after{background:linear-gradient(90deg,#010417ef,transparent 58%),linear-gradient(0deg,#01041a 3%,transparent 27%,transparent 78%,#01041a 98%)}
+ body[data-view="start"] main{padding-left:4vw}.hero{width:44vw}
+}
+@media(max-width:800px), (max-aspect-ratio:1/1){
+ body[data-view="start"] #scene{background-size:auto min(60svh,104vw);background-position:calc(50% - min(23.4svh,40.5vw)) 0}
+ body[data-view="start"] #scene:after{background:linear-gradient(180deg,#01041779,transparent 15%,transparent min(28svh,49vw),#01041a min(54svh,95vw),#040b25)}
+ body[data-view="start"] main{min-height:calc(100svh - 68px);align-items:center;justify-content:center;padding:max(0px,calc(min(42svh,75vw) - 65px)) 0 54px}
+ .hero{width:min(87vw,470px)}.hero .facts{margin:24px 0 23px;font-size:clamp(11px,3.2vw,15px);gap:10px}
+ .facts span{gap:5px}.facts svg{width:17px}
+ .landingActions{width:min(98%,370px);gap:14px}.landingActions button{font-size:16px;min-height:52px;padding:13px}
+}
+@media(max-width:360px){.hero .facts{gap:6px}.facts span{gap:3px}.facts svg{width:15px}}
+@media(max-height:550px) and (min-aspect-ratio:13/10){
+ body[data-view="start"] #scene{background-size:cover;background-position:70% center}
+ body[data-view="start"] #scene:after{background:linear-gradient(90deg,#010417df,transparent 62%)}
+ body[data-view="start"] main{padding:5px 0 45px 5%;justify-content:start;min-height:0}
+ .hero{width:42vw}.wordmark{max-height:31vh}.hero .facts{font-size:11px;gap:6px;margin:12px 0}
+ .facts svg{width:14px}.landingActions button{font-size:14px;padding:9px;min-height:40px}.landingActions{width:95%;gap:10px}
+}
+
+/* The host already reserves Telegram's header outside this viewport. */
+@media(max-width:600px) and (max-height:710px) and (orientation:portrait){
+ body[data-view="start"] main{padding-block:max(0px,calc(40svh - 68px)) 12px}
+ .hero{width:min(87vw,48svh)}
+ .hero .facts{margin:15px 0;width:94vw;gap:6px;font-size:clamp(11px,3.2vw,14px)}
+ .landingActions{width:min(85vw,360px);gap:10px}
+ .landingActions button{min-height:46px;padding:10px}
+}
+@media(max-height:560px) and (orientation:portrait){
+ body[data-view="start"] main{padding-block:max(0px,calc(38svh - 68px)) 6px}
+ .hero{width:min(87vw,46svh)}
+ .hero .facts{margin:12px 0}
+ .landingActions{gap:8px}
+}

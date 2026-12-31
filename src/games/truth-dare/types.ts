@@ -20,6 +20,7 @@ export type TDPlayer = {
   name: string
   courage: number
   shame: number
+  refusalsSinceChallenge: number
   respect: number
   truthCounted: number
   dareCounted: number
@@ -42,7 +43,6 @@ export type TDState = {
   currentChoice: CardType | null
   currentCard: Card | null
   currentLevel: CardLevel
-  forcedNoRefuse: boolean
   shameCardActive: boolean
   selectedTags: string[]
   usedCardIds: string[]

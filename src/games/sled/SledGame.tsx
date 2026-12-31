@@ -961,7 +961,7 @@ export default function SledGame() {
             {soundOn ? <Volume2 /> : <VolumeX />}
             <span>ЗВУК</span>
             {soundOn && screen !== "intro" && <i className="ambient-led" title="Фоновый звук активен" />}
-            <Switch checked={soundOn} onCheckedChange={setSoundOn} aria-label="Включить звук" />
+            <Switch checked={soundOn} onCheckedChange={setSoundOn} aria-label="Звук игры" />
           </label>
         </div>
       </header>
